@@ -137,7 +137,7 @@ function outsideBlocks(id){
    if(z>10||Math.abs(x)<23&&Math.abs(z)<20)continue;
    if(rand()>.23)pine(earth,x,z,.68+rand()*.9);else rock(earth,x,z,.84,0x788995);
   }else{
-   if(x>13||z>16||x> -24&&z> -24)continue;
+   if(x>13||z>16||x>quay.west-10.25&&z> -24)continue;
    if(!besideRoad(x,z,1.6)&&rand()>.17)highRise(x,z);
   }
  }
@@ -455,17 +455,17 @@ function portTown(){
   ribbon(main,ink,.057,.085,s*.295);
  }
  streetcar(main);
- street([[-4.27,-60],[-4.27,60]],3.02,6);
- street([[-12.8,-60],[-12.8,60]],2.83,5);
+ street([[quay.east,-60],[quay.east,60]],quay.streetWidth,6);
+ street([[quay.west,-60],[quay.west,60]],quay.streetWidth,5);
  street([[-60,-12.62],[8,-12.62]],2.62,0);
  street([[-60,12.75],[8,12.75]],2.78,0);
- for(const x of [-12.8,-4.27])for(const z of [-12.62,0,12.75])crossing(x,z);
- observationTower(-16.23,3.87);
- for(const z of [-18,-9.5,-5.67,8.61,16.42])for(const x of [-16.42,-21.11])highRise(x,z);
+ for(const x of [quay.west,quay.east])for(const z of [-12.62,0,12.75])crossing(x,z);
+ observationTower(quay.west-3.5,3.87);
+ for(const z of [-18,-9.5,-5.67,8.61,16.42])for(const x of [quay.west-3.5,quay.west-7])highRise(x,z);
  for(const x of [-9.14,-1,4.66]){
   highRise(x,-17.42);highRise(x,-22);
  }
- brick(-8.54,16.6,pi,1,2.45);brick(2.23,16.6,pi,3,2.45);
+ brick(quayWestBlock,16.6,pi,1,2.45);brick(2.23,16.6,pi,3,2.45);
  for(const z of [-18.5,-13.5,-8.5,-3.8,4,9,14])highRise(35,z);
  freightCrane(14.42,14.53);freightCrane(19.4,-14.56);
  for(let j=0;j<26;j++){

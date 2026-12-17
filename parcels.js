@@ -9,6 +9,10 @@ function block(cx,cz,w,d,angle,...rows){
  }));
  return plots;
 }
+// The two north–south streets frame two four-unit lots with a setback on each side.
+const quay={west:-16.2,east:-4.9,streetWidth:2.8,setback:.25};
+const quayWestBlock=(quay.west+quay.east)/2;
+const quayEastBlock=quay.east+quay.streetWidth/2+quay.setback+6;
 const parcels=[
  [ // Market crossroads
   ...block(-7.6,-7.6,4,4,0,'hhh','Hoo','Hoo'),
@@ -36,10 +40,10 @@ const parcels=[
   ...block(13.4,7.6,4.15,5,-.21,'xh')
  ],
  [ // Port blocks and two narrow freight piers
-  ...block(-8.65,-6.4,4.4,4.7,0,'Ho','Ho'),
-  ...block(-8.65,6.4,4.4,4.7,0,'Ho','ho'),
-  ...block(2,-6,4,4.3,0,'ooo','ooo'),
-  ...block(2,6,4,4.3,0,'ooo','Hox'),
+  ...block(quayWestBlock,-6.4,4,4.55,0,'Ho','Ho'),
+  ...block(quayWestBlock,6.4,4,4.55,0,'Ho','ho'),
+  ...block(quayEastBlock,-6.1,4,4.3,0,'ooo','ooo'),
+  ...block(quayEastBlock,6.1,4,4.3,0,'ooo','Hox'),
   ...block(15,-6.1,4,5.4,0,'xxx'),
   ...block(13,5.8,4,5.6,0,'xx')
  ]

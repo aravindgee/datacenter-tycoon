@@ -297,6 +297,17 @@ for(const site of locations.keys()){
   const c=Math.abs(Math.cos(angle)),s=Math.abs(Math.sin(angle));
   return new THREE.Box3().setFromCenterAndSize(new THREE.Vector3(x,0,z),new THREE.Vector3(w*c+d*s,1,d*c+w*s));
  });
+ if(site===4){
+  assert.equal(plots.length,25);
+  const port=fresh(0,site,12);
+  port.zone.approved=true;
+  for(const [i,plot] of plots.entries()){
+   const margin=plot.clone().expandByScalar(.2);
+   assert(!barriers.some(r=>margin.intersectsBox(r.bounds)&&r.triangles.some(t=>margin.intersectsTriangle(t))),
+    'Signal Quay lot '+(i+1)+' reaches a street or sidewalk');
+   if(!port.sites[i].type)assert(place(port,i,'park'));
+  }
+ }
  assert(housing.length>=4);
  for(const [i,{box,kind}] of housing.entries()){
   const label=locations[site].name+' '+kind+' '+i;

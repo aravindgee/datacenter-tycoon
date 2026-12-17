@@ -75,21 +75,6 @@ function house(g,x,z,k=1,dir=0){
  box(a,clay,.7,1.88,-.18,.32,.75,.34);
  box(a,0xd3d4bf,0,.018,1.51,.7,.045,1);
 }
-function road(g,x,z,length,a=0,bridge=false){
- const r=group(g,x,bridge?.24:0,z,a);
- box(r,0xc5cec0,0,.016,0,2.94,.062,length);
- box(r,0x576176,0,.048,0,2.33,.04,length);
- for(let i=.45;i<length;i+=1.45)box(r,0xffde8a,0,.073,i-length/2,.065,.012,.75);
- for(const s of [-1,1]){
-  box(r,white,s*1.054,.071,0,.047,.009,length);
-  if(bridge){
-   box(r,stoneColor,s*1.36,.18,0,.16,.39,length);
-   box(r,cream,s*1.36,.41,0,.21,.08,length);
-   for(let j=1;j<length;j+=2.4)box(r,stoneColor,s*1.18,-.43,j-length/2,.36,1.1,.5);
-  }
- }
-}
-const stoneColor=0x88999b;
 function truck(g,x,z,c,dir,kind){
  const a=group(g,x,.08,z,dir);
  box(a,c,0,.21,0,.59,.227,1.1);
@@ -131,61 +116,11 @@ function buildTown(id=0){
  earth.traverse(o=>{if(o.isInstancedMesh)o.dispose()});earth.clear();
  for(const a of [...rotors,...crowd,...trafficObjects.map(t=>t.a)])remove(a);
  rotors.length=crowd.length=trafficObjects.length=0;
- const ground=[0x88b953,0xb7ac77,0x83b866,0x659972,0x92ac99][id];
- box(earth,ground,-25,-.56,0,81,1.09,130);
- box(earth,id?ground:0x8fbe5a,43,-.56,0,39,1.09,130);
- box(earth,id===3?0x348abe:0x3db4c4,19.55,-.47,0,8.1,.21,130);
- for(let s of [15.52,23.48]){
-  box(earth,0x6dd8cd,s,-.376,0,.97,.055,130);
-  box(earth,0xffdc97,s,-.16,0,.46,.17,130);
- }
- for(let i=0;i<280;i++){
-  box(earth,pick([0x8bddd1,0x4fc3cd,0x50c6d2]),16.3+rand()*6.7,-.358,rand()*80-40,.054,.012,.38+rand()*1.38);
- }
- for(let x=-40;x<=40;x+=4)for(let z=-40;z<=40;z+=4){
-  if(x>13&&x<25||Math.abs(x)<15&&Math.abs(z)<15)continue;
-  if(id===4&&(x<=-24||z<=-20||x>=32)&&rand()>.25){highRise(x,z);continue}
-  if(id===1&&(x<=-24||z<=-16)&&rand()>.27){
-   for(let j=0;j<4;j++)piece(earth,ball,pick([0x9f9582,0xa2a19a,0xc6b8a0]),x+rand()*2-1,.2,z+rand()*2-1,1.31,.6+rand()*1.4,1.18);
-   continue;
-  }
-  if(id===2&&z<=-16&&x<=12){warehouse(group(earth,x,0,z),pick([0x56a6a4,0x8aa3b2,clay]),1+rand());continue}
-  if(id!==3&&x<-25&&z< -16){
-   box(earth,pick([0xf0c667,0xd8b156]),x,.002,z,3.95,.05,3.96);
-   for(let i=0;i<7;i++)box(earth,0xd29842,x-1.74+i*.54,.04,z,.1,.04,3.82);
-   continue;
-  }
-  if((x===-16||x===-24||z===16||z===-16)&&rand()>.18){
-   const a=x===-16?pi/2:z===16?pi:0;
-   house(earth,x,z,.86+rand()*.24,a);tree(earth,x+1.31,z-1.2,.68);
-  }else if(rand()>.21){
-   for(let i=0;i<3;i++)tree(earth,x+rand()*3-1.5,z+rand()*3-1.5,.56+rand()*.93,id===3||rand()>.45);
-  }
- }
- for(const x of [-13.5,13.5,-20.2,27.4])road(earth,x,0,88);
- for(const z of [-13.5,13.5]){
-  road(earth,-14,z,58,pi/2);road(earth,19.47,z,9.04,pi/2,true);road(earth,35,z,22,pi/2);
-  for(const x of [-13.5,13.5,-20.2,27.4]){
-   box(earth,0x576176,x,.075,z,2.37,.03,2.37);
-   for(let i=-3;i<=3;i++)box(earth,cream,x+i*.285,.1,z+.85,.135,.018,.53);
-  }
- }
- for(let i=0;i<10;i++){
-  const a=truck(scene,0,0,pick([red,amber,white,0x217abb,0x8b4690]),0,i%3===0);
-  trafficObjects.push({a,lane:i%4,offset:i*19.27,v:1.3+rand()*.98});
- }
- if(id===0||id===3)for(let i=0;i<3;i++)windmill(-9+i*7,-20-i%2*4);
- for(let i=0;i<6;i++){
-  const x=-10+i*4;
-  for(const s of [-1,1]){
-   tube(earth,slate,x,.74,12.09*s,.044,1.5);box(earth,lantern,x,1.52,s*12.09,.17,.2,.16);
-   box(earth,slate,x,1.65,s*12.09,.23,.06,.23);
-  }
- }
- for(const s of [-1,1]){
-  box(earth,0xe3d8b7,s*12,.04,0,.16,.14,24);
-  box(earth,0xe3d8b7,0,.04,s*12,24,.14,.16);
- }
+ for(const geo of strips)geo.dispose();
+ strips.length=routes.length=0;
+ box(earth,layouts[id].ground,0,-.561,0,192,1.09,192);
+ [marketTown,quarryTown,riverTown,forestTown,portTown][id]();
+ outsideBlocks(id);
  for(let k=0;k<12;k++){
   const g=group(scene,0,0,0);
   box(g,pick([red,cream,blue,amber]),0,.32,0,.237,.36,.224);
@@ -196,7 +131,7 @@ function buildTown(id=0){
  }
  batch(earth);
 }
-function lotPos(id){return [(id%6-2.5)*4,(Math.floor(id/6)-2.5)*4]}
+function lotPos(id){return parcelPosition(scenery,id)}
 const models=[],utilities=[];
 function roofFan(g,x,y,z,r){
  tube(g,iron,x,y,z,r,.12);tube(g,ink,x,y+.068,z,r*.83,.04);
@@ -222,7 +157,10 @@ function warehouse(g,c,h=1.4,w=3.35,d=2.68){
  for(let i=0;i<4;i++)box(g,iron,-.68,.397+i*.14,d/2+.142,.791,.053,.04);
 }
 function serverHall(g,ai,h){
- warehouse(g,ai?0x8171bc:0x208ac6,h);
+ warehouse(g,ai?0x8171bc:[0x208ac6,0xd88436,0x208f86,0x396b91,0x385778][scenery],h);
+ if(scenery===3)box(g,0xf2fbff,0,h+.41,0,3.35,.06,2.65);
+ if(scenery===4)for(const x of [-1.33,-1.03,-.73])box(g,cyan,x,h*.55+.21,1.42,.074,h,.082);
+ if(scenery===1)for(const side of [-1,1])box(g,amber,side*1.75,h*.57+.22,0,.14,h*.85,2.61);
  for(const z of [-.56,.56])for(const x of [-1.1,0,1.1])roofFan(g,x,h+.43,z,.426);
  for(const s of [-1,1]){
   box(g,iron,s*1.59,h+.48,0,.093,.16,2.54);
@@ -345,18 +283,18 @@ function rebuild(){
  while(models.length)remove(models.pop());
  steam.length=0;utilities.length=0;
  for(const [i,t] of state.sites.entries()){
-  const [x,z]=lotPos(i),g=group(scene,x,.021,z);models.push(g);
-  const c=t.type?(t.type==='park'?0x9bbb5a:0xb5c6c2):!t.own?0x80ad53:(i%2?0xb4d673:0xadd16e);
-  box(g,c,0,.028,0,3.93,.094,3.93);
-  const tile=box(g,c,0,.083,0,3.84,.019,3.84);tile.userData.motion=true;utilities.push(tile);
+  const {x,z,w,d,angle}=parcels[scenery][i],g=group(scene,x,.021,z,angle);models.push(g);
+  const c=parcelColor(i,t);
+  box(g,0x909d92,0,.028,0,w-.035,.094,d-.035);
+  const tile=box(g,c,0,.083,0,w-.145,.019,d-.145);tile.userData.motion=true;utilities.push(tile);
   if(!t.own){
-   tree(g,-.94,.32,.67,i%3===0);tree(g,.71,-.617,.85,i%2);
+   vacant(g,i);
    box(g,wood,.81,.46,1.24,.091,.85,.093);box(g,cream,.81,.81,1.24,.77,.461,.092);
    box(g,green,.81,.798,1.294,.53,.167,.027);
   }else if(!t.type){
    for(const a of [-1,1])for(const b of [-1,1]){
-    box(g,0xe4eca6,a*1.62,.112,b*1.44,.08,.035,.43);
-    box(g,0xe4eca6,a*1.44,.112,b*1.62,.43,.035,.08);
+    box(g,0xfffae5,a*(w/2-.38),.112,b*(d/2-.56),.08,.035,.43);
+    box(g,0xfffae5,a*(w/2-.56),.112,b*(d/2-.38),.43,.035,.08);
    }
   }else if(t.finish>state.month){
    for(const a of [-1,1])for(const b of [-1,1])box(g,amber,a*1.29,.681,b*1.23,.126,1.24,.13);
@@ -373,6 +311,10 @@ function rebuild(){
     steam.push({a,k,gas:t.type==='gas'});
    }
   }
+  if(!t.type&&t.own){
+   const mark=0xfff5c9;
+   box(g,mark,0,.107,0,.46,.013,.081);box(g,mark,0,.107,0,.081,.013,.46);
+  }
   batch(g);
  }
  overlay();
@@ -380,11 +322,11 @@ function rebuild(){
 const cursor=new T.Mesh(new T.BoxGeometry(3.93,.088,3.93),new T.MeshBasicMaterial({color:0xffce46,transparent:true,opacity:.68,depthWrite:false}));
 scene.add(cursor);cursor.visible=false;
 function overlay(){
- if(!utilities.length)return;
+ if(scenery!==state.location||utilities.length!==state.sites.length)return;
  const key={power:'it',water:'wet',compute:'units',happy:'love'}[layer];
  state.sites.forEach((t,i)=>{
   const info=catalog[t.type]?.[5]||{};
-  let c=t.type?(t.type==='park'?0x9bbb5a:0xb5c6c2):!t.own?0x80ad53:(i%2?0xb4d673:0xadd16e);
+  let c=parcelColor(i,t);
   if(key&&t.type){
    const producer=layer==='power'&&(info.grid||info.gas||info.solar)||layer==='water'&&(info.supply||info.reuse)||info.love&&layer==='happy';
    c=producer?0x55ffbd:info[key]||layer==='happy'&&info.noise?0xff9952:0x8d9baa;
@@ -397,9 +339,9 @@ function overlay(){
 let focus=V(0,0,0),angle=.74,zoom=1,span=32,anim=0;
 function position(){
  const ratio=innerWidth/innerHeight;
- span=max(30,(ratio<.8?30:ratio<1.25?38:48)/ratio)/zoom;
+ span=max(34,(ratio<.8?40:ratio<1.25?46:52)/ratio)/zoom;
  camera.left=-span*ratio/2;camera.right=span*ratio/2;camera.top=span/2;camera.bottom=-span/2;
- const target=focus.clone();target.y=.87;
+ const target=focus.clone();target.y=.36;
  camera.position.copy(target).add(V(Math.sin(angle)*63,52,Math.cos(angle)*63));
  camera.lookAt(target);camera.updateProjectionMatrix();camera.updateMatrixWorld();
  if(typeof updateMarker==='function')updateMarker();
@@ -421,7 +363,7 @@ function hit(x,y){
   }
  }
  const p=ray.ray.intersectPlane(new T.Plane(V(0,1,0),-.135),V());
- return !p||Math.abs(p.x)>=12||Math.abs(p.z)>=12?-1:Math.floor((p.z+12)/4)*6+Math.floor((p.x+12)/4);
+ return p?parcelAt(scenery,p.x,p.z):-1;
 }
 let drag=null;
 const surface=$('#city');
@@ -437,7 +379,7 @@ surface.onpointermove=e=>{
  }
  const i=hit(e.clientX,e.clientY);cursor.visible=i>=0;
  if(i>=0){
-  const [x,z]=lotPos(i);cursor.position.set(x,.181,z);
+  const {x,z,w,d,angle}=parcels[scenery][i];cursor.position.set(x,.181,z);cursor.scale.set(w/4,1,d/4);cursor.rotation.y=angle;
   cursor.material.color.set(tool?(invalid(state,i,tool)?red:0x5ef2ba):0xffdd6a);
  }
 };
@@ -448,13 +390,7 @@ surface.oncontextmenu=e=>{e.preventDefault();if(tourStep)endTour();else chooseTo
 surface.onwheel=e=>{e.preventDefault();dolly(Math.exp(-e.deltaY*.0013))};
 function animateWorld(dt){
  anim+=dt;
- for(const {a,lane,offset,v} of trafficObjects){
-  const p=(anim*v+offset)%79-39.5,s=lane<2?1:-1;
-  if(lane%2){
-   a.position.set(s*p,.092+clamp(1-(Math.abs(s*p-19.53)-4.26)*2,0,1)*.24,s*14.02);
-   a.rotation.y=-s*pi/2;
-  }else{a.position.set(s*14.02,.09,-p*s);a.rotation.y=s>0?0:pi}
- }
+ driveTraffic(anim);
  for(const m of rotors)m.rotation.z=anim*.86;
  for(const {a,k,gas} of steam){
   const u=(anim*.39+(k%3)/3)%1;
@@ -463,7 +399,8 @@ function animateWorld(dt){
  }
  crowd.forEach((a,i)=>{
   a.visible=i>5||metrics.happy<47;
-  a.position.set(i<6?-3+i*.53:Math.sin(anim*.18+i)*11.4,.082+Math.abs(Math.sin(anim*5+i))*.066,i<6?12.25:-12.21);
+  const [cx,cz,heading]=crowdPath[scenery],dist=i<6?-1.35+i*.54:Math.sin(anim*.18+i)*5;
+  a.position.set(cx+Math.cos(heading)*dist,.093+Math.abs(Math.sin(anim*5+i))*.066,cz+Math.sin(heading)*dist);
  });
  const phase=state.month%12;
  sun.color.set(phase<2?0xfff3dc:phase<5?0xffefcf:phase<8?0xfff6de:0xffdaad);

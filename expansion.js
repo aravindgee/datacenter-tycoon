@@ -43,7 +43,7 @@ function offer(id){
  const preview=fresh(state.mode,id,state.month);preview.zone.approved=true;
  const a=compute(preview);
  show(d.name+' · '+d.city,`<p>${d.pitch}</p>
- <p><b>Included on 16 lots</b>${d.kit.map(([,k])=>catalog[k][0]).join(' · ')}</p>
+ <p><b>Included on ${parcels[id].filter(p=>p.own).length} of ${parcels[id].length} lots</b>${d.kit.map(([,k])=>catalog[k][0]).join(' · ')}</p>
  ${rows([['Price',fee(d.price)],['Cash after purchase',money(state.cash-price)],['Once zoned',signedCash(a.profit)+'/mo before new builds']])}
  ${cityNote(preview)}
  <p>Equipment stays idle until zoning passes. You start with ${support} ${support===1?'vote':'votes'}. ${people[personId][0]} wants a ${catalog[benefit][0].toLowerCase()}.</p>
@@ -55,7 +55,7 @@ function changeMap(){
 }
 function lotSale(i){
  show('Buy lot '+(i+1)+'?',`<p>Secure this parcel for ${fee(4)}. You have ${money(state.cash)}.</p>
- <p class="note">${needsZone(state,i)?'The outer lots need their own zoning vote. One approval covers the entire outer ring. You still buy each parcel separately.':'Zoning is already in place. Construction is a separate purchase.'}</p>
+ <p class="note">${needsZone(state,i)?'The annex lots need their own zoning vote. One approval covers the entire annex. You still buy each parcel separately.':'Zoning is already in place. Construction is a separate purchase.'}</p>
  ${action('parcel','Buy land · '+fee(4),i,'primary',!!state.mode&&state.cash<4)}`,siteName(state));
 }
 function zoning(){
@@ -65,7 +65,7 @@ function zoning(){
  const result=z.outcome?'<p class="note">'+escapeText(z.outcome)+'</p>':'';
  if(z.approved){
   const due=z.due?`<p>Build or upgrade a ${benefit.toLowerCase()} by ${dateOf(z.due)}. Keep ${z.baseline+1} level(s) open for the inspection. Gain 6 happiness for keeping your word or lose 14 for breaking it.</p>`:'';
-  show('Zoning approved',result+due+cityNote(s)+`<p>${s.location?'Equipment can now run. Select Contracts to find buyers.':'You may build on purchased outer lots.'} Expansion beyond three halls still needs a separate permit.</p>
+  show('Zoning approved',result+due+cityNote(s)+`<p>${s.location?'Equipment can now run. Select Contracts to find buyers.':'You may build on purchased annex lots.'} Expansion beyond three halls still needs a separate permit.</p>
   <div class="choices">${action('close','Back to the map','','primary')}${z.due?action('build','Build '+benefit+' · '+fee(catalog[k][1]),k):''}</div>`,title);
   return;
  }
@@ -84,7 +84,7 @@ function zoning(){
 function zoneAdvice(){
  const s=state,z=s.zone;
  if(!z)return null;
- if(!z.approved)return [6,z.vote?'Vote scheduled':'Land is yours',z.vote?'Decision due '+dateOf(z.vote)+'. Your other sites keep running.':(s.location?'This site is idle. ':'Your outer lots are on hold. ')+'Win '+cityFor(s).votes+' of 7 zoning votes to build.',z.vote?'Next month':'Talk to residents',z.vote?'skip':'zone'];
+ if(!z.approved)return [6,z.vote?'Vote scheduled':'Land is yours',z.vote?'Decision due '+dateOf(z.vote)+'. Your other sites keep running.':(s.location?'This site is idle. ':'Your annex lots are on hold. ')+'Win '+cityFor(s).votes+' of 7 zoning votes to build.',z.vote?'Next month':'Talk to residents',z.vote?'skip':'zone'];
  const k=hearings[s.location][2];
  if(z.due&&!agreementMet(s,s.month+1))return [6,'Keep your word','Build or upgrade a '+catalog[k][0].toLowerCase()+' by '+dateOf(z.due)+' to honour the zoning deal.','Build '+catalog[k][0],'build',k];
  return null;

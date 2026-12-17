@@ -10,12 +10,12 @@ const lessons=[
  ['Scout the next site','You’re selling 19.4 compute. Click Sites under the date to see what land costs. Looking is free.','#siteButton']
 ];
 function firstVisit(){
- try{return !localStorage.getItem('maplefalls.tour')&&!loadSave('auto')&&!loadSave('manual')}catch{return true}
+ try{return !localStorage.getItem('tycoon.districts.tour')&&!loadSave('auto')&&!loadSave('manual')}catch{return true}
 }
 function updateMarker(){
  const mark=document.querySelector('#plotMarker');
  if(mark.hidden)return;
- const [x,z]=lotPos(19),p=V(x,.14,z).project(camera);
+ const [x,z]=lotPos(tutorialLot),p=V(x,.14,z).project(camera);
  mark.style.left=(p.x+1)*innerWidth/2+'px';
  mark.style.top=(1-p.y)*innerHeight/2+'px';
 }
@@ -43,7 +43,7 @@ function beginTour(replay=false){
 function endTour(){
  const done=tourStep===6&&modal.open;
  lesson(0);chooseTool(null);
- try{localStorage.setItem('maplefalls.tour','done')}catch{}
+ try{localStorage.setItem('tycoon.districts.tour','done')}catch{}
  if(practice){
   const welcome=practice.welcome;
   ({state,pace,elapsed,mini}=practice);practice=null;
@@ -62,7 +62,7 @@ function tutorialClick(b){
  if(b.dataset.do==='sites'&&tourStep===6){siteHub();return true}
  if(tourStep===6&&modal.open){
   if(practice){endTour();return true}
-  lesson(0);try{localStorage.setItem('maplefalls.tour','done')}catch{}
+  lesson(0);try{localStorage.setItem('tycoon.districts.tour','done')}catch{}
   hud();save();return false;
  }
  if(!b.matches(lessons[tourStep][2])){
@@ -70,7 +70,7 @@ function tutorialClick(b){
   notice('Follow the gold outline, or skip the tutorial.');return true;
  }
  if(tourStep===1){chooseTool('hall');lesson(2)}
- else if(tourStep===2){selectLot(19)}
+ else if(tourStep===2){selectLot(tutorialLot)}
  else if(tourStep===3){advance();lesson(4)}
  else if(tourStep===4){contracts();lesson(5)}
  else if(tourStep===5){sign(1);lesson(6)}

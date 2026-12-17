@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
-const source=['sim.js','events.js'].map(f=>readFileSync(new URL(f,import.meta.url),'utf8')).join('\n');
-const {fresh,compute,monthEnd,place,invalid,cases,catalog,people,modNames,buyLot,acquire,visit,companyProfit,petition,zoneVotes,offline,cityFor,builtArea,pauseLeft,upgrade,locations}=new Function(source+'\nreturn {fresh,compute,monthEnd,place,invalid,cases,catalog,people,modNames,buyLot,acquire,visit,companyProfit,petition,zoneVotes,offline,cityFor,builtArea,pauseLeft,upgrade,locations}')();
+const source=['parcels.js','sim.js','events.js'].map(f=>readFileSync(new URL(f,import.meta.url),'utf8')).join('\n');
+const {fresh,compute,monthEnd,place,invalid,cases,catalog,people,modNames,buyLot,acquire,visit,companyProfit,petition,zoneVotes,offline,cityFor,builtArea,pauseLeft,upgrade,locations,parcels,parcelAt,parcelPosition,tutorialLot}=new Function(source+'\nreturn {fresh,compute,monthEnd,place,invalid,cases,catalog,people,modNames,buyLot,acquire,visit,companyProfit,petition,zoneVotes,offline,cityFor,builtArea,pauseLeft,upgrade,locations,parcels,parcelAt,parcelPosition,tutorialLot}')();
 assert.equal(Object.keys(catalog).length,20);
 assert.equal(cases.length,30);
 assert.equal(people.length,16);
@@ -15,26 +15,26 @@ for(const [id,title,line,a,b,c,info] of cases){
 }
 const s=fresh();
 assert.equal(compute(s).units,10);
-assert(place(s,19,'hall'));
+assert(place(s,tutorialLot,'hall'));
 assert.equal(compute(s).units,10);
 assert.equal(s.cash,72);
 monthEnd(s);s.deal=1;
 assert(compute(s).sold>18);
 assert(place(s,13,'hall'));
-assert(invalid(s,7,'hall').includes('permit'));
+assert(invalid(s,3,'hall').includes('permit'));
 assert.equal(monthEnd(s),'council');
 assert(compute(s).votes>=4);
 assert(compute(s).lack.includes('fibre'));
 s.permit=true;s.promise={k:'school',due:8};
-for(const [i,k] of [[7,'fiber'],[8,'grid'],[10,'school'],[16,'wet'],[25,'water']])assert(place(s,i,k));
+for(const [i,k] of [[3,'fiber'],[6,'grid'],[9,'school'],[12,'wet'],[15,'water']])assert(place(s,i,k));
 assert.equal(monthEnd(s),'event');
 assert.equal(compute(s).capacity,30);
 while(s.cash<42)monthEnd(s);
-assert(place(s,26,'hall')&&place(s,27,'hall'));
+assert(place(s,16,'hall')&&place(s,18,'hall'));
 monthEnd(s);s.deal=2;
 assert(compute(s).sold>45);
 console.log('After two new halls',compute(s).happy);
-assert(place(s,28,'park'));
+assert(place(s,20,'park'));
 const outputs=[];
 while(s.month<24)outputs.push(monthEnd(s));
 assert.equal(s.trust,8);
@@ -44,7 +44,7 @@ const x=fresh();x.promise={k:'school',due:1};monthEnd(x);assert.equal(x.trust,-1
 x.effects=[{key:'grid',n:-14,end:2}];assert.equal(compute(x).sold,0);
 monthEnd(x);assert(compute(x).sold>0);
 x.deal=3;assert(compute(x).penalty>0);x.cash=0;assert.equal(monthEnd(x),'broke');
-const free=fresh(0);assert(place(free,7,'ai'));assert.equal(free.cash,200);
+const free=fresh(0);assert(place(free,3,'ai'));assert.equal(free.cash,200);
 assert(compute(fresh(2)).profit<compute(fresh(1)).profit);
 console.log('Passed catalog, event choices, construction, utility limits, contracts, council, promises, effects, bankruptcy, modes and a 24-month win.');
 
@@ -79,7 +79,7 @@ assert.equal(multi.location,4);
 assert.equal(multi.cash,expected);
 assert.equal(multi.zone.due,7);
 assert(!offline(multi)&&compute(multi).revenue>compute(fresh()).revenue);
-assert(place(multi,13,'clinic'));
+assert(place(multi,14,'clinic'));
 assert(visit(multi,0));assert(!visit(multi,0));
 const next=companyProfit(multi)+multi.cash;
 monthEnd(multi);assert(Math.abs(multi.cash-next)<1e-8);
@@ -106,7 +106,7 @@ for(const upgrade of [false,true]){
  buyLot(town,1);
  petition(town,'pledge');petition(town,'vote');monthEnd(town);
  assert.equal(town.zone.baseline,1);
- if(upgrade)town.sites[22].lv++;
+ if(upgrade)town.sites[17].lv++;
  for(let j=0;j<6;j++)monthEnd(town);
  assert.equal(town.trust,upgrade?6:-14);
 }
@@ -123,20 +123,20 @@ assert.equal(pauseLeft(quay),11);
 assert(place(quay,7,'ai')); // Construction and the original hall use the full area.
 assert.equal(builtArea(quay),5000);
 assert(!place(quay,10,'hall'));
-assert(!upgrade(quay,15));
-quay.sites[15].off=true;
-assert(!upgrade(quay,15));
+assert(!upgrade(quay,12));
+quay.sites[12].off=true;
+assert(!upgrade(quay,12));
 assert(place(quay,10,'grid'));
 for(let i=0;i<10;i++)monthEnd(quay);
 assert.equal(pauseLeft(quay),1);
-assert(!place(quay,13,'hall'));
+assert(!place(quay,14,'hall'));
 monthEnd(quay);
 assert.equal(pauseLeft(quay),0);
-assert(upgrade(quay,15));
+assert(upgrade(quay,12));
 assert.equal(builtArea(quay),7000);
-assert(!place(quay,13,'hall')); // The separate three-hall permit still applies.
+assert(!place(quay,14,'hall')); // The separate three-hall permit still applies.
 quay.permit=true;
-assert(place(quay,13,'hall'));
+assert(place(quay,14,'hall'));
 assert.equal(pauseLeft(fresh(0,4,13)),0);
 const river=fresh(0,2);
 assert(!petition(river,'vote'));
@@ -149,12 +149,28 @@ assert(river.zone.approved);
 assert(place(river,7,'hall')&&place(river,8,'hall'));
 river.deal=1;monthEnd(river);
 assert.equal(compute(river).reaction,-8);
-assert(place(river,9,'recycle'));monthEnd(river);
+assert(place(river,10,'recycle'));monthEnd(river);
 assert.equal(compute(river).reaction,5);
 const north=fresh(0,3);
 north.zone.approved=true;
-assert(!place(north,7,'gas'));
-assert(place(north,7,'park'));monthEnd(north);
+assert(!place(north,5,'gas'));
+assert(place(north,5,'park'));monthEnd(north);
 assert.equal(compute(north).reaction,6);
 assert.equal(compute(s).reaction,5);
 console.log('Passed city zoning, public preferences, meetings, floor area limits, upgrades and automatic expiry.');
+
+assert.equal(new Set(parcels.map(p=>p.length)).size,5);
+for(const [site,list] of parcels.entries()){
+ const town=fresh(1,site);
+ assert.equal(town.sites.length,list.length);
+ for(const [i,p] of list.entries()){
+  assert.equal(parcelAt(site,...parcelPosition(site,i)),i);
+  if(town.sites[i].type)assert(p.own);
+  for(const x of [-1,1])for(const z of [-1,1]){
+   const a=x*(p.w/2-.01),b=z*(p.d/2-.01),c=Math.cos(p.angle),d=Math.sin(p.angle);
+   assert.equal(parcelAt(site,p.x+a*c+b*d,p.z-a*d+b*c),i);
+  }
+ }
+ assert.equal(parcelAt(site,0,site===1?-3:0),-1);
+}
+console.log('All five parcel plans have unique lot counts and pickable centres and corners.');

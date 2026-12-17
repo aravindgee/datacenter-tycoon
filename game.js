@@ -44,8 +44,8 @@ function nextStep(){
  const advice=zoneAdvice();if(advice)return advice;
  if(s.deal>0&&a.penalty>0&&a.profit<0&&s.mode)return [3,'Stop the losses','Switch to a smaller contract or pause a costly building.','Check contracts','contracts'];
  if(a.building)return [0,'Under construction','Your crew opens '+a.building+' site'+(a.building>1?'s':'')+' next month. '+(pace?'Time is running.':'Press play to continue.'),'Skip to next month','skip'];
- if(!lotsOf(s))return [0,'Start selling compute','Your site needs servers. Place a hall on a green lot.','Build server hall · '+fee(18),'build','hall'];
- if(!s.hasAdded&&lotsOf(s)<2)return [0,'Double the cloud','Build a second server hall on a light green lot. I’ll handle the wiring.','Build server hall · '+fee(18),'build','hall'];
+ if(!lotsOf(s))return [0,'Start selling compute','Your site needs servers. Place a hall on a marked lot.','Build server hall · '+fee(18),'build','hall'];
+ if(!s.hasAdded&&lotsOf(s)<2)return [0,'Double the cloud','Build a second server hall on a marked empty lot. I’ll handle the wiring.','Build server hall · '+fee(18),'build','hall'];
  if(s.promise&&!s.sites.some(t=>t.type===s.promise.k&&!t.off))return [1,'Council is counting','Open a '+catalog[s.promise.k][0].toLowerCase()+' by '+dateOf(s.promise.due)+'.','Keep promise','build',s.promise.k];
  if(a.lack.length){
   const k={power:'grid',water:'water',cooling:'wet',fibre:'fiber'}[a.lack[0]];
@@ -100,9 +100,9 @@ function buildList(){
  }).join('')+'</div>').join(''),'Choose a building · '+money(state.cash));
 }
 function selectLot(i){
- if(tourStep&&(tourStep!==2||i!==19))return notice('Follow the gold outline, or skip the tutorial.');
+ if(tourStep&&(tourStep!==2||i!==tutorialLot))return notice('Follow the gold outline, or skip the tutorial.');
  if(offline(state))return zoning();
- if(i<0)return notice('Pick a lot inside the ring road. Drag to move the map.');
+ if(i<0)return notice('Pick a marked parcel. Drag to move the map.');
  const t=state.sites[i];
  if(!t.own&&(!tool||needsZone(state,i)))return lotSale(i);
  if(needsZone(state,i))return zoning();
@@ -111,14 +111,14 @@ function selectLot(i){
   if(!t.own&&state.mode)return show('Expand onto new land?',`<p>${catalog[tool][0]} costs ${money(catalog[tool][1])}. Add $4M for land and clearing.</p>${action('place','Buy and build · '+money(cost(state,i,tool)),i,'primary')}`);
   return construct(i);
  }
- if(!t.type)return show(t.own?'Vacant lot':'Land for sale','<p>'+(t.own?'You own this lot.':'Building here includes a '+fee(4)+' land charge.')+(homeSide(i)?' Homes are close by. Noise hurts more here, and parks help more.':'')+'</p>'+action('more','Browse buildings','','primary'));
+ if(!t.type)return show(t.own?'Vacant lot':'Land for sale','<p>'+(t.own?'You own this lot.':'Building here includes a '+fee(4)+' land charge.')+(homeSide(state,i)?' Homes are close by. Noise hurts more here, and parks help more.':'')+'</p>'+action('more','Browse buildings','','primary'));
  const [name,base,,desc,why]=catalog[t.type],pending=t.finish>state.month;
  const block=growthBlock(state,t.type);
  show(name+' · Level '+t.lv,`<p>${desc} Each level adds the same capacity and upkeep.</p><p class="note">${why}</p>
  <b>${pending?'Opening '+dateOf(t.finish):t.off?'Paused':'Running · '+money(catalog[t.type][5].cost*t.lv*(state.mode===2?1.23:1))+'/mo upkeep'}</b>
  <div class="choices">${catalog[t.type][5].units?action('cut','Look inside a server hall'):''}
  ${pending?action('skip','Finish this month'):(t.lv<3?action('upgrade',block||'Upgrade · '+fee(Math.ceil(base*.75)),i,'',block||!!state.mode&&state.cash<Math.ceil(base*.75)):'')+action('switch',t.off?'Restart':'Pause operations',i)}
- ${action('remove','Demolish…',i,'danger')}</div>`,'Lot '+(i+1)+(homeSide(i)?' · Near homes':''));
+ ${action('remove','Demolish…',i,'danger')}</div>`,'Lot '+(i+1)+(homeSide(state,i)?' · Near homes':''));
 }
 function construct(i){
  if(!place(state,i,tool))return notice(invalid(state,i,tool));
@@ -229,23 +229,18 @@ function guide(){
 }
 function save(slot='auto'){
  if(practice)return false;
- try{localStorage.setItem('maplefalls.v1.'+slot,JSON.stringify(state));return true}catch{return false}
+ try{localStorage.setItem('tycoon.districts.v2.'+slot,JSON.stringify(state));return true}catch{return false}
 }
 function loadSave(slot){
  try{
- const s=JSON.parse(localStorage.getItem('maplefalls.v1.'+slot));
+ const s=JSON.parse(localStorage.getItem('tycoon.districts.v2.'+slot));
  if(!s||!Number.isInteger(s.mode)||!modes[s.mode]||!Number.isFinite(s.cash))throw Error();
- // Upgrade original single-town saves without changing lots or the bank balance.
- if(s.location===undefined){
-  const expanded=s.sites.some((t,i)=>t.own&&outer(i));
-  Object.assign(s,{other:[],zone:expanded?{...newZone(),approved:true}:null,location:0,opened:0});
- }
  if(!Array.isArray(s.other)||s.other.length>=locations.length)throw Error();
  const ids=new Set();
  for(const c of campuses(s)){
   if(!Number.isInteger(c.location)||!locations[c.location]||ids.has(c.location)||c.month!==s.month||c.mode!==s.mode)throw Error();
   ids.add(c.location);
-  if(!Array.isArray(c.sites)||c.sites.length!==36||c.sites.some(t=>t.type&&!Object.hasOwn(catalog,t.type))||!deals[c.deal]||!c.news.every(v=>typeof v==='string'))throw Error();
+  if(!Array.isArray(c.sites)||c.sites.length!==parcels[c.location].length||c.sites.some(t=>t.type&&!Object.hasOwn(catalog,t.type))||!deals[c.deal]||!c.news.every(v=>typeof v==='string'))throw Error();
   if(c!==s&&['cash','other','bailouts'].some(key=>key in c))throw Error();
   compute(c);
  }

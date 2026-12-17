@@ -2,6 +2,12 @@
 
 Open **Too-Big-to-Cool.html** in a current desktop browser with WebGL 2. The entire game is inside the file. No install, server, account or internet connection is required. Sound begins after interaction.
 
+## District maps
+
+The five sites have individual road networks, street-facing parcels and landmarks. Town Centre has 23 lots around a market crossroads. Quarry Road has 27 on limestone terraces. River Bend has 24 across two riverbanks. Pine Ridge has 20 in angled woodland clearings. Signal Quay has 25 on port blocks and freight piers.
+
+These layouts start a new company in a separate browser storage slot. Earlier square-grid saves are left untouched and can only be opened in the earlier build.
+
 ## Your first year
 
 New players get a six-click crash course. Follow the gold outline to select a server hall, place it, advance a month, compare customers, sign Maple Streaming and open **Sites**. These actions count toward your company. You can skip at any point. Select **? → Replay the crash course** for a practice run that leaves your company and saves intact.
@@ -18,7 +24,7 @@ Open **Sites** below the date. All sites share cash and the clock. Each has inde
 
 | Site | Standard price | Local trade-off |
 | --- | --- | --- |
-| Town Centre, Maplewick | Included | Core lots already zoned. Click a sale sign to buy an outer parcel for $4M. One vote covers the outer ring. |
+| Town Centre, Maplewick | Included | Core lots already zoned. Click a sale sign to buy an outer parcel for $4M. One vote covers the annex. |
 | Quarry Road, Maplewick | $22M | Dry cooling and a grid connection. An operating trade school earns 5 extra happiness in both Maplewick districts. |
 | River Bend, Reedhaven | $34M | A public meeting must finish before filing. Water use over 20 kL/day costs 8 happiness. Reuse adds 5. |
 | Pine Ridge, Frostpine | $42M | Grid power costs 20% less. New gas turbines are banned. Parks earn a bonus and cooling towers cost extra goodwill. |
@@ -26,7 +32,7 @@ Open **Sites** below the date. All sites share cash and the clock. Each has inde
 
 Buying land leaves equipment idle until you secure four zoning votes, or five in Glassport. Public meetings take a month and earn two votes in Glassport and one elsewhere. You can also promise a local benefit or lobby privately. A pledge buys support today and triggers an inspection six months after approval. Add a new facility or upgrade one and keep it operating. Broken promises cost 14 happiness. If the vote fails, you keep the land and can appeal. The later three-hall expansion vote is separate.
 
-**Glassport’s one-year pause** runs from the start of the game through December 2026, even if you have yet to buy Signal Quay. Across all lots, each server hall level uses 2,000 m², each AI level uses 3,000 m², and the limit is 5,000 m². Construction and paused equipment count. Other buildings remain available. The cap lifts automatically in January 2027. Existing saves retain their buildings and use the same calendar.
+**Glassport’s one-year pause** runs from the start of the game through December 2026, even if you have yet to buy Signal Quay. Across all lots, each server hall level uses 2,000 m², each AI level uses 3,000 m², and the limit is 5,000 m². Construction and paused equipment count. Other buildings remain available. The cap lifts automatically in January 2027. The pause follows the shared company calendar.
 
 ## Events and deadlines
 

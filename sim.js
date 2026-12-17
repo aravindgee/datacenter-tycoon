@@ -30,7 +30,7 @@ const deals=[
  ['Alwaysmore AI',64,.49,42,'Promise 42 compute. An investor has already announced it.'],
  ['National cloud',125,.54,80,'Promise 80 compute. Big penalties, big expectations.']
 ];
-// All cities, politics and project sizes are fictional. Site IDs stay stable for old saves.
+// All cities, politics and project sizes are fictional. Parcel layouts are defined in parcels.js.
 const cities={
  Maplewick:{votes:4,mood:65,rule:'A simple majority approves zoning. Public meetings are optional.',priority:'Jobs come first. An operating trade school adds 5 extra happiness.',voices:[5,7,12],
   reaction:b=>b.training?5:0},
@@ -42,11 +42,11 @@ const cities={
   reaction:(b,used,nearby)=>(b.clinics?6:0)-3*nearby}
 };
 const locations=[
- {city:'Maplewick',name:'Town Centre',price:0,kit:[[14,'grid'],[15,'water'],[20,'hall'],[21,'wet'],[9,'office'],[22,'park']]},
- {city:'Maplewick',name:'Quarry Road',price:22,kit:[[8,'grid'],[10,'dry']],pitch:'An old quarry with dry cooling. Add a hall to start selling.'},
- {city:'Reedhaven',name:'River Bend',price:34,kit:[[20,'grid'],[16,'water'],[15,'wet'],[21,'fiber']],pitch:'Extra fibre for a bigger campus. Add servers and watch water use.'},
- {city:'Frostpine',name:'Pine Ridge',price:42,kit:[[15,'grid'],[20,'hall'],[9,'dry']],energy:.8,pitch:'A fitted hall with dry cooling and a 20% discount on grid power.'},
- {city:'Glassport',name:'Signal Quay',price:60,kit:[[8,'grid'],[9,'water'],[14,'wet'],[15,'hall'],[16,'fiber'],[21,'office']],rate:1.15,pitch:'A fitted hall and a fibre hub. Customers pay 15% more for compute.'}
+ {city:'Maplewick',name:'Town Centre',price:0,kit:[[4,'grid'],[5,'water'],[7,'hall'],[8,'wet'],[11,'office'],[17,'park']]},
+ {city:'Maplewick',name:'Quarry Road',price:22,kit:[[7,'grid'],[13,'dry']],pitch:'An old quarry with dry cooling. Add a hall to start selling.'},
+ {city:'Reedhaven',name:'River Bend',price:34,kit:[[4,'grid'],[2,'water'],[5,'wet'],[14,'fiber']],pitch:'Extra fibre for a bigger campus. Add servers and watch water use.'},
+ {city:'Frostpine',name:'Pine Ridge',price:42,kit:[[7,'grid'],[8,'hall'],[15,'dry']],energy:.8,pitch:'A fitted hall with dry cooling and a 20% discount on grid power.'},
+ {city:'Glassport',name:'Signal Quay',price:60,kit:[[8,'grid'],[9,'water'],[11,'wet'],[12,'hall'],[13,'fiber'],[15,'office']],rate:1.15,pitch:'A fitted hall and a fibre hub. Customers pay 15% more for compute.'}
 ];
 const cityFor=s=>cities[locations[s.location].city];
 const floorSpace={hall:2000,ai:3000};
@@ -63,7 +63,7 @@ function cityRestriction(s,k){
 function growthBlock(s,k){
  return cityRestriction(s,k)||(!s.permit&&catalog[k][5].units&&lotsOf(s)>=3?'Expansion permit required':'');
 }
-// One public application covers the new campus or the starter town’s outer ring.
+// One public application covers the new campus or the starter town’s annex.
 const hearings=[
  [4,2,'park','You bought the trees between my bedroom and the fans. Where exactly do the birds file their objection?'],
  [5,3,'school','The quarry closed and took our jobs with it. Are you hiring locals or just importing people to unplug things?'],
@@ -73,7 +73,7 @@ const hearings=[
 ];
 function newZone(){return {approved:false,meeting:0,pledge:false,lobby:false,refused:0,vote:0,due:0,outcome:''}}
 function offline(s){return s.location!==0&&!s.zone.approved}
-function outer(i){return i<6||i>=30||i%6===0||i%6===5}
+function outer(i){return !parcels[0][i].own}
 function needsZone(s,i){return offline(s)||(!s.location&&outer(i)&&!s.zone?.approved)}
 function zoneVotes(s){
  const z=s.zone,h=compute(s).happy;
@@ -118,7 +118,7 @@ function resolveZone(s){
  return '';
 }
 function fresh(mode=1,location=0,month=0){
- const sites=Array.from({length:36},(_,i)=>({own:i%6>0&&i%6<5&&i>=6&&i<30}));
+ const sites=parcels[location].map(({own})=>({own}));
  for(const [id,type] of locations[location].kit)Object.assign(sites[id],{type,lv:1});
  return {mode,location,other:[],zone:location?newZone():null,opened:month,sites,cash:[200,90,70][mode],month,trust:0,deal:0,permit:false,hearing:0,
   effects:[],seen:[],news:[location?locations[location].name+' joins your company. The ribbon budget doubles.':'Mayor cuts ribbon on a building with no windows. Sunlight files an appeal.'],
@@ -150,7 +150,7 @@ function buyLot(s,id){
  if(!s.location&&!s.zone)s.zone=newZone();
  spend(s,4);lot.own=true;return true;
 }
-const homeSide=i=>i%6<2||i>=24;
+const homeSide=(s,i)=>parcels[s.location][i].homes;
 function compute(s){
  const b={},scale=s.mode===2?1.23:1;
  let jobs=0,building=0,locals=0,works=0,nearby=0;
@@ -159,8 +159,8 @@ function compute(s){
   if(t.finish>s.month){building++;continue}
   const v=catalog[t.type][5],n=t.lv;
   for(const key in v)b[key]=(b[key]||0)+v[key]*n;
-  if(homeSide(i))locals+=((v.love?2:0)-(v.noise?2:0))*n;
-  if(homeSide(i)&&v.noise)nearby+=n;
+  if(homeSide(s,i))locals+=((v.love?2:0)-(v.noise?2:0))*n;
+  if(homeSide(s,i)&&v.noise)nearby+=n;
   works+=n; jobs+=(v.jobs||1)*n;
  }
  const mods={};

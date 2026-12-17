@@ -1,6 +1,27 @@
 # Data Center Tycoon — Too Big to Cool
 
-Open **Too-Big-to-Cool.html** in a current desktop browser with WebGL 2. The entire game is inside the file. No install, server, account or internet connection is required. Sound begins after interaction.
+The town library rents your first servers. Maple Streaming wants more capacity. The local angler wants a council seat for the trout.
+
+Build a data centre business across **five sites in four fictional cities**. Choose from 20 buildings, balance power and cooling, negotiate with seven-member councils and see what your neighbours think of the result.
+
+![Maplewick’s Town Centre with its first server hall, cooling plant and substation](preview.jpg)
+
+[How to win](#how-to-win) · [Your first year](#your-first-year) · [Controls](#controls) · [Saves](#saves) · [Hosting](#hosting) · [Build and verify](#build-and-verify)
+
+## Two decisions from a day on the job
+
+| River Bend · How much water can you spare? | Signal Quay · Who pays for a tax break? |
+| --- | --- |
+| [![Brooke Rivers says the fish have started carpooling. Three responses show the cost, water supply and public reaction.](screenshots/thirsty-cloud.jpg)](screenshots/thirsty-cloud.jpg) | [![Glassport council projects three votes for a waterfront tax break, one short of approval.](screenshots/quay-vote.jpg)](screenshots/quay-vote.jpg) |
+| The campus draws 23 kL a day. A pumping cap would cut the available supply from 45 to 20 kL. Do you pay to treat wastewater, buy an emergency supply or change how you cool the servers? | A 25% break would save the company $66,500 a month. The city would collect that much less. With three votes in favour, you need to persuade one more councillor. |
+
+## Quick start
+
+1. Open [Too-Big-to-Cool.html](./Too-Big-to-Cool.html). On GitHub, use **Download raw file** and open the saved file in a desktop browser with WebGL 2.
+2. Choose **Entrepreneur** for a $90M starting budget, **Nepotism Baby** for free construction or **Publicly Traded** for higher upkeep and a $70M budget.
+3. Choose **Start with the crash course** for a guided first month. If you start building on your own, press **Space** to run the clock.
+
+The game, graphics and sound fit in one HTML file. You can play offline without an account, server or installation. Sound starts after you interact with the game.
 
 ## How to win
 
@@ -17,8 +38,6 @@ Reach all four minimums at one campus in the same month, hold an expansion permi
 ## District maps
 
 The five sites have individual road networks, street-facing parcels and landmarks. Town Centre has 23 lots around a market crossroads. Quarry Road has 27 on limestone terraces. River Bend has 24 across two riverbanks. Pine Ridge has 20 in angled woodland clearings. Signal Quay has 25 on port blocks and freight piers.
-
-These layouts start a new company in a separate browser storage slot. Earlier square-grid saves are left untouched and can only be opened in the earlier build.
 
 The scenery takes inspiration from [Stratford’s brick main streets and market district](https://www.stratford.ca/en/inside-city-hall/resources/CAO-MAYORS-OFFICE/Cooper-Block/20180222-Grand-Trunk-Master-Plan-by-Urban-Strategies-FINAL---AODA.pdf), [Ontario limestone quarries](https://www.ontario.ca/page/find-pits-and-quarries), [Grand River mill towns](https://www.destinationontario.com/en-ca/travel-resources/4-day-ontario-road-trip-grand-river-and-stratford-explorer), [Lake Superior’s north shore](https://www.destinationontario.com/en-ca/travel-resources/ontario-lake-superior-road-trip) and [the Port Lands bridge network](https://www.waterfrontoronto.ca/sites/default/files/documents/02-plfpei-roads-febdrp-compressed.pdf). The game draws all maps locally.
 
@@ -50,10 +69,16 @@ Expansion pledges differ by city. Maplewick wants a trade school, Reedhaven asks
 Choose **Start with the crash course** for a six-click tutorial. Follow the gold outline to select a server hall, place it, advance a month, compare customers, sign Maple Streaming and open **Sites**. These actions count toward your company. You can skip at any point. Select **? → Replay the crash course** for a practice run that leaves your company and saves intact.
 
 1. Follow Wattson’s prompt and place a server hall on a light green parcel. A construction crew finishes it at the start of the next month. Select **Skip to next month** to speed things up.
-2. Compare **Contracts**. A bigger customer pays for more work, but missing a guaranteed minimum costs you money.
+2. Compare **Contracts**. Each site serves one customer at a time. The library buys up to 12 compute. Once your second hall opens, check whether you can deliver Maple Streaming’s minimum of 18. Missing a minimum costs you money.
 3. A third server hall or equivalent upgrade triggers a hearing. Four of seven votes win a permit. Keep any promise you make.
 4. Select a building to pause, upgrade or demolish it. Use **More** to find the fibre hub, alternative cooling systems and community buildings. Selecting a top statistic explains it.
 5. Open **Goals** for your current targets and the next steps to reach them.
+
+## Inside a server hall
+
+Select a server hall and choose **Look inside a server hall**. Explore **Power**, **Servers**, **Cooling** and **Fibre** to see what each system does. The cooling view follows heat away from the racks. Back on the map, try dry cooling to reduce water use and watch the power meter change.
+
+![The field guide highlights the cooling fans and the route heat takes through a server hall](screenshots/rack-cooling.jpg)
 
 ## Property taxes and council votes
 
@@ -89,11 +114,38 @@ All owned sites advance on the same clock, including construction, utility chang
 
 ## Controls
 
-Drag to move around, scroll to zoom and press R to rotate. Space pauses or resumes the clock, traffic, pedestrians, turbines, steam and news ticker together. You can move the camera, inspect neighbours and build while paused. Use Play or Skip to next month to advance construction. Esc or right-click cancels a building tool. The right-hand controls also support touch. The question mark opens the field guide. Dialogs pause the simulation.
+| Action | Control |
+| --- | --- |
+| Pan, zoom or rotate | Drag, scroll or press **R** |
+| Pause or resume | **Space** or the time controls under the date |
+| Exit the build tool or close a map overlay | **Esc** or right-click on the map |
+| Inspect a lot, home or pedestrian | Select it with the build tool off |
+| Check the budget or utilities | Select a statistic in the top bar |
+| Open the field guide | Select **?** |
 
-For self-hosting, serve the game file as a static HTML page. Browser storage belongs to the current browser profile and origin (scheme, hostname and port). A new path on the same origin shares both slots. Different browsers, devices and origins have separate saves. Clearing site data can erase progress. Choose **Save all sites** before leaving mid-month, especially after building.
+Pausing freezes the clock, traffic, pedestrians, turbines, steam and news ticker. You can move the camera, inspect neighbours and place buildings while paused. Use **Play** or **Skip to next month** to advance construction.
 
-The menu has three difficulty settings, manual save and load, and an autosave slot updated at month boundaries and after decisions. Use **Resume autosave** before advancing time in a new town. Local saves depend on browser storage for local files and may be unavailable in private browsing. Moving the file can make a save inaccessible.
+## Saves
+
+Each browser profile has one autosave and one manual save for the whole company. The game autosaves at month boundaries and after major decisions. Choose **☰ → Save all sites** before leaving mid-month, especially after building or signing a contract. Starting a new company replaces the autosave and preserves your manual save.
+
+Saves use browser `localStorage`. They stay on that device and browser profile. For a hosted game, the scheme, hostname and port identify the storage area. Changing just the page path keeps both slots. Switching domains or moving from a local file to a website starts with separate storage. Clearing site data can erase saves, and private browsing can limit persistence. Earlier square-grid saves still require the earlier build.
+
+## Hosting
+
+Serve `Too-Big-to-Cool.html` as a static HTML page. On your own web server you can copy it to `index.html` in the game’s public folder. Keep the file contents intact because the embedded security policy verifies the script and stylesheet hashes.
+
+### Upload just the game
+
+Put a copy of `Too-Big-to-Cool.html` in an empty folder as `index.html`. Upload that folder or a ZIP with `index.html` at its root through [Cloudflare Pages Direct Upload](https://developers.cloudflare.com/pages/get-started/direct-upload/). Share the production address and use the same project for updates so players keep their saves. This lets you keep the Git repository private. Players can inspect any code delivered to their browsers.
+
+### GitHub Pages
+
+[GitHub Pages](https://docs.github.com/en/pages/getting-started-with-github-pages/what-is-github-pages) supports public repositories on GitHub Free. For a private personal repository, check that your account has GitHub Pro.
+
+To use this option, open **Settings → Pages**, choose **Deploy from a branch**, select **main** and **/(root)**, then save. Once deployment finishes, append `Too-Big-to-Cool.html` to the Pages site address to open the game directly. Share that game URL with players.
+
+Publishing from the root exposes the other files in that folder too. See GitHub’s [Pages overview](https://docs.github.com/en/pages/getting-started-with-github-pages/what-is-github-pages) and [publishing instructions](https://docs.github.com/en/pages/getting-started-with-github-pages/configuring-a-publishing-source-for-your-github-pages-site) for plan eligibility and visibility.
 
 ## About the simulation
 
@@ -101,9 +153,23 @@ All cities, maps, land offers, pricing bonuses, character dialogue and council r
 
 ## Build and verify
 
-Run `node test.mjs` and `node build.mjs` from this repository. No npm install is needed. The builder checks the SHA-256 digest of the local Three.js 0.180.0 bundle in `vendor`. It embeds Three.js and its MIT licence, the game code and the stylesheet in one file. A content security policy restricts scripts and styles to the embedded hashes and blocks network connections. Art, buildings and audio are generated locally.
+The playable file is checked in. To change the game, edit the source files and rebuild from the repository root with Node.js. No npm install is needed.
 
-Run `sha256sum -c SHA256SUMS` inside this directory to check the recorded files.
+```sh
+node test.mjs
+node build.mjs
+```
+
+The tests cover the simulation, win conditions, map geometry, council votes, taxes and newspaper. The builder verifies the SHA-256 digest of the bundled Three.js 0.180.0 library and embeds it with its [MIT licence](vendor/Three-LICENSE.txt). The game generates the maps, portraits and audio locally.
+
+To verify an unchanged checkout against the recorded file hashes, run `sha256sum -c SHA256SUMS` from the repository root.
+
+| Source | What it controls |
+| --- | --- |
+| `sim.js`, `events.js`, `goals.js` | Economics, monthly decisions and win conditions |
+| `districts.js`, `parcels.js`, `world.js`, `overlays.js` | Town layouts, picking, 3D scenery and map layers |
+| `expansion.js`, `residents.js`, `news.js` | Site purchases, local politics, residents and reporting |
+| `game.js`, `tutorial.js`, `art.js`, `shell.html`, `style.css` | Game controls, saves, crash course, artwork and interface |
 
 ## Browser previews
 

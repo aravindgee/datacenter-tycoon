@@ -147,13 +147,13 @@ function rows(items){return items.map(([k,v])=>`<div class="row"><span>${k}</spa
 function metric(k){
  const a=metrics;
  const [title,desc,fields]={
- money:['Monthly budget','All values are in millions of game dollars. Earn money by selling compute. Even idle buildings cost money.',[['Sales',money(a.revenue)],['Power & water',money(a.bill)],['Building upkeep',money(a.expenses-a.penalty-a.bill)],['Penalties',money(a.penalty)],['This site’s profit',money(a.profit)],['Company profit',money(companyProfit(state))]]],
+ money:['Monthly budget','M means millions and k means thousands. Property tax applies to owned land and completed buildings after zoning.',[['Sales',money(a.revenue)],['Power & water',money(a.bill)],['Building upkeep',money(a.upkeep)],['Property tax'+(a.tax.discount?' · −'+a.tax.discount+'%':''),taxMoney(a.tax.due)],['Penalties',money(a.penalty)],['This site’s profit',money(a.profit)],['Company profit',money(companyProfit(state))]]],
  power:['Keep the lights on','Power feeds both servers and cooling. Add a substation to draw more from the grid. Solar output falls in winter.',[['Grid connection',a.grid+' MW'],['Solar + gas',fmt(a.power-a.grid)+' MW'],['Servers using',fmt(a.load)+' MW'],['Cooling + overhead',fmt(a.draw-a.load)+' MW'],['Needed at full load',fmt(a.it*(1+a.overhead))+' MW']]],
  water:['Where the heat goes','Cooling towers use water to remove heat. Dry coolers save water but need more power and struggle on hot days.',[['Water used each day',fmt(a.used*1000)+' L'],['Water available',a.supply*1000+' L'],['Heat at full load',a.it],['Cooling available',fmt(a.cool)],['From dry coolers',fmt(a.dry)]]],
  compute:['Selling the cloud','One compute is a bundle of processing work. This made-up unit keeps the arithmetic simple. Power, cooling, fibre and downtime all limit sales.',[['Installed',a.units],['Fibre limit',a.link],['Can run',fmt(a.capacity)],['Reliability',fmt(a.reliability)+'%'],[a.client+' wants',a.demand],['Sold',fmt(a.sold)]]],
  happy:['Meet your neighbours',locations[state.location].city+' · '+cityFor(state).priority,[['Happiness',a.happy+'%'],['Local preferences',signed(a.reaction)],['Ongoing jobs',a.jobs],['Trust from decisions',signed(state.trust)],['Expansion support',a.votes+' / 7'],['Expansion permit',state.permit?'Granted':'Pending']]]
  }[k];
- show(title,'<p>'+desc+'</p>'+rows(fields)+`<div class="choices">${action('board','Meet the council')+action('sites','Manage sites')+action('report','Town report')+action('cut','Explore a server hall')+action('contracts','Compare contracts')}</div>`,'Operations · '+dateOf(state.month));
+ show(title,'<p>'+desc+'</p>'+rows(fields)+`<div class="choices">${k==='money'?action('taxes','Property tax & tax breaks',25,'primary'):''}${action('board','Meet the council')+action('sites','Manage sites')+action('report','Town report')+action('cut','Explore a server hall')+action('contracts','Compare contracts')}</div>`,'Operations · '+dateOf(state.month));
 }
 const parts=[
  ['Power','Electricity comes through a substation. Batteries can bridge a brief interruption while the next supply takes over.'],
@@ -195,7 +195,7 @@ function respond(i){
  state.seen.push(eventIndex);spend(state,c);state.trust+=t;
  if(key)state.effects.push({key,n,end:state.month+m});
  headline(state,e[1]+' — '+label+'. '+e[6]);
- closePanel();refresh();save();notice(label+' · '+(t?signed(t)+' happiness':effectText(key,n,m)||'Decision recorded'));
+ closePanel();refresh();save();if(e[1]===taxDebate&&i===0)return taxPage();notice(label+' · '+(t?signed(t)+' happiness':effectText(key,n,m)||'Decision recorded'));
 }
 function hearing(){
  const v=metrics.votes,request=expansionRequest(state),project=state.sites.some(t=>t.type===request);
@@ -225,7 +225,7 @@ function advance(){
 function guide(){
  show('Too Big to Cool',`${person(0)}<div class="choices">${action('tutorial','Replay the crash course · Practice mode','','primary')}</div><p>Grow a small cloud business in Maplewick. The library already rents your first servers. Build a hall, let it open, then sign a bigger customer.</p>
  <p><b>Follow the advisor.</b> ${goalText(state.mode)} A third server level triggers the expansion vote. Get the permit and resolve council and zoning promises. Select Goals on the map to track your progress.</p>
- <p><b>Buy land.</b> Open Sites to compare campuses or click a sale sign for a single parcel. Each city has its own zoning rules and residents’ priorities. Click Happiness for local feedback. Click a pedestrian or home with no tool selected to read a neighbour’s thoughts. Local voices also works on small screens. Money and time are shared.</p>
+ <p><b>Buy land.</b> Open Sites to compare campuses or click a sale sign for a single parcel. Each city has its own zoning rules and residents’ priorities. Click Happiness for local feedback. Click a pedestrian or home with no tool selected to read a neighbour’s thoughts. Local voices also works on small screens. Money and time are shared. Open Cash or Company to see property taxes and request a tax break from council.</p>
  ${cityNote(state)}
  <p><b>Explore the town.</b> Select a building to upgrade or pause it. Tap a top number to see what affects it. Use the stacked layers to see power, water, compute or happiness. Lot labels show direct contributions. Power draw includes cooling. Happiness also depends on town-wide conditions. Press Esc to close the overlay.</p>
  <p>Drag to pan · Scroll to zoom · R to rotate · Space to pause · Esc to cancel. Dialogs pause time.</p>
@@ -279,6 +279,8 @@ document.addEventListener('click',e=>{
  case 'city':cityBrief();break;
  case 'voices':opinion(k===''?Math.floor(Math.random()*residents.length):i);break;
  case 'board':councilPage();break;
+ case 'taxes':taxPage(i||25);break;
+ case 'taxVote':taxDecision(i);break;
  case 'seat':inspectSeat(i);break;
  case 'offer':offer(i);break;
  case 'visit':if(visit(state,i)){changeMap();notice(siteName(state))}break;

@@ -123,15 +123,15 @@ function outsideBlocks(id){
   const x=i+rand()*.8,z=j+rand()*.8;
   if(Math.abs(x)<16&&Math.abs(z)<16||besideRoad(x,z,.96))continue;
   if(id===0){
-   if(Math.abs(x)<26&&Math.abs(z)<23)continue;
-   if(rand()>.65&&!besideRoad(x,z,1.7))house(earth,x,z,.91,pi*(i%2?1:0));
+   if(Math.abs(x)<28&&Math.abs(z)<26)continue;
+   if(rand()>.65&&!besideRoad(x,z,2.2))house(earth,x,z,.91,pi*(i%2?1:0));
    else tree(earth,x,z,1.2,rand()>.65);
   }else if(id===1){
    if(x< -16||z< -16||Math.abs(x)<24&&z<25)continue;
    if(rand()<.52)rock(earth,x,z,.64,0xa08e75);else tree(earth,x,z,.75);
   }else if(id===2){
-   if(parcelAt(2,x,z)>=0||z>18||x< -22&&z> -15||x>11&&x<32||x>0&&z< -14||x< -13&&z<19&&z> -14)continue;
-   if(rand()<.22&&!besideRoad(x,z,1.65))house(earth,x,z,.81);
+   if(Math.abs(x)<22&&Math.abs(z)<22||parcelAt(2,x,z)>=0||z>18||x< -22&&z> -23||x>11&&x<32||x> -6&&z< -14||x< -13&&z<19&&z> -14)continue;
+   if(rand()<.22&&!besideRoad(x,z,1.95))house(earth,x,z,.81);
    else tree(earth,x,z,.78+rand()*.66);
   }else if(id===3){
    if(z>10||Math.abs(x)<23&&Math.abs(z)<20)continue;
@@ -149,10 +149,9 @@ function brick(x,z,angle,stores=2,height=2.83){
  const g=group(earth,x,0,z,angle);
  for(let i=0;i<stores;i++){
   const dx=(i-(stores-1)*.5)*2.68;
-  registerHome(x+dx*Math.cos(angle),z-dx*Math.sin(angle),2.67,height,2.8,'Above the shop');
   const a=group(g,dx),h=height+pick([0,.16,.34]),accent=pick([0x258779,clay,0x405883,amber]);
   box(a,pick([0xad4932,0xc47150,0xe0ad76,0x934638]),0,h/2,0,2.64,h,3.1);
-  box(a,cream,0,h,0,2.72,.19,3.2);box(a,slate,0,h+.115,0,2.46,.067,2.95);
+  box(a,cream,0,h,0,2.66,.19,3.2);box(a,slate,0,h+.115,0,2.46,.067,2.95);
   box(a,iron,.63,h+.22,-.53,.74,.26,.74);
   for(let j=-1;j<2;j++){
    box(a,glass,j*.73,.63,1.56,.61,1.04,.074);
@@ -162,6 +161,7 @@ function brick(x,z,angle,stores=2,height=2.83){
    }
   }
   for(let j=-4;j<=4;j++)box(a,j%2?white:accent,j*.277,1.29,1.76,.278,.11,.62).rotation.x=.28;
+  registerHome(a,'Above the shop');
  }
 }
 function clockTower(x,z){
@@ -201,23 +201,21 @@ function marketTown(){
   box(a,wood,0,.39,0,1.25,.69,.84);
   for(let j=-2;j<=2;j++)box(a,j%2?cream:c,j*.29,1,0,.29,.17,1.15);
  }
- brick(-18.75,-6.6,pi/2,4);brick(-18.75,6.3,pi/2,3,3.32);
- brick(6.4,-13.4,0,3);brick(-6.9,-19.1,0,4,3.74);
- brick(5.4,15.67,pi,3,2.23);
- for(let i=-5;i<=5;i++){
-  house(earth,i*4,20,.81,pi);
-  if(i!==0&&i!==-4)house(earth,i*4,-23,.93);
-  if(i!==0&&i!==3&&i!==-4)tree(earth,i*4+.75,17.9,.82);
- }
- for(let i=0;i<6;i++){
-  house(earth,-10.83+i%3*3.62,15.14+Math.floor(i/3)*4,.94,pi);
-  tree(earth,-9.4+i%3*3.64,14.67+Math.floor(i/3)*4,.73);
+ brick(-18.75,-7.65,pi/2,4);brick(-18.75,6.3,pi/2,3,3.32);
+ brick(6.4,-19.25,0,3);brick(-7.65,-19.1,0,4,3.74);
+ brick(6.45,15.95,pi,3,2.23);
+ // Single residential blocks between the streets. Leave the diagonal approach open.
+ for(const x of [-22,-18.65,-11.8,-8,-4.2,3.8,7.55,11.3,15.05])house(earth,x,20.2,.86,pi);
+ for(const x of [-22,-18.65,-11.8,-8,-4.2,3.8,7.55,16.5,20.3])house(earth,x,-23,.93);
+ for(const x of [-11.8,-8,-4.2]){
+  house(earth,x,15.7,.94,pi);
+  tree(earth,x+1.89,16.8,.54);
  }
  for(const z of [-8,-4,4,8])for(const x of [11.46,-11.78])if(parcelAt(0,x,z)<0)tree(earth,x,z,.61);
  for(let i=0;i<190;i++){
   const x=rand()*50-25,z=rand()*45-22;
   if(besideRoad(x,z,1)||parcelAt(0,x,z)>=0)continue;
-  if(x< -21||x>21||x>14&&z< -2&&z> -13||x< -11.8&&z>2&&z<10.1)tree(earth,x,z,.49+rand()*.68,i%5===0);
+  if((x< -21||x>21||x>14&&z< -2&&z> -13)&&!housing.some(({box})=>box.distanceToPoint(V(x,0,z))<1.2))tree(earth,x,z,.49+rand()*.68,i%5===0);
  }
 }
 function excavator(x,z,yaw){
@@ -270,7 +268,7 @@ function quarryTown(){
   const x=22+rand()*6,z=-5+rand()*10;
   tube(earth,pick([0xb39e84,0x98887a,0xdfcfb9]),x,1,z,2,2.7,.17,9);
  }
- for(let i=-3;i<4;i++)house(earth,i*3.64,22,.8,pi);
+ for(let i=-3;i<4;i++)house(earth,i*3.64,23.2,.8,pi);
  for(let j=0;j<125;j++){
   const x=rand()*50-25,z=rand()*32-15;
   if(!besideRoad(x,z,1.2)&&parcelAt(1,x,z)<0)rock(earth,x,z,.19+rand()*.61,0xa6937b);
@@ -328,8 +326,8 @@ function riverTown(){
  truss(6.62,0,9.14);
  crossing(-14.92,0);crossing(20.25,0);
  mill(-1.75,15.04);
- for(const x of [-13,-9.5])house(earth,x,15,.92,pi);
- for(const z of [-8.5,-4.6,3,7,11])house(earth,-18.52,z,.93,pi/2);
+ for(const x of [-11.95,-8.35])house(earth,x,15,.92,pi);
+ for(const z of [-8.35,-4.6,3.3,7.55])house(earth,-18.52,z,.93,pi/2);
  for(let j=0;j<28;j++){
   const x=6.36+(j-13.5)*.245;
   box(earth,stone,x,.115,-5.85,.32,.28,.77);
@@ -343,15 +341,14 @@ function riverTown(){
   else tube(earth,0x718f46,x,.26,z,.139,.51+rand()*.42,.12,5);
  }
  for(const z of [-17,-13,14.7,18.7])brick(15,z,-pi/2,1);
- for(const z of [-11,-6,3,8,13])house(earth,24,z,.88,-pi/2);
+ for(const z of [-11,-6,3,8,13])house(earth,24.6+max(z,0)*.18,z,.88,-pi/2);
  for(let i=0;i<6;i++){
-  const x=-29+(i%2)*8,z=-10+Math.floor(i/2)*8;
+  const x=-33+(i%2)*8,z=[-17,-6,6][Math.floor(i/2)];
   plot(earth,x,z,7.85,7.75,i%2?0xe8bd59:0x9fba56,.045);
   for(let j=-4;j<=4;j++)box(earth,0xb79d4c,x+j*.8,.07,z,.09,.068,7.73);
  }
 }
 function lodge(x,z,dir){
- registerHome(x,z,2.89,2.84,2.95,'Cabin');
  const g=group(earth,x,0,z,dir);
  box(g,0x9b4e2e,0,.94,0,2.62,1.87,2.84);
  for(let j=0;j<6;j++)box(g,0x683d2e,0,j*.28+.16,0,2.71,.055,2.94);
@@ -361,6 +358,7 @@ function lodge(x,z,dir){
  }
  box(g,wood,0,.65,1.48,.63,1.31,.16);
  box(g,clay,.74,2.38,-.67,.4,1.64,.37);
+ registerHome(g,'Cabin');
 }
 function forestTown(){
  const bend=route([[-61,27],[-26,21],[-14,19],[-6,16],[2,17.3],[17,20.3],[32,20],[65,32]]);
@@ -383,7 +381,7 @@ function forestTown(){
   pine(earth,-15.37,3.12+j*4,1);
   windmill(13+j*4.16,-10+1.67*j);
  }
- lodge(1.7,11.74,pi);
+ lodge(-21.65,6.23,pi/2);
  for(let j=0;j<10;j++)box(earth,wood,-.15,.13,11.72+j*.48,1.38,.18,.45);
  for(const x of [-.77,.47])tube(earth,wood,x,.26,16.02,.091,.54);
  for(let j=0;j<18;j++){
@@ -466,9 +464,9 @@ function portTown(){
  for(const z of [-18,-9.5,-5.67,8.61,16.42])for(const x of [-16.42,-21.11])highRise(x,z);
  for(const x of [-9.14,-1,4.66]){
   highRise(x,-17.42);highRise(x,-22);
-  brick(x,16.42,pi,2,2.45);
  }
- for(const z of [-17,-12,-7,-2,4,9,14])highRise(35,z);
+ brick(-8.54,16.6,pi,1,2.45);brick(2.23,16.6,pi,3,2.45);
+ for(const z of [-18.5,-13.5,-8.5,-3.8,4,9,14])highRise(35,z);
  freightCrane(14.42,14.53);freightCrane(19.4,-14.56);
  for(let j=0;j<26;j++){
   const x=8.06+j%5*1.22,z=12.23+(j%3)*2.15;

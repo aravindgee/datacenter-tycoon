@@ -45,13 +45,13 @@ const deals=[
 ];
 // All cities, politics and project sizes are fictional. Parcel layouts are defined in parcels.js.
 const cities={
- Maplewick:{votes:4,mood:65,rule:'A simple majority approves zoning. Public meetings are optional.',priority:'Jobs come first. An operating trade school adds 5 extra happiness.',voices:[5,7,12],
+ Maplewick:{taxRate:1.2,votes:4,mood:65,rule:'A simple majority approves zoning. Public meetings are optional.',priority:'Jobs come first. An operating trade school adds 5 extra happiness.',voices:[5,7,12],
   reaction:b=>b.training?5:0},
- Reedhaven:{votes:4,mood:59,meetingRequired:true,rule:'Hold a public meeting before filing for zoning.',priority:'Water use above 20 kL/day costs 8 happiness. Water reuse earns 5 extra.',voices:[2,11,8],
+ Reedhaven:{taxRate:1.8,votes:4,mood:59,meetingRequired:true,rule:'Hold a public meeting before filing for zoning.',priority:'Water use above 20 kL/day costs 8 happiness. Water reuse earns 5 extra.',voices:[2,11,8],
   reaction:(b,used)=>(b.reuse?5:0)-(used>20?8:0)},
- Frostpine:{votes:4,mood:68,gasBan:true,rule:'New gas turbines are prohibited. Use the grid or solar.',priority:'Residents defend green space. A park adds 6 extra happiness. Each cooling plant level costs 2 extra.',voices:[11,4,2],
+ Frostpine:{taxRate:.9,votes:4,mood:68,gasBan:true,rule:'New gas turbines are prohibited. Use the grid or solar.',priority:'Residents defend green space. A park adds 6 extra happiness. Each cooling plant level costs 2 extra.',voices:[11,4,2],
   reaction:b=>(b.parks?6:0)-2*(b.wet||0)/12},
- Glassport:{votes:5,mood:56,meetingVotes:2,cap:5000,until:12,priority:'Neighbours value quiet streets. Each noisy level near homes costs 3 extra happiness. A clinic adds 6 extra.',voices:[4,8,6],
+ Glassport:{taxRate:2.4,votes:5,mood:56,meetingVotes:2,cap:5000,until:12,priority:'Neighbours value quiet streets. Each noisy level near homes costs 3 extra happiness. A clinic adds 6 extra.',voices:[4,8,6],
   reaction:(b,used,nearby)=>(b.clinics?6:0)-3*nearby}
 };
 const locations=[
@@ -130,10 +130,12 @@ function resolveZone(s){
  }
  return '';
 }
+// Reset optional fields on site changes, including when loading older companies.
+const noRelief={taxUntil:0,taxDiscount:0,taxRetry:0};
 function fresh(mode=1,location=0,month=0){
  const sites=parcels[location].map(({own})=>({own}));
  for(const [id,type] of locations[location].kit)Object.assign(sites[id],{type,lv:1});
- return {mode,location,other:[],zone:location?newZone():null,opened:month,sites,cash:[200,90,70][mode],month,trust:0,deal:0,permit:false,hearing:0,
+ return {...noRelief,mode,location,other:[],zone:location?newZone():null,opened:month,sites,cash:[200,90,70][mode],month,trust:0,deal:0,permit:false,hearing:0,
   effects:[],seen:[],news:[location?locations[location].name+' joins your company. The ribbon budget doubles.':'Mayor cuts ribbon on a building with no windows. Sunlight files an appeal.'],
   promise:null,goal:false,stats:[],bailouts:0,hasAdded:false};
 }
@@ -146,7 +148,7 @@ function visit(s,id){
  if(!target)return false;
  const rest=s.other.filter(c=>c!==target);
  rest.push(parkCampus(s));
- Object.assign(s,target,{other:rest});
+ Object.assign(s,noRelief,target,{other:rest});
  return true;
 }
 function acquire(s,id){
@@ -162,6 +164,33 @@ function buyLot(s,id){
  if(!lot||lot.own||lot.type||offline(s)||(s.mode&&s.cash<4))return false;
  if(!s.location&&!s.zone)s.zone=newZone();
  spend(s,4);lot.own=true;return true;
+}
+// Fictional assessments use replacement value, even in free-build mode.
+function propertyTax(s){
+ let value=0;
+ for(const lot of s.sites){
+  if(lot.own)value+=4;
+  if(lot.type&&!(lot.finish>s.month))value+=catalog[lot.type][1]*lot.lv;
+ }
+ const rate=cityFor(s).taxRate;
+ const full=offline(s)?0:value*rate/100/12;
+ const discount=s.taxUntil>s.month?s.taxDiscount:0;
+ return {value,rate,full,discount,due:full*(1-discount/100)};
+}
+function taxProposal(s,percent){
+ const a=compute(s),large=percent===50;
+ const votes=clamp(Math.floor(a.happy/18)+(a.jobs>=12?1:0)+(a.b.training?1:0)+(a.reaction<0?-1:0)+(large?0:1),0,7);
+ return {votes,cost:large?5:1,saving:a.tax.full*percent/100};
+}
+function voteOnTax(s,percent){
+ if(![25,50].includes(percent)||offline(s)||s.taxRetry>s.month||s.taxUntil>s.month)return false;
+ const {votes,cost}=taxProposal(s,percent),passed=votes>=4;
+ if(passed){
+  s.taxUntil=s.month+12;s.taxDiscount=percent;s.trust-=cost;
+ }else s.taxRetry=s.month+3;
+ headline(s,locations[s.location].name+' · '+votes+' of 7 for a '+percent+'% tax break. '+(passed?
+  'Approved. The library has been invited to try crowdfunding.':'Rejected. Council asks if the cloud has considered a bake sale.'));
+ return true;
 }
 const homeSide=(s,i)=>parcels[s.location][i].homes;
 function compute(s){
@@ -200,14 +229,15 @@ function compute(s){
  const revenue=sold*price*(region.rate||1)*(1+min(3,b.lab||0)*.08+(mods.price||0))+heatSales;
  const bill=max(0,draw-solar)*.11*(region.energy||1)*max(.5,1+(mods.bill||0))+used*.009;
  const penalty=max(0,pledge-sold)*.33;
- const expenses=(b.cost||0)*scale+bill+penalty;
+ const tax=propertyTax(s),upkeep=(b.cost||0)*scale;
+ const expenses=upkeep+bill+penalty+tax.due;
  const profit=revenue-expenses;
  const lack=[];
  if(power+.001<it*(1+overhead))lack.push('power');
  if(cool+.001<it)lack.push(wet<(b.wet||0)?'water':'cooling');
  if(link<units)lack.push('fibre');
  const votes=clamp(Math.floor(happy/14)+(b.vote||0),0,7);
- return {b,grid,solar,power,water,supply,used,cool,dry,it,link,units,capacity,load,draw,happy,reaction,revenue,bill,expenses,profit,penalty,reliability,jobs,building,client,demand,sold,pledge,price,heatSales,overhead,lack,votes,winter,summer};
+ return {b,tax,upkeep,grid,solar,power,water,supply,used,cool,dry,it,link,units,capacity,load,draw,happy,reaction,revenue,bill,expenses,profit,penalty,reliability,jobs,building,client,demand,sold,pledge,price,heatSales,overhead,lack,votes,winter,summer};
 }
 function lotsOf(s){return s.sites.reduce((n,t)=>n+(t.type&&catalog[t.type][5].units?t.lv:0),0)}
 function cost(s,id,k){return (s.sites[id].own?0:4)+catalog[k][1]}
@@ -243,6 +273,7 @@ function settle(s,a){
  s.stats.push({profit:a.profit,happy:a.happy,sold:a.sold,rel:a.reliability});
  if(s.stats.length>12)s.stats.shift();
  s.month++;
+ if(s.taxUntil===s.month)headline(s,'Property tax break expired. The library can afford the second half of the alphabet again.');
  s.effects=s.effects.filter(f=>f.end>s.month);
  for(const t of s.sites)if(t.finish===s.month)headline(s,catalog[t.type][0]+' is ready. The ceremonial scissors have been returned.');
  if(s.promise&&s.promise.due<=s.month){

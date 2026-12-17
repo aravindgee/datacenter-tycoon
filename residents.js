@@ -180,7 +180,7 @@ function councilPage(){
  show(locations[s.location].city+' council',cityNote(s)+
  '<h4>'+(rezone?'Zoning':'Expansion')+' · Current support</h4>'+roll(s,rezone,rezone?zoneVotes(s):metrics.votes)+
  '<p>These are projected votes. Public support and local commitments can change the result.</p><div class="choices">'+
- action('voices','Hear from residents')+(s.zone?action('zone','View zoning case'):'')+'</div>',siteName(s));
+ action('voices','Hear from residents')+action('taxes','Request a property tax break',25)+(s.zone?action('zone','View zoning case'):'')+'</div>',siteName(s));
 }
 function opinion(id,source='Neighbourhood'){
  const [name,role,key,joke,lesson]=residents[id];
@@ -199,9 +199,12 @@ const debates={
  Glassport:'Your fans can run all night. My constituents would prefer to sleep through the performance.'
 };
 const housing=[];
-function registerHome(x,z,w,h,d,kind){
+function registerHome(building,kind){
+ // Capture the rotated roof and walls in world space before scenery is batched.
+ building.updateWorldMatrix(true,true);
+ const box=new T.Box3().setFromObject(building);
  const id=(housing.length*7+scenery*5+8)%residents.length;
- housing.push({id,kind,box:new T.Box3(V(x-w/2,0,z-d/2),V(x+w/2,h,z+d/2))});
+ housing.push({id,kind,box});
 }
 const sidewalks=[
  [[-7,1.36,4.4,0],[6.5,-1.38,4.2,0],[1.37,6.3,0,4.42]],

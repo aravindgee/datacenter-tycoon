@@ -49,6 +49,16 @@ Choose **Start with the crash course** for a six-click tutorial. Follow the gold
 4. Select a building to pause, upgrade or demolish it. Use **More** to find the fibre hub, alternative cooling systems and community buildings. Selecting a top statistic explains it.
 5. Open **Goals** for your current targets and the next steps to reach them.
 
+## Property taxes and council votes
+
+Open **Cash** or **Company** and choose **Property tax & tax breaks**. The same option appears under **Sites**. Each operating campus pays monthly, including months spent managing a different site. An acquired campus starts paying once it gets zoning approval.
+
+The city values every owned lot at $4M and adds the full construction cost of each finished building level, including paused buildings. It bills one twelfth of the annual tax each month. The fictional annual rates are 1.2% in Maplewick, 1.8% in Reedhaven, 0.9% in Frostpine and 2.4% in Glassport. The starting Maplewick campus is worth $126M for tax purposes and costs $126,000 a month in property tax.
+
+Compare the projected votes for a 25% or 50% break. Select a councillor to see their priority. Four votes win a 12-month reduction for that campus. The town loses the same revenue you save. Approval costs one or five happiness points respectively. A failed request means a three-month wait before trying again.
+
+Happiness, 12 or more permanent jobs, a trade school and the smaller request improve the odds. A negative local reaction costs one vote. Tax votes are independent of zoning and expansion decisions.
+
 ## Sites and zoning
 
 Open **Sites** below the date. All sites share cash and the clock. Each has independent utilities, customers, public opinion, votes and progress towards its own win. Sites keep earning, spending and building while you visit another map. A hearing can bring you back to the site that needs a decision.
@@ -89,4 +99,4 @@ Run `sha256sum -c SHA256SUMS` inside this directory to check the recorded files.
 
 ## Browser previews
 
-[Difficulty](screenshots/difficulty.jpg) · [Goals](screenshots/goals.jpg) · [Power overlay](screenshots/power.jpg) · [Town Centre](preview.jpg) · [Quarry Road](screenshots/quarry.jpg) · [River Bend](screenshots/river.jpg) · [Pine Ridge](screenshots/pines.jpg) · [Signal Quay](screenshots/quay.jpg) · [Local voices](screenshots/voices.jpg) · [Glassport council](screenshots/council.jpg)
+[Difficulty](screenshots/difficulty.jpg) · [Goals](screenshots/goals.jpg) · [Power overlay](screenshots/power.jpg) · [Property taxes](screenshots/taxes.jpg) · [Town Centre](preview.jpg) · [Quarry Road](screenshots/quarry.jpg) · [River Bend](screenshots/river.jpg) · [Pine Ridge](screenshots/pines.jpg) · [Signal Quay](screenshots/quay.jpg) · [Local voices](screenshots/voices.jpg) · [Glassport council](screenshots/council.jpg)

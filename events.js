@@ -18,6 +18,7 @@ const people=[
  ['Donald Tariff','Trade negotiator','#ec9856','#ead082','#324876','plain']
 ];
 // Choice values are cost, public trust and an optional timed modifier.
+const taxDebate='The annual tax debate';
 const cases=[
  [8,'Who ordered all this electricity?','My hydro bill just went up. Your building glows in the dark. Help me out here.',
  ['Fund bill relief',4,7],['Publish your power use',0,2],['Send a scented candle',-1,-5],
@@ -103,8 +104,8 @@ const cases=[
  [3,'Refinancing season','The bank is very impressed with our projected projections.',
  ['Take an advance',-10,-1,'bill',.65,12],['Pay for a rate lock',4,1,'bill',-.32,12],['Stay independent',0,0],
  'A lower contract rate can pay off at high utilization. Compare savings against the upfront cost.'],
- [1,'The annual tax debate','Council has discovered there are other things it could buy with your tax break.',
- ['Give it back',6,10],['Negotiate a partial rebate',2,4],['Keep every cent',-4,-8],
+ [1,taxDebate,'We’ve set aside ten minutes to discuss your property taxes and three hours for the public to yell about them.',
+ ['Review the tax bill with council',0,0],['Fund the library instead',2,4],['Publish your assessment',0,1],
  'A tax incentive can attract investment but reduces funds for other public services.'],
  [6,'Local jobs audit','Council wants to know whether the robots you hired actually live here.',
  ['Publish payroll numbers',0,3],['Start another training round',4,8,'uptime',3,6],['Count the printers',-3,-7],

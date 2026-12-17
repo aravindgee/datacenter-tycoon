@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 const source=['parcels.js','sim.js','events.js','art.js','residents.js','overlays.js'].map(f=>readFileSync(new URL(f,import.meta.url),'utf8')).join('\n');
-const {fresh,compute,monthEnd,place,invalid,cases,catalog,people,modNames,buyLot,acquire,visit,companyProfit,petition,zoneVotes,offline,cityFor,builtArea,pauseLeft,upgrade,locations,parcels,parcelAt,parcelPosition,tutorialLot,council,residents,portrait,localView,expansionRequest,appearances,avatar,targets,goalProgress,layerMark,mapModes}=new Function('const pi=Math.PI,fmt=n=>Number(n.toFixed(1));'+source+'\nreturn {fresh,compute,monthEnd,place,invalid,cases,catalog,people,modNames,buyLot,acquire,visit,companyProfit,petition,zoneVotes,offline,cityFor,builtArea,pauseLeft,upgrade,locations,parcels,parcelAt,parcelPosition,tutorialLot,council,residents,portrait,localView,expansionRequest,appearances,avatar,targets,goalProgress,layerMark,mapModes}')();
+const {fresh,compute,monthEnd,place,invalid,cases,catalog,people,modNames,buyLot,acquire,visit,companyProfit,petition,zoneVotes,offline,cityFor,builtArea,pauseLeft,upgrade,locations,parcels,parcelAt,parcelPosition,tutorialLot,council,residents,portrait,localView,expansionRequest,appearances,avatar,targets,goalProgress,layerMark,mapModes,propertyTax,taxProposal,voteOnTax}=new Function('const pi=Math.PI,fmt=n=>Number(n.toFixed(1));'+source+'\nreturn {fresh,compute,monthEnd,place,invalid,cases,catalog,people,modNames,buyLot,acquire,visit,companyProfit,petition,zoneVotes,offline,cityFor,builtArea,pauseLeft,upgrade,locations,parcels,parcelAt,parcelPosition,tutorialLot,council,residents,portrait,localView,expansionRequest,appearances,avatar,targets,goalProgress,layerMark,mapModes,propertyTax,taxProposal,voteOnTax}')();
 assert.equal(Object.keys(catalog).length,20);
 assert.equal(cases.length,30);
 assert.equal(people.length,16);
@@ -275,3 +275,103 @@ for(const mode of [0,2]){
  assert(!goalProgress({...town,opened:1},a).ready);
  console.log('Passed month',g.months,'win with',a.sold.toFixed(1),'sold,',a.profit.toFixed(1),'profit and',a.happy,'happiness.');
 }
+
+// Build the same scenery with the local Three.js geometry engine, without a GPU.
+const THREE=await import('./vendor/three.cjs').then(m=>m.default);
+const worldSource=['parcels','sim','residents','districts','world'].map(name=>readFileSync(new URL(name+'.js',import.meta.url),'utf8')).join('\n');
+class TestRenderer{shadowMap={};setClearColor(){}setPixelRatio(){}setSize(){}}
+const townMap=new Function('THREE','$','addEventListener','document',
+ 'const innerWidth=1200,innerHeight=760,devicePixelRatio=1;'+worldSource+';return {buildTown,housing,strips}')(
+ {...THREE,WebGLRenderer:TestRenderer},()=>({}),()=>{},{body:{classList:{contains:()=>false}}});
+for(const site of locations.keys()){
+ const {buildTown,housing,strips}=townMap;
+ buildTown(site);
+ const barriers=strips.map(geo=>{
+  geo.computeBoundingBox();
+  const points=geo.getAttribute('position'),faces=geo.index.array,triangles=[];
+  const v=i=>new THREE.Vector3().fromBufferAttribute(points,faces[i]);
+  for(let j=0;j<faces.length;j+=3)triangles.push(new THREE.Triangle(v(j),v(j+1),v(j+2)));
+  return {bounds:geo.boundingBox,triangles};
+ });
+ const plots=parcels[site].map(({x,z,w,d,angle})=>{
+  const c=Math.abs(Math.cos(angle)),s=Math.abs(Math.sin(angle));
+  return new THREE.Box3().setFromCenterAndSize(new THREE.Vector3(x,0,z),new THREE.Vector3(w*c+d*s,1,d*c+w*s));
+ });
+ assert(housing.length>=4);
+ for(const [i,{box,kind}] of housing.entries()){
+  const label=locations[site].name+' '+kind+' '+i;
+  assert(!box.isEmpty(),label);
+  assert(!housing.slice(0,i).some(h=>box.intersectsBox(h.box)),label+' overlaps another home');
+  assert(!plots.some(plot=>box.intersectsBox(plot)),label+' overlaps a campus lot');
+  const yard=box.clone().expandByScalar(.08);
+  assert(!barriers.some(r=>yard.intersectsBox(r.bounds)&&r.triangles.some(t=>yard.intersectsTriangle(t))),label+' crosses a road or waterway');
+ }
+ console.log(locations[site].name,housing.length,'homes clear of roads, waterways, lots and other homes.');
+}
+
+const taxes=fresh();
+const assessed=propertyTax(taxes);
+assert.equal(assessed.value,taxes.sites.filter(t=>t.own).length*4+58);
+assert.equal(assessed.rate,1.2);
+assert(Math.abs(assessed.due-assessed.value*.001)<1e-9);
+assert.equal(new Set(locations.map((_,i)=>propertyTax(fresh(1,i)).rate)).size,4);
+taxes.sites[7].off=true;
+assert.deepEqual(propertyTax(taxes),assessed);
+taxes.sites[7].off=false;
+assert(place(taxes,14,'hall'));
+assert.deepEqual(propertyTax(taxes),assessed);
+monthEnd(taxes);
+assert.equal(propertyTax(taxes).value,assessed.value+18);
+assert(upgrade(taxes,14));
+assert.equal(propertyTax(taxes).value,assessed.value+36);
+assert(acquire(taxes,1));
+assert.equal(propertyTax(taxes).due,0);
+assert(!voteOnTax(taxes,25));
+taxes.zone.approved=true;
+assert(propertyTax(taxes).due>0);
+const voteTown=fresh();
+assert.equal(taxProposal(voteTown,25).votes,4);
+assert.equal(taxProposal(voteTown,50).votes,3);
+assert(!voteOnTax(voteTown,100));
+assert(voteOnTax(voteTown,50));
+assert.equal(voteTown.taxRetry,3);
+assert(!voteOnTax(voteTown,25));
+for(let i=0;i<3;i++)monthEnd(voteTown);
+const beforeTax=compute(voteTown);
+assert(voteOnTax(voteTown,25));
+const afterTax=compute(voteTown);
+assert.equal(afterTax.tax.discount,25);
+assert.equal(afterTax.happy,beforeTax.happy-1);
+assert(Math.abs(afterTax.profit-beforeTax.profit-beforeTax.tax.full*.25)<1e-9);
+assert(!voteOnTax(voteTown,25));
+assert(acquire(voteTown,1));
+voteTown.zone.approved=true;
+assert.equal(propertyTax(voteTown).discount,0);
+for(let i=0;i<11;i++)monthEnd(voteTown);
+assert.equal(propertyTax(voteTown.other[0]).discount,25);
+monthEnd(voteTown);
+assert(visit(voteTown,0));
+assert.equal(propertyTax(voteTown).discount,0);
+voteTown.trust=20;
+assert(voteOnTax(voteTown,50));
+assert.equal(propertyTax(voteTown).discount,50);
+assert.equal(voteTown.trust,15);
+console.log('Passed city rates, tax assessments, council votes, cooldowns and 12-month relief at background sites.');
+
+const legacy=fresh();
+assert(acquire(legacy,2));legacy.zone.approved=true;
+assert(visit(legacy,0));
+for(const k of ['taxUntil','taxDiscount','taxRetry'])delete legacy.other[0][k];
+assert(voteOnTax(legacy,25));assert(visit(legacy,2));
+assert.equal(propertyTax(legacy).discount,0);
+assert(visit(legacy,0));assert.equal(propertyTax(legacy).discount,25);
+
+for(const [mode,initial] of [200,90,70].entries()){
+ const budget=fresh(mode);
+ assert.equal(budget.cash,initial);
+ assert(place(budget,14,'hall'));
+ assert.equal(budget.cash,initial-(mode?18:0));
+ assert(place(budget,3,'grid'));
+ assert.equal(budget.cash,initial-(mode?28:0));
+}
+console.log('Verified server hall and substation prices in all three modes.');

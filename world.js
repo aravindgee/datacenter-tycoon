@@ -63,7 +63,6 @@ function tree(g,x,z,k=1,pine=false){
 }
 function house(g,x,z,k=1,dir=0){
  const a=group(g,x,0,z,dir);a.scale.setScalar(k);
- registerHome(x,z,2.68*k,2.38*k,2.63*k,'House');
  const roof=pick([clay,slate,0x7a4853,0x3f807d]),wall=pick([cream,0xffc78e,0xfdf5da,0xb5deec]);
  box(a,wall,0,.65,0,2.5,1.31,1.93);
  for(const s of [-1,1]){
@@ -74,6 +73,7 @@ function house(g,x,z,k=1,dir=0){
  box(a,wall,0,1.31,0,2.49,1,1).rotation.x=pi/4;
  box(a,roof,0,.43,.99,.47,.86,.08);
  box(a,clay,.7,1.88,-.18,.32,.75,.34);
+ registerHome(a,'House');
  box(a,0xd3d4bf,0,.018,1.51,.7,.045,1);
 }
 function truck(g,x,z,c,dir,kind){
@@ -102,7 +102,6 @@ let scenery=-1;
 function highRise(x,z){
  const floors=3+Math.floor(rand()*6),h=floors*.87;
  const g=group(earth,x,0,z);
- registerHome(x,z,2.83,h,2.67,'Apartment');
  const color=pick([0x386385,0x4e8194,0x627298]);
  box(g,color,0,h/2,0,2.79,h,2.65);
  for(let i=1;i<=floors;i++)box(g,0xc9d6d8,0,i*.87,0,2.9,.14,2.78);
@@ -111,6 +110,7 @@ function highRise(x,z){
   box(g,0x91b0bf,1.41,h/2,j*.63,.05,h,.07);
  }
  box(g,slate,.45,h+.27,0,1.26,.49,1.37);
+ registerHome(g,'Apartment');
 }
 function buildTown(id=0){
  if(scenery===id)return;

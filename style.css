@@ -222,3 +222,7 @@ summary{font-weight:bold;cursor:pointer;color:#097560}details{font-size:14px}
  .goalRow{gap:6px}.goalRow span{width:18px;height:18px}
  .goalHead{font-size:13px}.modeCost{font-size:13px}
 }
+
+.taxSaving{display:inline;color:#08745c}
+.taxOptions{margin-top:14px}.taxOptions .item{text-align:center}
+.taxOptions~small{margin-bottom:10px}

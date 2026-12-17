@@ -9,7 +9,7 @@ function cityLaw(s){
 function cityNote(s){
  const c=cityFor(s),area=builtArea(s).toLocaleString('en-CA');
  const sizes=pauseLeft(s)?'<span>'+area+' m² allocated. Each hall level adds 2,000 m² and each AI level adds 3,000 m².</span>':'';
- return '<div class="municipal"><b>'+locations[s.location].city+' · '+c.votes+' of 7 votes for zoning</b>'+cityLaw(s)+sizes+'<span>'+c.priority+'</span></div>';
+ return '<div class="municipal"><b>'+locations[s.location].city+' · '+c.votes+' of 7 votes for zoning</b>'+cityLaw(s)+sizes+'<span>'+c.priority+'</span><span>Annual property tax · '+c.taxRate+'%</span></div>';
 }
 function cityBrief(message=''){
  const s=state,a=metrics;
@@ -34,7 +34,7 @@ function siteHub(){
  `<b>${d.name} · ${d.city} · ${fee(d.price)}</b><span>${d.pitch}</span><span>${cityLaw({location:id,month:s.month})}</span><strong>${cities[d.city].mood}% support · ${hearings[id][1]} of ${cities[d.city].votes} votes secured · Review →</strong>`,id,'item')).join('');
  const intro=tourStep?`<div class="lesson"><b>6 / 6 · You’re ready!</b>Sites share money and time. Each has its own customers and council. Buying land opens a zoning case. You can look around for free.</div>${action('endTour',practice?'Return to my company':'Finish crash course','','primary')}`:'';
  show('Your sites',intro+`<p>${money(s.cash)} cash · ${signedCash(profit)}/month across all sites. Every campus keeps running while you’re away.</p>
- <div class="choices">${owned}${action('city','City rules · '+locations[s.location].city)+action('board','Meet the council')}${s.zone?action('zone','Zoning · '+zoneStatus(s),'','primary'):''}</div>
+ <div class="choices">${owned}${action('city','City rules · '+locations[s.location].city)+action('board','Meet the council')+action('taxes','Property tax & tax breaks',25)}${s.zone?action('zone','Zoning · '+zoneStatus(s),'','primary'):''}</div>
  ${sale?'<h4>Land for sale</h4><div class="choices">'+sale+'</div>':''}
  <small>For a smaller expansion, select a lot with a sale sign on the map. Prices and voting rules are fictional.</small>`,'Company · '+campuses(s).length+' of '+locations.length+' sites');
 }
@@ -89,4 +89,40 @@ function zoneAdvice(){
  const k=hearings[s.location][2];
  if(z.due&&!agreementMet(s,s.month+1))return [6,'Keep your word','Build or upgrade a '+catalog[k][0].toLowerCase()+' by '+dateOf(z.due)+' to honour the zoning deal.','Build '+catalog[k][0],'build',k];
  return null;
+}
+
+const taxMoney=n=>'$'+fmt(n*1000).toLocaleString('en-CA')+'k';
+const taxJokes={
+ Maplewick:'I’ve seen your jobs forecast. Is the person who cuts the ribbon really a permanent position?',
+ Reedhaven:'The river gives you water. Now you want the town to chip in for the straw?',
+ Frostpine:'Every winter we debate whether to plough the roads or subsidize the cloud. Only one of them gets the school bus here.',
+ Glassport:'You want a waterfront discount? Our last affordable unit was a shipping container.'
+};
+function taxPage(percent=25){
+ const s=state,t=metrics.tax,city=locations[s.location].city;
+ let body=rows([['Assessed value',money(t.value)],['Annual city rate',t.rate+'%'],['Monthly property tax',taxMoney(t.due)]]);
+ if(offline(s))body+='<p>The city starts billing once zoning passes. You can request a break then.</p>';
+ else if(t.discount)body+=`<div class="municipal"><b>${t.discount}% tax break until ${dateOf(s.taxUntil)}</b>
+  Your bill is ${taxMoney(t.full-t.due)} lower this month. The city collects that much less for local services.</div>`;
+ else if(s.taxRetry>s.month)body+='<p>Last request denied. You can return to council in '+dateOf(s.taxRetry)+'.</p>';
+ else{
+  const {votes,saving,cost}=taxProposal(s,percent);
+  body+=`<div class="municipal"><b>${council(s)[0].name} · Mayor</b>“${taxJokes[city]}”</div>
+   <div class="grid taxOptions">${[25,50].map(p=>action('taxes',p+'% break',p,p===percent?'primary':'item')).join('')}</div>
+   <p>Save <b class="taxSaving">${taxMoney(saving)}/month</b> at today’s value for 12 months. The city gives up that revenue. Approval costs ${cost} happiness.</p>
+   ${roll(s,false,votes)}
+   <div class="choices">${action('taxVote','Call vote · '+votes+' of 7 in favour · Need 4',percent,'primary')}</div>
+   <small>Happiness, 12 or more jobs and a trade school help. Unpopular local impacts hurt. The smaller request gets one extra vote. A rejection means a three-month wait.</small>`;
+ }
+ show('Property tax',body+'<details><summary>How the city calculates tax</summary><p>Each owned lot counts for $4M. Completed buildings add their full build price per level, even when paused. The city multiplies the total by its annual rate and bills one twelfth each month. Rates and valuations are fictional.</p></details><div class="choices">'+
+ action('metric','Monthly budget','money')+action('close','Back to town')+'</div>',siteName(s));
+}
+function taxDecision(percent){
+ const {votes,cost}=taxProposal(state,percent),ballot=roll(state,false,votes);
+ if(!voteOnTax(state,percent))return taxPage();
+ refresh();save();
+ const result=votes>=4?'Your new monthly bill is '+taxMoney(metrics.tax.due)+' at the current valuation. The break ends in '+dateOf(state.taxUntil)+'. −'+cost+' happiness.':
+  'Your bill stays at '+taxMoney(metrics.tax.due)+' per month. Try again in '+dateOf(state.taxRetry)+'.';
+ show(votes>=4?'Tax break approved':'Tax break denied',person(1)+'<blockquote>“'+(votes>=4?'We’ve voted to give you a break. Please tell the library their new wing is now a shelf.':'We ran the numbers. Have you considered selling more cloud?')+'”</blockquote>'+
+ ballot+'<p>'+votes+' of 7 voted for a '+percent+'% break. '+result+'</p><div class="choices">'+action('metric','Check monthly budget','money')+action('close','Back to town','','primary')+'</div>',siteName(state));
 }

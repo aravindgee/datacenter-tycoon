@@ -1,4 +1,4 @@
-<!doctype html><html lang="en"><head><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; base-uri 'none'; form-action 'none'; connect-src 'none'; img-src data:; script-src 'sha256-M2tu39qVIhqeAyazUyBrAnWuqnCg8tjiQkWW1cfWSGQ='; style-src 'sha256-HGPBYhj7EPCWrRpPYu5HwZoxbIMCkZtoFcwSZfbXmDk='"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Data Center Tycoon • Too Big to Cool</title><style>*{box-sizing:border-box}
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; base-uri 'none'; form-action 'none'; connect-src 'none'; img-src data:; script-src 'sha256-jTKK4i2EicNF+Lllgmi/WWJJH0l7BLetUUXx3O6p/KA='; style-src 'sha256-aFeVIwbUtc/WiU1LKgTXuWmyzmMIAKR5BSVv6eDDLac='"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Data Center Tycoon • Too Big to Cool</title><style>*{box-sizing:border-box}
 :root{--navy:#12273a;--soft:#294257;--mint:#67edbd;--yellow:#ffcf61;--paper:#fffdf3;--shadow:0 5px 0 #13283c35,0 10px 25px #13283c36;--top:80px;--dock:106px}
 body{margin:0;overflow:hidden;background:#baded8;color:var(--navy);font:15px/1.38 "Trebuchet MS",Arial,sans-serif;user-select:none}
 button{cursor:pointer;color:inherit;background:transparent;font:inherit;font-weight:bold;border:none;padding:0;transition:background .15s,transform .15s}
@@ -222,6 +222,10 @@ summary{font-weight:bold;cursor:pointer;color:#097560}details{font-size:14px}
  .goalRow{gap:6px}.goalRow span{width:18px;height:18px}
  .goalHead{font-size:13px}.modeCost{font-size:13px}
 }
+
+.taxSaving{display:inline;color:#08745c}
+.taxOptions{margin-top:14px}.taxOptions .item{text-align:center}
+.taxOptions~small{margin-bottom:10px}
 </style></head>
 <body>
 <canvas id="city" aria-label="Isometric town of Maplewick. Drag to pan and scroll to zoom."></canvas>
@@ -77818,13 +77822,13 @@ const deals=[
 ];
 // All cities, politics and project sizes are fictional. Parcel layouts are defined in parcels.js.
 const cities={
- Maplewick:{votes:4,mood:65,rule:'A simple majority approves zoning. Public meetings are optional.',priority:'Jobs come first. An operating trade school adds 5 extra happiness.',voices:[5,7,12],
+ Maplewick:{taxRate:1.2,votes:4,mood:65,rule:'A simple majority approves zoning. Public meetings are optional.',priority:'Jobs come first. An operating trade school adds 5 extra happiness.',voices:[5,7,12],
   reaction:b=>b.training?5:0},
- Reedhaven:{votes:4,mood:59,meetingRequired:true,rule:'Hold a public meeting before filing for zoning.',priority:'Water use above 20 kL/day costs 8 happiness. Water reuse earns 5 extra.',voices:[2,11,8],
+ Reedhaven:{taxRate:1.8,votes:4,mood:59,meetingRequired:true,rule:'Hold a public meeting before filing for zoning.',priority:'Water use above 20 kL/day costs 8 happiness. Water reuse earns 5 extra.',voices:[2,11,8],
   reaction:(b,used)=>(b.reuse?5:0)-(used>20?8:0)},
- Frostpine:{votes:4,mood:68,gasBan:true,rule:'New gas turbines are prohibited. Use the grid or solar.',priority:'Residents defend green space. A park adds 6 extra happiness. Each cooling plant level costs 2 extra.',voices:[11,4,2],
+ Frostpine:{taxRate:.9,votes:4,mood:68,gasBan:true,rule:'New gas turbines are prohibited. Use the grid or solar.',priority:'Residents defend green space. A park adds 6 extra happiness. Each cooling plant level costs 2 extra.',voices:[11,4,2],
   reaction:b=>(b.parks?6:0)-2*(b.wet||0)/12},
- Glassport:{votes:5,mood:56,meetingVotes:2,cap:5000,until:12,priority:'Neighbours value quiet streets. Each noisy level near homes costs 3 extra happiness. A clinic adds 6 extra.',voices:[4,8,6],
+ Glassport:{taxRate:2.4,votes:5,mood:56,meetingVotes:2,cap:5000,until:12,priority:'Neighbours value quiet streets. Each noisy level near homes costs 3 extra happiness. A clinic adds 6 extra.',voices:[4,8,6],
   reaction:(b,used,nearby)=>(b.clinics?6:0)-3*nearby}
 };
 const locations=[
@@ -77903,10 +77907,12 @@ function resolveZone(s){
  }
  return '';
 }
+// Reset optional fields on site changes, including when loading older companies.
+const noRelief={taxUntil:0,taxDiscount:0,taxRetry:0};
 function fresh(mode=1,location=0,month=0){
  const sites=parcels[location].map(({own})=>({own}));
  for(const [id,type] of locations[location].kit)Object.assign(sites[id],{type,lv:1});
- return {mode,location,other:[],zone:location?newZone():null,opened:month,sites,cash:[200,90,70][mode],month,trust:0,deal:0,permit:false,hearing:0,
+ return {...noRelief,mode,location,other:[],zone:location?newZone():null,opened:month,sites,cash:[200,90,70][mode],month,trust:0,deal:0,permit:false,hearing:0,
   effects:[],seen:[],news:[location?locations[location].name+' joins your company. The ribbon budget doubles.':'Mayor cuts ribbon on a building with no windows. Sunlight files an appeal.'],
   promise:null,goal:false,stats:[],bailouts:0,hasAdded:false};
 }
@@ -77919,7 +77925,7 @@ function visit(s,id){
  if(!target)return false;
  const rest=s.other.filter(c=>c!==target);
  rest.push(parkCampus(s));
- Object.assign(s,target,{other:rest});
+ Object.assign(s,noRelief,target,{other:rest});
  return true;
 }
 function acquire(s,id){
@@ -77935,6 +77941,33 @@ function buyLot(s,id){
  if(!lot||lot.own||lot.type||offline(s)||(s.mode&&s.cash<4))return false;
  if(!s.location&&!s.zone)s.zone=newZone();
  spend(s,4);lot.own=true;return true;
+}
+// Fictional assessments use replacement value, even in free-build mode.
+function propertyTax(s){
+ let value=0;
+ for(const lot of s.sites){
+  if(lot.own)value+=4;
+  if(lot.type&&!(lot.finish>s.month))value+=catalog[lot.type][1]*lot.lv;
+ }
+ const rate=cityFor(s).taxRate;
+ const full=offline(s)?0:value*rate/100/12;
+ const discount=s.taxUntil>s.month?s.taxDiscount:0;
+ return {value,rate,full,discount,due:full*(1-discount/100)};
+}
+function taxProposal(s,percent){
+ const a=compute(s),large=percent===50;
+ const votes=clamp(Math.floor(a.happy/18)+(a.jobs>=12?1:0)+(a.b.training?1:0)+(a.reaction<0?-1:0)+(large?0:1),0,7);
+ return {votes,cost:large?5:1,saving:a.tax.full*percent/100};
+}
+function voteOnTax(s,percent){
+ if(![25,50].includes(percent)||offline(s)||s.taxRetry>s.month||s.taxUntil>s.month)return false;
+ const {votes,cost}=taxProposal(s,percent),passed=votes>=4;
+ if(passed){
+  s.taxUntil=s.month+12;s.taxDiscount=percent;s.trust-=cost;
+ }else s.taxRetry=s.month+3;
+ headline(s,locations[s.location].name+' · '+votes+' of 7 for a '+percent+'% tax break. '+(passed?
+  'Approved. The library has been invited to try crowdfunding.':'Rejected. Council asks if the cloud has considered a bake sale.'));
+ return true;
 }
 const homeSide=(s,i)=>parcels[s.location][i].homes;
 function compute(s){
@@ -77973,14 +78006,15 @@ function compute(s){
  const revenue=sold*price*(region.rate||1)*(1+min(3,b.lab||0)*.08+(mods.price||0))+heatSales;
  const bill=max(0,draw-solar)*.11*(region.energy||1)*max(.5,1+(mods.bill||0))+used*.009;
  const penalty=max(0,pledge-sold)*.33;
- const expenses=(b.cost||0)*scale+bill+penalty;
+ const tax=propertyTax(s),upkeep=(b.cost||0)*scale;
+ const expenses=upkeep+bill+penalty+tax.due;
  const profit=revenue-expenses;
  const lack=[];
  if(power+.001<it*(1+overhead))lack.push('power');
  if(cool+.001<it)lack.push(wet<(b.wet||0)?'water':'cooling');
  if(link<units)lack.push('fibre');
  const votes=clamp(Math.floor(happy/14)+(b.vote||0),0,7);
- return {b,grid,solar,power,water,supply,used,cool,dry,it,link,units,capacity,load,draw,happy,reaction,revenue,bill,expenses,profit,penalty,reliability,jobs,building,client,demand,sold,pledge,price,heatSales,overhead,lack,votes,winter,summer};
+ return {b,tax,upkeep,grid,solar,power,water,supply,used,cool,dry,it,link,units,capacity,load,draw,happy,reaction,revenue,bill,expenses,profit,penalty,reliability,jobs,building,client,demand,sold,pledge,price,heatSales,overhead,lack,votes,winter,summer};
 }
 function lotsOf(s){return s.sites.reduce((n,t)=>n+(t.type&&catalog[t.type][5].units?t.lv:0),0)}
 function cost(s,id,k){return (s.sites[id].own?0:4)+catalog[k][1]}
@@ -78016,6 +78050,7 @@ function settle(s,a){
  s.stats.push({profit:a.profit,happy:a.happy,sold:a.sold,rel:a.reliability});
  if(s.stats.length>12)s.stats.shift();
  s.month++;
+ if(s.taxUntil===s.month)headline(s,'Property tax break expired. The library can afford the second half of the alphabet again.');
  s.effects=s.effects.filter(f=>f.end>s.month);
  for(const t of s.sites)if(t.finish===s.month)headline(s,catalog[t.type][0]+' is ready. The ceremonial scissors have been returned.');
  if(s.promise&&s.promise.due<=s.month){
@@ -78067,6 +78102,7 @@ const people=[
  ['Donald Tariff','Trade negotiator','#ec9856','#ead082','#324876','plain']
 ];
 // Choice values are cost, public trust and an optional timed modifier.
+const taxDebate='The annual tax debate';
 const cases=[
  [8,'Who ordered all this electricity?','My hydro bill just went up. Your building glows in the dark. Help me out here.',
  ['Fund bill relief',4,7],['Publish your power use',0,2],['Send a scented candle',-1,-5],
@@ -78152,8 +78188,8 @@ const cases=[
  [3,'Refinancing season','The bank is very impressed with our projected projections.',
  ['Take an advance',-10,-1,'bill',.65,12],['Pay for a rate lock',4,1,'bill',-.32,12],['Stay independent',0,0],
  'A lower contract rate can pay off at high utilization. Compare savings against the upfront cost.'],
- [1,'The annual tax debate','Council has discovered there are other things it could buy with your tax break.',
- ['Give it back',6,10],['Negotiate a partial rebate',2,4],['Keep every cent',-4,-8],
+ [1,taxDebate,'We’ve set aside ten minutes to discuss your property taxes and three hours for the public to yell about them.',
+ ['Review the tax bill with council',0,0],['Fund the library instead',2,4],['Publish your assessment',0,1],
  'A tax incentive can attract investment but reduces funds for other public services.'],
  [6,'Local jobs audit','Council wants to know whether the robots you hired actually live here.',
  ['Publish payroll numbers',0,3],['Start another training round',4,8,'uptime',3,6],['Count the printers',-3,-7],
@@ -78336,15 +78372,15 @@ function outsideBlocks(id){
   const x=i+rand()*.8,z=j+rand()*.8;
   if(Math.abs(x)<16&&Math.abs(z)<16||besideRoad(x,z,.96))continue;
   if(id===0){
-   if(Math.abs(x)<26&&Math.abs(z)<23)continue;
-   if(rand()>.65&&!besideRoad(x,z,1.7))house(earth,x,z,.91,pi*(i%2?1:0));
+   if(Math.abs(x)<28&&Math.abs(z)<26)continue;
+   if(rand()>.65&&!besideRoad(x,z,2.2))house(earth,x,z,.91,pi*(i%2?1:0));
    else tree(earth,x,z,1.2,rand()>.65);
   }else if(id===1){
    if(x< -16||z< -16||Math.abs(x)<24&&z<25)continue;
    if(rand()<.52)rock(earth,x,z,.64,0xa08e75);else tree(earth,x,z,.75);
   }else if(id===2){
-   if(parcelAt(2,x,z)>=0||z>18||x< -22&&z> -15||x>11&&x<32||x>0&&z< -14||x< -13&&z<19&&z> -14)continue;
-   if(rand()<.22&&!besideRoad(x,z,1.65))house(earth,x,z,.81);
+   if(Math.abs(x)<22&&Math.abs(z)<22||parcelAt(2,x,z)>=0||z>18||x< -22&&z> -23||x>11&&x<32||x> -6&&z< -14||x< -13&&z<19&&z> -14)continue;
+   if(rand()<.22&&!besideRoad(x,z,1.95))house(earth,x,z,.81);
    else tree(earth,x,z,.78+rand()*.66);
   }else if(id===3){
    if(z>10||Math.abs(x)<23&&Math.abs(z)<20)continue;
@@ -78362,10 +78398,9 @@ function brick(x,z,angle,stores=2,height=2.83){
  const g=group(earth,x,0,z,angle);
  for(let i=0;i<stores;i++){
   const dx=(i-(stores-1)*.5)*2.68;
-  registerHome(x+dx*Math.cos(angle),z-dx*Math.sin(angle),2.67,height,2.8,'Above the shop');
   const a=group(g,dx),h=height+pick([0,.16,.34]),accent=pick([0x258779,clay,0x405883,amber]);
   box(a,pick([0xad4932,0xc47150,0xe0ad76,0x934638]),0,h/2,0,2.64,h,3.1);
-  box(a,cream,0,h,0,2.72,.19,3.2);box(a,slate,0,h+.115,0,2.46,.067,2.95);
+  box(a,cream,0,h,0,2.66,.19,3.2);box(a,slate,0,h+.115,0,2.46,.067,2.95);
   box(a,iron,.63,h+.22,-.53,.74,.26,.74);
   for(let j=-1;j<2;j++){
    box(a,glass,j*.73,.63,1.56,.61,1.04,.074);
@@ -78375,6 +78410,7 @@ function brick(x,z,angle,stores=2,height=2.83){
    }
   }
   for(let j=-4;j<=4;j++)box(a,j%2?white:accent,j*.277,1.29,1.76,.278,.11,.62).rotation.x=.28;
+  registerHome(a,'Above the shop');
  }
 }
 function clockTower(x,z){
@@ -78414,23 +78450,21 @@ function marketTown(){
   box(a,wood,0,.39,0,1.25,.69,.84);
   for(let j=-2;j<=2;j++)box(a,j%2?cream:c,j*.29,1,0,.29,.17,1.15);
  }
- brick(-18.75,-6.6,pi/2,4);brick(-18.75,6.3,pi/2,3,3.32);
- brick(6.4,-13.4,0,3);brick(-6.9,-19.1,0,4,3.74);
- brick(5.4,15.67,pi,3,2.23);
- for(let i=-5;i<=5;i++){
-  house(earth,i*4,20,.81,pi);
-  if(i!==0&&i!==-4)house(earth,i*4,-23,.93);
-  if(i!==0&&i!==3&&i!==-4)tree(earth,i*4+.75,17.9,.82);
- }
- for(let i=0;i<6;i++){
-  house(earth,-10.83+i%3*3.62,15.14+Math.floor(i/3)*4,.94,pi);
-  tree(earth,-9.4+i%3*3.64,14.67+Math.floor(i/3)*4,.73);
+ brick(-18.75,-7.65,pi/2,4);brick(-18.75,6.3,pi/2,3,3.32);
+ brick(6.4,-19.25,0,3);brick(-7.65,-19.1,0,4,3.74);
+ brick(6.45,15.95,pi,3,2.23);
+ // Single residential blocks between the streets. Leave the diagonal approach open.
+ for(const x of [-22,-18.65,-11.8,-8,-4.2,3.8,7.55,11.3,15.05])house(earth,x,20.2,.86,pi);
+ for(const x of [-22,-18.65,-11.8,-8,-4.2,3.8,7.55,16.5,20.3])house(earth,x,-23,.93);
+ for(const x of [-11.8,-8,-4.2]){
+  house(earth,x,15.7,.94,pi);
+  tree(earth,x+1.89,16.8,.54);
  }
  for(const z of [-8,-4,4,8])for(const x of [11.46,-11.78])if(parcelAt(0,x,z)<0)tree(earth,x,z,.61);
  for(let i=0;i<190;i++){
   const x=rand()*50-25,z=rand()*45-22;
   if(besideRoad(x,z,1)||parcelAt(0,x,z)>=0)continue;
-  if(x< -21||x>21||x>14&&z< -2&&z> -13||x< -11.8&&z>2&&z<10.1)tree(earth,x,z,.49+rand()*.68,i%5===0);
+  if((x< -21||x>21||x>14&&z< -2&&z> -13)&&!housing.some(({box})=>box.distanceToPoint(V(x,0,z))<1.2))tree(earth,x,z,.49+rand()*.68,i%5===0);
  }
 }
 function excavator(x,z,yaw){
@@ -78483,7 +78517,7 @@ function quarryTown(){
   const x=22+rand()*6,z=-5+rand()*10;
   tube(earth,pick([0xb39e84,0x98887a,0xdfcfb9]),x,1,z,2,2.7,.17,9);
  }
- for(let i=-3;i<4;i++)house(earth,i*3.64,22,.8,pi);
+ for(let i=-3;i<4;i++)house(earth,i*3.64,23.2,.8,pi);
  for(let j=0;j<125;j++){
   const x=rand()*50-25,z=rand()*32-15;
   if(!besideRoad(x,z,1.2)&&parcelAt(1,x,z)<0)rock(earth,x,z,.19+rand()*.61,0xa6937b);
@@ -78541,8 +78575,8 @@ function riverTown(){
  truss(6.62,0,9.14);
  crossing(-14.92,0);crossing(20.25,0);
  mill(-1.75,15.04);
- for(const x of [-13,-9.5])house(earth,x,15,.92,pi);
- for(const z of [-8.5,-4.6,3,7,11])house(earth,-18.52,z,.93,pi/2);
+ for(const x of [-11.95,-8.35])house(earth,x,15,.92,pi);
+ for(const z of [-8.35,-4.6,3.3,7.55])house(earth,-18.52,z,.93,pi/2);
  for(let j=0;j<28;j++){
   const x=6.36+(j-13.5)*.245;
   box(earth,stone,x,.115,-5.85,.32,.28,.77);
@@ -78556,15 +78590,14 @@ function riverTown(){
   else tube(earth,0x718f46,x,.26,z,.139,.51+rand()*.42,.12,5);
  }
  for(const z of [-17,-13,14.7,18.7])brick(15,z,-pi/2,1);
- for(const z of [-11,-6,3,8,13])house(earth,24,z,.88,-pi/2);
+ for(const z of [-11,-6,3,8,13])house(earth,24.6+max(z,0)*.18,z,.88,-pi/2);
  for(let i=0;i<6;i++){
-  const x=-29+(i%2)*8,z=-10+Math.floor(i/2)*8;
+  const x=-33+(i%2)*8,z=[-17,-6,6][Math.floor(i/2)];
   plot(earth,x,z,7.85,7.75,i%2?0xe8bd59:0x9fba56,.045);
   for(let j=-4;j<=4;j++)box(earth,0xb79d4c,x+j*.8,.07,z,.09,.068,7.73);
  }
 }
 function lodge(x,z,dir){
- registerHome(x,z,2.89,2.84,2.95,'Cabin');
  const g=group(earth,x,0,z,dir);
  box(g,0x9b4e2e,0,.94,0,2.62,1.87,2.84);
  for(let j=0;j<6;j++)box(g,0x683d2e,0,j*.28+.16,0,2.71,.055,2.94);
@@ -78574,6 +78607,7 @@ function lodge(x,z,dir){
  }
  box(g,wood,0,.65,1.48,.63,1.31,.16);
  box(g,clay,.74,2.38,-.67,.4,1.64,.37);
+ registerHome(g,'Cabin');
 }
 function forestTown(){
  const bend=route([[-61,27],[-26,21],[-14,19],[-6,16],[2,17.3],[17,20.3],[32,20],[65,32]]);
@@ -78596,7 +78630,7 @@ function forestTown(){
   pine(earth,-15.37,3.12+j*4,1);
   windmill(13+j*4.16,-10+1.67*j);
  }
- lodge(1.7,11.74,pi);
+ lodge(-21.65,6.23,pi/2);
  for(let j=0;j<10;j++)box(earth,wood,-.15,.13,11.72+j*.48,1.38,.18,.45);
  for(const x of [-.77,.47])tube(earth,wood,x,.26,16.02,.091,.54);
  for(let j=0;j<18;j++){
@@ -78679,9 +78713,9 @@ function portTown(){
  for(const z of [-18,-9.5,-5.67,8.61,16.42])for(const x of [-16.42,-21.11])highRise(x,z);
  for(const x of [-9.14,-1,4.66]){
   highRise(x,-17.42);highRise(x,-22);
-  brick(x,16.42,pi,2,2.45);
  }
- for(const z of [-17,-12,-7,-2,4,9,14])highRise(35,z);
+ brick(-8.54,16.6,pi,1,2.45);brick(2.23,16.6,pi,3,2.45);
+ for(const z of [-18.5,-13.5,-8.5,-3.8,4,9,14])highRise(35,z);
  freightCrane(14.42,14.53);freightCrane(19.4,-14.56);
  for(let j=0;j<26;j++){
   const x=8.06+j%5*1.22,z=12.23+(j%3)*2.15;
@@ -78881,7 +78915,7 @@ function councilPage(){
  show(locations[s.location].city+' council',cityNote(s)+
  '<h4>'+(rezone?'Zoning':'Expansion')+' · Current support</h4>'+roll(s,rezone,rezone?zoneVotes(s):metrics.votes)+
  '<p>These are projected votes. Public support and local commitments can change the result.</p><div class="choices">'+
- action('voices','Hear from residents')+(s.zone?action('zone','View zoning case'):'')+'</div>',siteName(s));
+ action('voices','Hear from residents')+action('taxes','Request a property tax break',25)+(s.zone?action('zone','View zoning case'):'')+'</div>',siteName(s));
 }
 function opinion(id,source='Neighbourhood'){
  const [name,role,key,joke,lesson]=residents[id];
@@ -78900,9 +78934,12 @@ const debates={
  Glassport:'Your fans can run all night. My constituents would prefer to sleep through the performance.'
 };
 const housing=[];
-function registerHome(x,z,w,h,d,kind){
+function registerHome(building,kind){
+ // Capture the rotated roof and walls in world space before scenery is batched.
+ building.updateWorldMatrix(true,true);
+ const box=new T.Box3().setFromObject(building);
  const id=(housing.length*7+scenery*5+8)%residents.length;
- housing.push({id,kind,box:new T.Box3(V(x-w/2,0,z-d/2),V(x+w/2,h,z+d/2))});
+ housing.push({id,kind,box});
 }
 const sidewalks=[
  [[-7,1.36,4.4,0],[6.5,-1.38,4.2,0],[1.37,6.3,0,4.42]],
@@ -79017,7 +79054,6 @@ function tree(g,x,z,k=1,pine=false){
 }
 function house(g,x,z,k=1,dir=0){
  const a=group(g,x,0,z,dir);a.scale.setScalar(k);
- registerHome(x,z,2.68*k,2.38*k,2.63*k,'House');
  const roof=pick([clay,slate,0x7a4853,0x3f807d]),wall=pick([cream,0xffc78e,0xfdf5da,0xb5deec]);
  box(a,wall,0,.65,0,2.5,1.31,1.93);
  for(const s of [-1,1]){
@@ -79028,6 +79064,7 @@ function house(g,x,z,k=1,dir=0){
  box(a,wall,0,1.31,0,2.49,1,1).rotation.x=pi/4;
  box(a,roof,0,.43,.99,.47,.86,.08);
  box(a,clay,.7,1.88,-.18,.32,.75,.34);
+ registerHome(a,'House');
  box(a,0xd3d4bf,0,.018,1.51,.7,.045,1);
 }
 function truck(g,x,z,c,dir,kind){
@@ -79056,7 +79093,6 @@ let scenery=-1;
 function highRise(x,z){
  const floors=3+Math.floor(rand()*6),h=floors*.87;
  const g=group(earth,x,0,z);
- registerHome(x,z,2.83,h,2.67,'Apartment');
  const color=pick([0x386385,0x4e8194,0x627298]);
  box(g,color,0,h/2,0,2.79,h,2.65);
  for(let i=1;i<=floors;i++)box(g,0xc9d6d8,0,i*.87,0,2.9,.14,2.78);
@@ -79065,6 +79101,7 @@ function highRise(x,z){
   box(g,0x91b0bf,1.41,h/2,j*.63,.05,h,.07);
  }
  box(g,slate,.45,h+.27,0,1.26,.49,1.37);
+ registerHome(g,'Apartment');
 }
 function buildTown(id=0){
  if(scenery===id)return;
@@ -79390,7 +79427,7 @@ function cityLaw(s){
 function cityNote(s){
  const c=cityFor(s),area=builtArea(s).toLocaleString('en-CA');
  const sizes=pauseLeft(s)?'<span>'+area+' m² allocated. Each hall level adds 2,000 m² and each AI level adds 3,000 m².</span>':'';
- return '<div class="municipal"><b>'+locations[s.location].city+' · '+c.votes+' of 7 votes for zoning</b>'+cityLaw(s)+sizes+'<span>'+c.priority+'</span></div>';
+ return '<div class="municipal"><b>'+locations[s.location].city+' · '+c.votes+' of 7 votes for zoning</b>'+cityLaw(s)+sizes+'<span>'+c.priority+'</span><span>Annual property tax · '+c.taxRate+'%</span></div>';
 }
 function cityBrief(message=''){
  const s=state,a=metrics;
@@ -79415,7 +79452,7 @@ function siteHub(){
  `<b>${d.name} · ${d.city} · ${fee(d.price)}</b><span>${d.pitch}</span><span>${cityLaw({location:id,month:s.month})}</span><strong>${cities[d.city].mood}% support · ${hearings[id][1]} of ${cities[d.city].votes} votes secured · Review →</strong>`,id,'item')).join('');
  const intro=tourStep?`<div class="lesson"><b>6 / 6 · You’re ready!</b>Sites share money and time. Each has its own customers and council. Buying land opens a zoning case. You can look around for free.</div>${action('endTour',practice?'Return to my company':'Finish crash course','','primary')}`:'';
  show('Your sites',intro+`<p>${money(s.cash)} cash · ${signedCash(profit)}/month across all sites. Every campus keeps running while you’re away.</p>
- <div class="choices">${owned}${action('city','City rules · '+locations[s.location].city)+action('board','Meet the council')}${s.zone?action('zone','Zoning · '+zoneStatus(s),'','primary'):''}</div>
+ <div class="choices">${owned}${action('city','City rules · '+locations[s.location].city)+action('board','Meet the council')+action('taxes','Property tax & tax breaks',25)}${s.zone?action('zone','Zoning · '+zoneStatus(s),'','primary'):''}</div>
  ${sale?'<h4>Land for sale</h4><div class="choices">'+sale+'</div>':''}
  <small>For a smaller expansion, select a lot with a sale sign on the map. Prices and voting rules are fictional.</small>`,'Company · '+campuses(s).length+' of '+locations.length+' sites');
 }
@@ -79470,6 +79507,42 @@ function zoneAdvice(){
  const k=hearings[s.location][2];
  if(z.due&&!agreementMet(s,s.month+1))return [6,'Keep your word','Build or upgrade a '+catalog[k][0].toLowerCase()+' by '+dateOf(z.due)+' to honour the zoning deal.','Build '+catalog[k][0],'build',k];
  return null;
+}
+
+const taxMoney=n=>'$'+fmt(n*1000).toLocaleString('en-CA')+'k';
+const taxJokes={
+ Maplewick:'I’ve seen your jobs forecast. Is the person who cuts the ribbon really a permanent position?',
+ Reedhaven:'The river gives you water. Now you want the town to chip in for the straw?',
+ Frostpine:'Every winter we debate whether to plough the roads or subsidize the cloud. Only one of them gets the school bus here.',
+ Glassport:'You want a waterfront discount? Our last affordable unit was a shipping container.'
+};
+function taxPage(percent=25){
+ const s=state,t=metrics.tax,city=locations[s.location].city;
+ let body=rows([['Assessed value',money(t.value)],['Annual city rate',t.rate+'%'],['Monthly property tax',taxMoney(t.due)]]);
+ if(offline(s))body+='<p>The city starts billing once zoning passes. You can request a break then.</p>';
+ else if(t.discount)body+=`<div class="municipal"><b>${t.discount}% tax break until ${dateOf(s.taxUntil)}</b>
+  Your bill is ${taxMoney(t.full-t.due)} lower this month. The city collects that much less for local services.</div>`;
+ else if(s.taxRetry>s.month)body+='<p>Last request denied. You can return to council in '+dateOf(s.taxRetry)+'.</p>';
+ else{
+  const {votes,saving,cost}=taxProposal(s,percent);
+  body+=`<div class="municipal"><b>${council(s)[0].name} · Mayor</b>“${taxJokes[city]}”</div>
+   <div class="grid taxOptions">${[25,50].map(p=>action('taxes',p+'% break',p,p===percent?'primary':'item')).join('')}</div>
+   <p>Save <b class="taxSaving">${taxMoney(saving)}/month</b> at today’s value for 12 months. The city gives up that revenue. Approval costs ${cost} happiness.</p>
+   ${roll(s,false,votes)}
+   <div class="choices">${action('taxVote','Call vote · '+votes+' of 7 in favour · Need 4',percent,'primary')}</div>
+   <small>Happiness, 12 or more jobs and a trade school help. Unpopular local impacts hurt. The smaller request gets one extra vote. A rejection means a three-month wait.</small>`;
+ }
+ show('Property tax',body+'<details><summary>How the city calculates tax</summary><p>Each owned lot counts for $4M. Completed buildings add their full build price per level, even when paused. The city multiplies the total by its annual rate and bills one twelfth each month. Rates and valuations are fictional.</p></details><div class="choices">'+
+ action('metric','Monthly budget','money')+action('close','Back to town')+'</div>',siteName(s));
+}
+function taxDecision(percent){
+ const {votes,cost}=taxProposal(state,percent),ballot=roll(state,false,votes);
+ if(!voteOnTax(state,percent))return taxPage();
+ refresh();save();
+ const result=votes>=4?'Your new monthly bill is '+taxMoney(metrics.tax.due)+' at the current valuation. The break ends in '+dateOf(state.taxUntil)+'. −'+cost+' happiness.':
+  'Your bill stays at '+taxMoney(metrics.tax.due)+' per month. Try again in '+dateOf(state.taxRetry)+'.';
+ show(votes>=4?'Tax break approved':'Tax break denied',person(1)+'<blockquote>“'+(votes>=4?'We’ve voted to give you a break. Please tell the library their new wing is now a shelf.':'We ran the numbers. Have you considered selling more cloud?')+'”</blockquote>'+
+ ballot+'<p>'+votes+' of 7 voted for a '+percent+'% break. '+result+'</p><div class="choices">'+action('metric','Check monthly budget','money')+action('close','Back to town','','primary')+'</div>',siteName(state));
 }
 
 // The first tour advances the live town. Replays run on a disposable copy.
@@ -79841,13 +79914,13 @@ function rows(items){return items.map(([k,v])=>`<div class="row"><span>${k}</spa
 function metric(k){
  const a=metrics;
  const [title,desc,fields]={
- money:['Monthly budget','All values are in millions of game dollars. Earn money by selling compute. Even idle buildings cost money.',[['Sales',money(a.revenue)],['Power & water',money(a.bill)],['Building upkeep',money(a.expenses-a.penalty-a.bill)],['Penalties',money(a.penalty)],['This site’s profit',money(a.profit)],['Company profit',money(companyProfit(state))]]],
+ money:['Monthly budget','M means millions and k means thousands. Property tax applies to owned land and completed buildings after zoning.',[['Sales',money(a.revenue)],['Power & water',money(a.bill)],['Building upkeep',money(a.upkeep)],['Property tax'+(a.tax.discount?' · −'+a.tax.discount+'%':''),taxMoney(a.tax.due)],['Penalties',money(a.penalty)],['This site’s profit',money(a.profit)],['Company profit',money(companyProfit(state))]]],
  power:['Keep the lights on','Power feeds both servers and cooling. Add a substation to draw more from the grid. Solar output falls in winter.',[['Grid connection',a.grid+' MW'],['Solar + gas',fmt(a.power-a.grid)+' MW'],['Servers using',fmt(a.load)+' MW'],['Cooling + overhead',fmt(a.draw-a.load)+' MW'],['Needed at full load',fmt(a.it*(1+a.overhead))+' MW']]],
  water:['Where the heat goes','Cooling towers use water to remove heat. Dry coolers save water but need more power and struggle on hot days.',[['Water used each day',fmt(a.used*1000)+' L'],['Water available',a.supply*1000+' L'],['Heat at full load',a.it],['Cooling available',fmt(a.cool)],['From dry coolers',fmt(a.dry)]]],
  compute:['Selling the cloud','One compute is a bundle of processing work. This made-up unit keeps the arithmetic simple. Power, cooling, fibre and downtime all limit sales.',[['Installed',a.units],['Fibre limit',a.link],['Can run',fmt(a.capacity)],['Reliability',fmt(a.reliability)+'%'],[a.client+' wants',a.demand],['Sold',fmt(a.sold)]]],
  happy:['Meet your neighbours',locations[state.location].city+' · '+cityFor(state).priority,[['Happiness',a.happy+'%'],['Local preferences',signed(a.reaction)],['Ongoing jobs',a.jobs],['Trust from decisions',signed(state.trust)],['Expansion support',a.votes+' / 7'],['Expansion permit',state.permit?'Granted':'Pending']]]
  }[k];
- show(title,'<p>'+desc+'</p>'+rows(fields)+`<div class="choices">${action('board','Meet the council')+action('sites','Manage sites')+action('report','Town report')+action('cut','Explore a server hall')+action('contracts','Compare contracts')}</div>`,'Operations · '+dateOf(state.month));
+ show(title,'<p>'+desc+'</p>'+rows(fields)+`<div class="choices">${k==='money'?action('taxes','Property tax & tax breaks',25,'primary'):''}${action('board','Meet the council')+action('sites','Manage sites')+action('report','Town report')+action('cut','Explore a server hall')+action('contracts','Compare contracts')}</div>`,'Operations · '+dateOf(state.month));
 }
 const parts=[
  ['Power','Electricity comes through a substation. Batteries can bridge a brief interruption while the next supply takes over.'],
@@ -79889,7 +79962,7 @@ function respond(i){
  state.seen.push(eventIndex);spend(state,c);state.trust+=t;
  if(key)state.effects.push({key,n,end:state.month+m});
  headline(state,e[1]+' — '+label+'. '+e[6]);
- closePanel();refresh();save();notice(label+' · '+(t?signed(t)+' happiness':effectText(key,n,m)||'Decision recorded'));
+ closePanel();refresh();save();if(e[1]===taxDebate&&i===0)return taxPage();notice(label+' · '+(t?signed(t)+' happiness':effectText(key,n,m)||'Decision recorded'));
 }
 function hearing(){
  const v=metrics.votes,request=expansionRequest(state),project=state.sites.some(t=>t.type===request);
@@ -79919,7 +79992,7 @@ function advance(){
 function guide(){
  show('Too Big to Cool',`${person(0)}<div class="choices">${action('tutorial','Replay the crash course · Practice mode','','primary')}</div><p>Grow a small cloud business in Maplewick. The library already rents your first servers. Build a hall, let it open, then sign a bigger customer.</p>
  <p><b>Follow the advisor.</b> ${goalText(state.mode)} A third server level triggers the expansion vote. Get the permit and resolve council and zoning promises. Select Goals on the map to track your progress.</p>
- <p><b>Buy land.</b> Open Sites to compare campuses or click a sale sign for a single parcel. Each city has its own zoning rules and residents’ priorities. Click Happiness for local feedback. Click a pedestrian or home with no tool selected to read a neighbour’s thoughts. Local voices also works on small screens. Money and time are shared.</p>
+ <p><b>Buy land.</b> Open Sites to compare campuses or click a sale sign for a single parcel. Each city has its own zoning rules and residents’ priorities. Click Happiness for local feedback. Click a pedestrian or home with no tool selected to read a neighbour’s thoughts. Local voices also works on small screens. Money and time are shared. Open Cash or Company to see property taxes and request a tax break from council.</p>
  ${cityNote(state)}
  <p><b>Explore the town.</b> Select a building to upgrade or pause it. Tap a top number to see what affects it. Use the stacked layers to see power, water, compute or happiness. Lot labels show direct contributions. Power draw includes cooling. Happiness also depends on town-wide conditions. Press Esc to close the overlay.</p>
  <p>Drag to pan · Scroll to zoom · R to rotate · Space to pause · Esc to cancel. Dialogs pause time.</p>
@@ -79973,6 +80046,8 @@ document.addEventListener('click',e=>{
  case 'city':cityBrief();break;
  case 'voices':opinion(k===''?Math.floor(Math.random()*residents.length):i);break;
  case 'board':councilPage();break;
+ case 'taxes':taxPage(i||25);break;
+ case 'taxVote':taxDecision(i);break;
  case 'seat':inspectSeat(i);break;
  case 'offer':offer(i);break;
  case 'visit':if(visit(state,i)){changeMap();notice(siteName(state))}break;

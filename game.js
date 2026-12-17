@@ -3,7 +3,7 @@ const modal=$('#modal'),inside=$('#inside'),fmt=n=>Number(n.toFixed(1)),money=n=
 const dateOf=n=>'Jan Feb Mar Apr May Jun Jul Aug Sep Oct Nov Dec'.split(' ')[n%12]+' '+(2026+Math.floor(n/12));
 const action=(a,t,n='',cls='',dis=false)=>`<button class="${cls}" data-do="${a}" data-n="${n}" ${dis?'disabled':''}>${t}</button>`;
 const fee=n=>!state.mode||!n?'Free':money(n);
-const person=(i,line='')=>`<div class="person">${avatar(i)}<div><b>${people[i][0]}</b><small>${line||people[i][1]}</small></div></div>`;
+const person=(i,line='')=>i===1||i===6?official(i):`<div class="person">${avatar(i)}<div><b>${people[i][0]}</b><small>${line||people[i][1]}</small></div></div>`;
 function tone(hz,len=.12,volume=.04,delay=0){
  if(quiet||!audio)return;
  const o=audio.createOscillator(),a=audio.createGain(),now=audio.currentTime+delay;
@@ -22,6 +22,7 @@ setInterval(()=>{
 },365);
 function notice(t){clearTimeout(noticeTimer);$('#notice').textContent=t;noticeTimer=setTimeout(()=>$('#notice').textContent='',3050)}
 function show(title,body,label=siteName(state),force=false){
+ hideNeighbour();
  locked=force;
  inside.innerHTML=`<div class="caption">${label}</div>${force?'':action('close','×','','close')}<h2>${title}</h2>${body}`;
  if(!modal.open)modal.showModal();modal.scrollTop=0;modal.focus();
@@ -71,6 +72,7 @@ function hud(){
  $('#date').textContent=dateOf(s.month);
  $('#headline').textContent=s.news[0];
  $('#audio').innerHTML=icon(quiet?'quiet':'sound');
+ $('#voices').innerHTML=portrait(state.location*5,1)+'Local voices';
  $('#metrics').innerHTML=[
  ['money',s.other.length?'Company':'Cash',money(s.cash), signedCash(net)+'/mo',net<0],
  ['power','Power',fmt(a.draw)+' / '+fmt(a.power),'MW in use',a.lack.includes('power')],
@@ -85,7 +87,7 @@ function refresh(rebuildAll=false){
  metrics=compute(state);if(rebuildAll)rebuild();overlay();hud();toolbar();
 }
 function chooseTool(k){
- if(k&&offline(state))return zoning();
+ hideNeighbour();if(k&&offline(state))return zoning();
  if(k&&cityRestriction(state,k))return cityBrief(floorSpace[k]
   ?'That project would bring the campus to '+(builtArea(state)+floorSpace[k]).toLocaleString('en-CA')+' m². You can still add utilities or develop another site.'
   :cityRestriction(state,k));
@@ -101,6 +103,7 @@ function buildList(){
 }
 function selectLot(i){
  if(tourStep&&(tourStep!==2||i!==tutorialLot))return notice('Follow the gold outline, or skip the tutorial.');
+ if(i< -1&&!tool)return readNeighbour(-i-2);
  if(offline(state))return zoning();
  if(i<0)return notice('Pick a marked parcel. Drag to move the map.');
  const t=state.sites[i];
@@ -146,7 +149,7 @@ function metric(k){
  compute:['Selling the cloud','One compute is a bundle of processing work. This made-up unit keeps the arithmetic simple. Power, cooling, fibre and downtime all limit sales.',[['Installed',a.units],['Fibre limit',a.link],['Can run',fmt(a.capacity)],['Reliability',fmt(a.reliability)+'%'],[a.client+' wants',a.demand],['Sold',fmt(a.sold)]]],
  happy:['Meet your neighbours',locations[state.location].city+' · '+cityFor(state).priority,[['Happiness',a.happy+'%'],['Local preferences',signed(a.reaction)],['Ongoing jobs',a.jobs],['Trust from decisions',signed(state.trust)],['Expansion support',a.votes+' / 7'],['Expansion permit',state.permit?'Granted':'Pending']]]
  }[k];
- show(title,'<p>'+desc+'</p>'+rows(fields)+`<div class="choices">${action('sites','Manage sites')+action('report','Town report')+action('cut','Explore a server hall')+action('contracts','Compare contracts')}</div>`,'Operations · '+dateOf(state.month));
+ show(title,'<p>'+desc+'</p>'+rows(fields)+`<div class="choices">${action('board','Meet the council')+action('sites','Manage sites')+action('report','Town report')+action('cut','Explore a server hall')+action('contracts','Compare contracts')}</div>`,'Operations · '+dateOf(state.month));
 }
 const parts=[
  ['Power','Electricity comes through a substation. Batteries can bridge a brief interruption while the next supply takes over.'],
@@ -171,7 +174,7 @@ function report(title='Town report'){
  show(title,`<p>${s.goal?'You did it. The mayor has renamed the town’s largest pothole in your honour.':'Meet these targets together at the close of month 24 or later.'}</p>
  ${rows([['Months operating', (offline(s)?0:s.month-s.opened)+' / 24'],['Zoning',zoneStatus(s)],['Expansion permit',s.permit?'Granted':'Pending'],['Compute sold',fmt(a.sold)+' / 45'],['Profit each month',money(a.profit)+' / $5M'],['Happiness',a.happy+' / 60%']])}
  ${chart?'<h4>Monthly profit · Latest year</h4>'+chart:''}
- ${s.promise?'<p>Open a trade school by '+dateOf(s.promise.due)+'.</p>':''}
+ ${s.promise?'<p>Open a '+catalog[s.promise.k][0].toLowerCase()+' by '+dateOf(s.promise.due)+'.</p>':''}
  ${s.effects.map(e=>'<p>'+effectText(e.key,e.n,e.end-s.month)+'</p>').join('')}
  ${action('close',s.goal?'Keep playing':'Back to town','','primary')}`,siteName(s)+' · '+dateOf(s.month));
 }
@@ -193,15 +196,15 @@ function respond(i){
  closePanel();refresh();save();notice(label+' · '+(t?signed(t)+' happiness':effectText(key,n,m)||'Decision recorded'));
 }
 function hearing(){
- const v=metrics.votes,project=state.sites.some(t=>t.type==='school');
- show('Can we get four votes?',person(6)+'<blockquote>“The cloud would like more land. The town would like to know what a cloud pays in taxes.”</blockquote><div class="votes">'+Array.from({length:7},(_,i)=>i<v?'🟢':'⚪').join(' ')+'</div><p>'+v+' of 7 councillors back expansion. Four votes lift your three-hall limit.</p><div class="choices">'+
- action('vote','Call the vote · '+v+' in favour',0)+action('vote','Promise a trade school within 6 months · +2 votes',1,'',project)+action('vote','Delay 3 months to improve happiness',2)+'</div>',locations[state.location].name+' · Expansion hearing',true);
+ const v=metrics.votes,request=expansionRequest(state),project=state.sites.some(t=>t.type===request);
+ show('Can we get four votes?',person(6)+'<blockquote>“'+debates[locations[state.location].city]+'”</blockquote>'+roll(state,false,v)+'<p>'+v+' of 7 councillors back expansion. Four votes lift your three-hall limit.</p><div class="choices">'+
+ action('vote','Call the vote · '+v+' in favour',0)+action('vote','Promise a '+catalog[request][0].toLowerCase()+' within 6 months · +2 votes',1,'',project)+action('vote','Delay 3 months to improve happiness',2)+'</div>',locations[state.location].city+' · Expansion hearing',true);
 }
 function vote(i){
  const ok=i!==2&&metrics.votes+(i===1?2:0)>=4;
- if(ok){state.permit=true;if(i===1)state.promise={k:'school',due:state.month+6}}
+ if(ok){state.permit=true;if(i===1)state.promise={k:expansionRequest(state),due:state.month+6}}
  else state.hearing=state.month+3;
- const msg=ok?'Expansion approved! '+(i===1?'Open a trade school in six months.':'The mayor requests larger scissors.'):'No permit yet. Improve happiness before '+dateOf(state.hearing)+'.';
+ const msg=ok?'Expansion approved! '+(i===1?'Open a '+catalog[state.promise.k][0].toLowerCase()+' in six months.':'The mayor requests larger scissors.'):'No permit yet. Improve happiness before '+dateOf(state.hearing)+'.';
  headline(state,msg);closePanel();refresh();save();notice(msg);
 }
 function advance(){
@@ -220,7 +223,7 @@ function advance(){
 function guide(){
  show('Too Big to Cool',`${person(0)}<div class="choices">${action('tutorial','Replay the crash course · Practice mode','','primary')}</div><p>Grow a small cloud business in Maplewick. The library already rents your first servers. Build a hall, let it open, then sign a bigger customer.</p>
  <p><b>Follow the advisor.</b> Aim for 45 compute sold, $5M monthly profit and 60% happiness after two years. Keep any council promise first. A third hall triggers the council vote.</p>
- <p><b>Buy land.</b> Open Sites to compare campuses or click a sale sign for a single parcel. Each city has its own zoning rules and residents’ priorities. Click Happiness for local feedback. Money and time are shared.</p>
+ <p><b>Buy land.</b> Open Sites to compare campuses or click a sale sign for a single parcel. Each city has its own zoning rules and residents’ priorities. Click Happiness for local feedback. Click a pedestrian or home with no tool selected to read a neighbour’s thoughts. Local voices also works on small screens. Money and time are shared.</p>
  ${cityNote(state)}
  <p><b>Explore the town.</b> Select a building to upgrade or pause it. Tap a top number to see what affects it. Use the stacked layers to spot noisy sites.</p>
  <p>Drag to pan · Scroll to zoom · R to rotate · Space to pause · Esc to cancel. Dialogs pause time.</p>
@@ -272,6 +275,9 @@ document.addEventListener('click',e=>{
  case 'tutorial':beginTour(true);break;
  case 'sites':siteHub();break;
  case 'city':cityBrief();break;
+ case 'voices':opinion(k===''?Math.floor(Math.random()*residents.length):i);break;
+ case 'board':councilPage();break;
+ case 'seat':inspectSeat(i);break;
  case 'offer':offer(i);break;
  case 'visit':if(visit(state,i)){changeMap();notice(siteName(state))}break;
  case 'buySite':if(acquire(state,i)){changeMap();zoning()}else siteHub();break;

@@ -148,7 +148,9 @@ function plot(g,x,z,w,d,color,y=.012){return box(g,color,x,y,z,w,.029,d)}
 function brick(x,z,angle,stores=2,height=2.83){
  const g=group(earth,x,0,z,angle);
  for(let i=0;i<stores;i++){
-  const a=group(g,(i-(stores-1)*.5)*2.68),h=height+pick([0,.16,.34]),accent=pick([0x258779,clay,0x405883,amber]);
+  const dx=(i-(stores-1)*.5)*2.68;
+  registerHome(x+dx*Math.cos(angle),z-dx*Math.sin(angle),2.67,height,2.8,'Above the shop');
+  const a=group(g,dx),h=height+pick([0,.16,.34]),accent=pick([0x258779,clay,0x405883,amber]);
   box(a,pick([0xad4932,0xc47150,0xe0ad76,0x934638]),0,h/2,0,2.64,h,3.1);
   box(a,cream,0,h,0,2.72,.19,3.2);box(a,slate,0,h+.115,0,2.46,.067,2.95);
   box(a,iron,.63,h+.22,-.53,.74,.26,.74);
@@ -349,6 +351,7 @@ function riverTown(){
  }
 }
 function lodge(x,z,dir){
+ registerHome(x,z,2.89,2.84,2.95,'Cabin');
  const g=group(earth,x,0,z,dir);
  box(g,0x9b4e2e,0,.94,0,2.62,1.87,2.84);
  for(let j=0;j<6;j++)box(g,0x683d2e,0,j*.28+.16,0,2.71,.055,2.94);

@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
-const source=['parcels.js','sim.js','events.js'].map(f=>readFileSync(new URL(f,import.meta.url),'utf8')).join('\n');
-const {fresh,compute,monthEnd,place,invalid,cases,catalog,people,modNames,buyLot,acquire,visit,companyProfit,petition,zoneVotes,offline,cityFor,builtArea,pauseLeft,upgrade,locations,parcels,parcelAt,parcelPosition,tutorialLot}=new Function(source+'\nreturn {fresh,compute,monthEnd,place,invalid,cases,catalog,people,modNames,buyLot,acquire,visit,companyProfit,petition,zoneVotes,offline,cityFor,builtArea,pauseLeft,upgrade,locations,parcels,parcelAt,parcelPosition,tutorialLot}')();
+const source=['parcels.js','sim.js','events.js','art.js','residents.js'].map(f=>readFileSync(new URL(f,import.meta.url),'utf8')).join('\n');
+const {fresh,compute,monthEnd,place,invalid,cases,catalog,people,modNames,buyLot,acquire,visit,companyProfit,petition,zoneVotes,offline,cityFor,builtArea,pauseLeft,upgrade,locations,parcels,parcelAt,parcelPosition,tutorialLot,council,residents,portrait,localView,expansionRequest}=new Function('const pi=Math.PI,fmt=n=>n.toFixed(1);'+source+'\nreturn {fresh,compute,monthEnd,place,invalid,cases,catalog,people,modNames,buyLot,acquire,visit,companyProfit,petition,zoneVotes,offline,cityFor,builtArea,pauseLeft,upgrade,locations,parcels,parcelAt,parcelPosition,tutorialLot,council,residents,portrait,localView,expansionRequest}')();
 assert.equal(Object.keys(catalog).length,20);
 assert.equal(cases.length,30);
 assert.equal(people.length,16);
@@ -174,3 +174,22 @@ for(const [site,list] of parcels.entries()){
  assert.equal(parcelAt(site,0,site===1?-3:0),-1);
 }
 console.log('All five parcel plans have unique lot counts and pickable centres and corners.');
+
+const towns=locations.map((_,id)=>fresh(1,id));
+const rosters=towns.map(council);
+assert.deepEqual(rosters[0],rosters[1]);
+assert(rosters.every(list=>list.length===7));
+assert.equal(new Set(rosters.flat().map(c=>c.name)).size,28);
+assert.equal(new Set(rosters.flat().map(c=>portrait(c.id))).size,28);
+assert.equal(new Set(towns.map(expansionRequest)).size,4);
+assert.equal(residents.length,24);
+assert.equal(new Set(residents.map((_,i)=>portrait(i))).size,24);
+const community=fresh();
+for(const [,role,key,joke,lesson] of residents){
+ assert(role&&joke&&lesson);
+ assert(localView(community,compute(community),key)[1]);
+}
+assert.equal(localView(community,compute(community),'park')[2],1);
+community.sites[17].off=true;
+assert.equal(localView(community,compute(community),'park')[2],-1);
+console.log('Passed resident feedback, distinct portraits, city councils and local development pledges.');

@@ -146,3 +146,22 @@ summary{font-weight:bold;cursor:pointer;color:#097560}details{font-size:14px}
 .municipal{margin:12px 0;padding:12px 15px;border-radius:12px;background:#e2f3eb;border-left:4px solid #20896e;color:#264859;font-size:14px}
 .municipal b{color:#125d4e;margin-bottom:4px}
 .municipal span{display:block;margin-top:6px}
+#voices{top:calc(var(--top) + 143px);right:20px;gap:7px;border-radius:14px;padding:5px 12px 5px 7px;font-size:13px}
+#voices svg{height:28px;width:28px;border-radius:50%}
+#voices:hover{background:#29526b}
+#city.listening{cursor:pointer}
+#neighbourTip{position:fixed;pointer-events:none;padding:8px 12px;color:var(--navy);background:#ffda82;border-radius:11px;font-size:13px;font-weight:700;box-shadow:var(--shadow)}
+.roll{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px;margin-top:13px}
+.roll button.seat{background:#f4e1d8;color:#6e3936;padding:5px 1px;font-size:11px;border-radius:11px}
+.roll button.aye{background:#d6f0e1;color:#145745}
+.roll button.seat:hover,.roll button.seat:focus{outline:2px solid #347e7d;outline-offset:0}
+.roll svg{width:85%;margin:0 auto 3px;border-radius:50%}
+.roll span{display:block;overflow:hidden;text-overflow:ellipsis;color:#193549}
+#seatInfo{font-size:13px;margin:7px 0;color:#374c61}
+.attitude{font-size:14px;color:#60501e}
+.mood1{color:#15745c}.mood-1{color:#a4472c}
+@media(max-width:1100px){#voices{right:12px}}
+@media(max-width:900px),(max-height:680px){#voices{top:calc(var(--top) + 108px);font-size:12px}#voices svg{width:20px;height:20px}}
+@media(max-width:740px){#voices{right:5px;top:calc(var(--top) + 115px)}.roll{gap:2px}.roll button.seat{font-size:10px}}
+@media(max-width:370px){#voices{top:calc(var(--top) + 130px)}}
+@media(max-height:560px){#voices{right:auto;left:6px;top:auto;bottom:130px} .learning #voices{display:none}}

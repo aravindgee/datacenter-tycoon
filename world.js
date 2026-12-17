@@ -63,6 +63,7 @@ function tree(g,x,z,k=1,pine=false){
 }
 function house(g,x,z,k=1,dir=0){
  const a=group(g,x,0,z,dir);a.scale.setScalar(k);
+ registerHome(x,z,2.68*k,2.38*k,2.63*k,'House');
  const roof=pick([clay,slate,0x7a4853,0x3f807d]),wall=pick([cream,0xffc78e,0xfdf5da,0xb5deec]);
  box(a,wall,0,.65,0,2.5,1.31,1.93);
  for(const s of [-1,1]){
@@ -101,6 +102,7 @@ let scenery=-1;
 function highRise(x,z){
  const floors=3+Math.floor(rand()*6),h=floors*.87;
  const g=group(earth,x,0,z);
+ registerHome(x,z,2.83,h,2.67,'Apartment');
  const color=pick([0x386385,0x4e8194,0x627298]);
  box(g,color,0,h/2,0,2.79,h,2.65);
  for(let i=1;i<=floors;i++)box(g,0xc9d6d8,0,i*.87,0,2.9,.14,2.78);
@@ -112,7 +114,7 @@ function highRise(x,z){
 }
 function buildTown(id=0){
  if(scenery===id)return;
- scenery=id;seed=415+id*837;
+ scenery=id;seed=415+id*837;housing.length=0;
  earth.traverse(o=>{if(o.isInstancedMesh)o.dispose()});earth.clear();
  for(const a of [...rotors,...crowd,...trafficObjects.map(t=>t.a)])remove(a);
  rotors.length=crowd.length=trafficObjects.length=0;
@@ -123,9 +125,16 @@ function buildTown(id=0){
  outsideBlocks(id);
  for(let k=0;k<12;k++){
   const g=group(scene,0,0,0);
-  box(g,pick([red,cream,blue,amber]),0,.32,0,.237,.36,.224);
-  box(g,ink,0,.1,0,.206,.21,.14);box(g,0xd3895b,0,.588,0,.221,.23,.223);
-  box(g,k%2?amber:slate,0,.728,0,.26,.088,.24);
+  const who=walkerId(k),skin=Number('0x'+skinFor(who).slice(1)),coat=Number('0x'+coatFor(who).slice(1));
+  g.scale.setScalar(1.4);
+  box(g,coat,0,.335,0,.255,.34,.217);
+  for(const side of [-1,1]){
+   box(g,ink,.063*side,.108,0,.103,.215,.132);
+   box(g,coat,.151*side,.34,0,.083,.275,.15);
+  }
+  box(g,skin,0,.595,0,.231,.226,.235);
+  box(g,[amber,slate,wood,ink,red][who%5],0,.733,0,.26,.105,.256);
+  if(who%3===0)box(g,slate,0,.71,.115,.298,.054,.132);
   if(k<6){box(g,wood,.19,.66,0,.025,.94,.025);box(g,white,.2,1.15,0,.63,.4,.046);box(g,red,.2,1.15,.024,.39,.077,.015)}
   crowd.push(g);
  }
@@ -357,7 +366,10 @@ function dolly(factor){zoom=clamp(zoom*factor,.61,2.8);position()}
 function hit(x,y){
  const ray=new T.Raycaster();ray.setFromCamera({x:x/innerWidth*2-1,y:1-y/innerHeight*2},camera);
  if(!tool){
-  const found=ray.intersectObjects(models,true)[0];if(found){
+  const found=ray.intersectObjects(models,true)[0];
+  const target=neighbourAt(ray.ray,found?.distance??Infinity);
+  if(target!==null)return -target-2;
+  if(found){
    let a=found.object;while(a.parent&&a.parent!==scene)a=a.parent;
    if(models.includes(a))return models.indexOf(a);
   }
@@ -375,15 +387,16 @@ surface.onpointermove=e=>{
  if(drag){
   const x=drag.x-e.clientX,y=drag.y-e.clientY;
   drag.d+=Math.hypot(x,y);drag.x=e.clientX;drag.y=e.clientY;
-  if(drag.d>5){pan(x,y*1.56);cursor.visible=false;return}
+  if(drag.d>5){pan(x,y*1.56);cursor.visible=false;hideNeighbour();return}
  }
  const i=hit(e.clientX,e.clientY);cursor.visible=i>=0;
+ if(i< -1&&!tourStep)hoverNeighbour(-i-2,e.clientX,e.clientY);else hideNeighbour();
  if(i>=0){
   const {x,z,w,d,angle}=parcels[scenery][i];cursor.position.set(x,.181,z);cursor.scale.set(w/4,1,d/4);cursor.rotation.y=angle;
   cursor.material.color.set(tool?(invalid(state,i,tool)?red:0x5ef2ba):0xffdd6a);
  }
 };
-surface.onpointerleave=()=>cursor.visible=false;
+surface.onpointerleave=()=>{cursor.visible=false;hideNeighbour()};
 surface.onpointercancel=()=>drag=null;
 surface.onpointerup=e=>{if(drag&&drag.d<6)selectLot(hit(e.clientX,e.clientY));drag=null};
 surface.oncontextmenu=e=>{e.preventDefault();if(tourStep)endTour();else chooseTool(null)};
@@ -399,8 +412,7 @@ function animateWorld(dt){
  }
  crowd.forEach((a,i)=>{
   a.visible=i>5||metrics.happy<47;
-  const [cx,cz,heading]=crowdPath[scenery],dist=i<6?-1.35+i*.54:Math.sin(anim*.18+i)*5;
-  a.position.set(cx+Math.cos(heading)*dist,.093+Math.abs(Math.sin(anim*5+i))*.066,cz+Math.sin(heading)*dist);
+  walk(a,i,anim);
  });
  const phase=state.month%12;
  sun.color.set(phase<2?0xfff3dc:phase<5?0xffefcf:phase<8?0xfff6de:0xffdaad);

@@ -33,7 +33,7 @@ function siteHub(){
  `<b>${d.name} · ${d.city} · ${fee(d.price)}</b><span>${d.pitch}</span><span>${cityLaw({location:id,month:s.month})}</span><strong>${cities[d.city].mood}% support · ${hearings[id][1]} of ${cities[d.city].votes} votes secured · Review →</strong>`,id,'item')).join('');
  const intro=tourStep?`<div class="lesson"><b>6 / 6 · You’re ready!</b>Sites share money and time. Each has its own customers and council. Buying land opens a zoning case. You can look around for free.</div>${action('endTour',practice?'Return to my company':'Finish crash course','','primary')}`:'';
  show('Your sites',intro+`<p>${money(s.cash)} cash · ${signedCash(profit)}/month across all sites. Every campus keeps running while you’re away.</p>
- <div class="choices">${owned}${action('city','City rules · '+locations[s.location].city)}${s.zone?action('zone','Zoning · '+zoneStatus(s),'','primary'):''}</div>
+ <div class="choices">${owned}${action('city','City rules · '+locations[s.location].city)+action('board','Meet the council')}${s.zone?action('zone','Zoning · '+zoneStatus(s),'','primary'):''}</div>
  ${sale?'<h4>Land for sale</h4><div class="choices">'+sale+'</div>':''}
  <small>For a smaller expansion, select a lot with a sale sign on the map. Prices and voting rules are fictional.</small>`,'Company · '+campuses(s).length+' of '+locations.length+' sites');
 }
@@ -61,7 +61,7 @@ function lotSale(i){
 function zoning(){
  const s=state,z=s.zone;if(!z)return siteHub();
  const [speaker,,k,line]=hearings[s.location],benefit=catalog[k][0],votes=zoneVotes(s);
- const title=s.location?locations[s.location].name:'Town Centre · Outer lots';
+ const title=locations[s.location].city+' · '+(s.location?locations[s.location].name:'Annex');
  const result=z.outcome?'<p class="note">'+escapeText(z.outcome)+'</p>':'';
  if(z.approved){
   const due=z.due?`<p>Build or upgrade a ${benefit.toLowerCase()} by ${dateOf(z.due)}. Keep ${z.baseline+1} level(s) open for the inspection. Gain 6 happiness for keeping your word or lose 14 for breaking it.</p>`:'';
@@ -70,7 +70,7 @@ function zoning(){
   return;
  }
  const upcoming=z.meeting>s.month,c=cityFor(s),wait=meetingNeeded(s);
- const voteRow=`<div class="support">${Array.from({length:7},(_,i)=>'<i class="'+(i<votes?'yes':'')+'"></i>').join('')}<b>${votes}/7 · Need ${c.votes}</b></div>`;
+ const voteRow='<b>'+votes+' of 7 in favour · Need '+c.votes+'</b>'+roll(s,true,votes);
  const option=(key,head,detail)=>action('petition','<b>'+head+'</b><span>'+detail+'</span>',key,'item',!!z[key]||!!z.vote);
  show(z.refused?'Revise your application':'Win zoning approval',result+person(speaker)+`<blockquote>“${line}”</blockquote>${voteRow}
  <small>${cityLaw(s)} Happiness of 70% earns a vote. Below 50% costs one. Current mood is ${metrics.happy}%.</small>

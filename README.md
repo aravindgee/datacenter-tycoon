@@ -8,6 +8,16 @@ The five sites have individual road networks, street-facing parcels and landmark
 
 These layouts start a new company in a separate browser storage slot. Earlier square-grid saves are left untouched and can only be opened in the earlier build.
 
+The scenery takes inspiration from [Stratford’s brick main streets and market district](https://www.stratford.ca/en/inside-city-hall/resources/CAO-MAYORS-OFFICE/Cooper-Block/20180222-Grand-Trunk-Master-Plan-by-Urban-Strategies-FINAL---AODA.pdf), [Ontario limestone quarries](https://www.ontario.ca/page/find-pits-and-quarries), [Grand River mill towns](https://www.destinationontario.com/en-ca/travel-resources/4-day-ontario-road-trip-grand-river-and-stratford-explorer), [Lake Superior’s north shore](https://www.destinationontario.com/en-ca/travel-resources/ontario-lake-superior-road-trip) and [the Port Lands bridge network](https://www.waterfrontoronto.ca/sites/default/files/documents/02-plfpei-roads-febdrp-compressed.pdf). The game draws all maps locally.
+
+## Meet your neighbours
+
+Cancel the build tool with Esc and click a walker, protester, house, apartment tower or home above a shop. The same person keeps their portrait, while their opinion responds to current conditions. **Local voices** also lets you browse the 24 residents on small screens.
+
+Open **Sites → Meet the council** to see the seven local representatives. Click a face for the member’s name, priority and projected vote. Zoning and expansion use the same council, and both Maplewick districts share one roster. The total support follows the simulation’s vote rules. Each member’s priorities help decide who backs the proposal. Talking with a resident is informational and costs nothing.
+
+Expansion pledges differ by city. Maplewick wants a trade school, Reedhaven asks for dry cooling, Frostpine favours solar power and Glassport wants a pocket park.
+
 ## Your first year
 
 New players get a six-click crash course. Follow the gold outline to select a server hall, place it, advance a month, compare customers, sign Maple Streaming and open **Sites**. These actions count toward your company. You can skip at any point. Select **? → Replay the crash course** for a practice run that leaves your company and saves intact.
@@ -55,3 +65,7 @@ All cities, maps, land offers, pricing bonuses, character dialogue and council r
 Run `node test.mjs` and `node build.mjs` from this repository. No npm install is needed. The builder checks the SHA-256 digest of the local Three.js 0.180.0 bundle in `vendor`. It embeds Three.js and its MIT licence, the game code and the stylesheet in one file. A content security policy restricts scripts and styles to the embedded hashes and blocks network connections. Art, buildings and audio are generated locally.
 
 Run `sha256sum -c SHA256SUMS` inside this directory to check the recorded files.
+
+## Browser previews
+
+[Town Centre](preview.jpg) · [Quarry Road](screenshots/quarry.jpg) · [River Bend](screenshots/river.jpg) · [Pine Ridge](screenshots/pines.jpg) · [Signal Quay](screenshots/quay.jpg) · [Local voices](screenshots/voices.jpg) · [Glassport council](screenshots/council.jpg)

@@ -143,3 +143,6 @@ summary{font-weight:bold;cursor:pointer;color:#097560}details{font-size:14px}
 }
 @media(max-width:370px){#siteButton{flex-direction:column;gap:1px}}
 @media(max-height:520px){.rail{top:calc(var(--top) + 130px)}.learning #task{width:176px}.learning #task p{font-size:11px;margin-bottom:3px}.learning #task h3{font-size:14px;margin-top:2px}.learning #task .primary{padding:4px;margin:0}}
+.municipal{margin:12px 0;padding:12px 15px;border-radius:12px;background:#e2f3eb;border-left:4px solid #20896e;color:#264859;font-size:14px}
+.municipal b{color:#125d4e;margin-bottom:4px}
+.municipal span{display:block;margin-top:6px}

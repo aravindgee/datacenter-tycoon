@@ -35,7 +35,8 @@ function toolbar(){
  $('#tools').innerHTML=quick.map(k=>action('build',sym(k)+'<b>'+catalog[k][0]+'</b><small>'+fee(catalog[k][1])+'</small>',k,k===tool?'chosen':'')).join('')+
  action('more',icon('more')+'<b>More</b><small>20 builds</small>','',tool&&!quick.includes(tool)?'chosen':'')+
  action('contracts',icon('contracts')+'<b>Contracts</b><small>Customers</small>','','deals');
- $('#buildTip').innerHTML=tool?`<b>${catalog[tool][0]} · ${fee(catalog[tool][1])}</b> ${catalog[tool][3]} ${state.mode?'New land +$4M.':''} ${action('cancel','×')}`:
+ const space=tool&&pauseLeft(state)&&floorSpace[tool]?'After build · '+(builtArea(state)+floorSpace[tool]).toLocaleString('en-CA')+' / 5,000 m².':'';
+ $('#buildTip').innerHTML=tool?`<b>${catalog[tool][0]} · ${fee(catalog[tool][1])}</b> ${space||catalog[tool][3]} ${state.mode?'New land +$4M.':''} ${action('cancel','×')}`:
  layer?`${({power:'Mint supplies power · Orange runs servers',water:'Mint supplies or saves water · Orange cools servers',happy:'Mint benefits locals · Orange adds noise',compute:'Orange lots host servers'})[layer]} ${action('cancel','×')}`:'';
 }
 function nextStep(){
@@ -53,6 +54,7 @@ function nextStep(){
  if(s.deal<3&&a.capacity>a.demand&&a.capacity*a.reliability/100>=deals[s.deal+1][3])return [3,'Find a bigger buyer','We can sell more than '+a.demand+' compute. Check the forecast before signing.','Compare contracts','contracts'];
  if(a.happy<60||!s.permit&&a.votes<4)return [2,'Win over the town','Neighbours like parks close to their homes. We need 60% happiness.','Plant a park','build','park'];
  if(lotsOf(s)>=3&&!s.permit)return [6,'Meet the council','We need 4 votes. Current support is '+a.votes+' of 7. Hearing in '+dateOf(max(s.month+1,s.hearing))+'.','Next month','skip'];
+ if(cityRestriction(s,'hall'))return [6,'Large projects paused',cityLaw(s)+' Improve utilities or grow elsewhere.','Show city rules','city'];
  if(a.sold<45&&a.units<48)return [0,s.permit?'Grow the campus':'Ready to expand?',s.permit?'Add server halls or try an AI cluster. Check your utilities as you grow.':'A third server hall triggers a vote on your expansion permit.','Build server hall','build','hall'];
  if(a.sold<45)return [0,'Reduce downtime','Improve reliability so we can sell more compute. A UPS bank can help.','Build UPS bank','build','battery'];
  return [1,s.goal?'Local legend':'Keep it running',s.goal?'Your cloud has its own weather. Keep expanding or start another town.':'Sell 45 compute, earn $5M a month and keep 60% happy after two years.','View progress','report'];
@@ -61,7 +63,7 @@ function hud(){
  const a=metrics,s=state;
  const net=companyProfit(s),loc=locations[s.location];
  $('#siteButton').innerHTML='<span>Sites · '+campuses(s).length+'</span><b>'+loc.name+' ▾</b>';
- $('.calendar small').textContent=loc.city+', ON';
+ $('.calendar small').textContent=loc.city;
  surface.setAttribute('aria-label',siteName(s)+'. Drag to pan and scroll to zoom.');
  let [who,title,desc,btn,act,k]=nextStep();
  if(act==='build'&&s.mode&&catalog[k][1]>s.cash&&net>0){who=3;title='Save for '+catalog[k][0].toLowerCase();desc='We need '+money(catalog[k][1])+' and earn '+money(net)+' per month. Let’s save up.';btn='Next month';act='skip'}
@@ -82,11 +84,20 @@ function hud(){
 function refresh(rebuildAll=false){
  metrics=compute(state);if(rebuildAll)rebuild();overlay();hud();toolbar();
 }
-function chooseTool(k){if(k&&offline(state))return zoning();closePanel();layer='';tool=k;cursor.visible=false;toolbar();overlay();surface.classList.toggle('placing',!!tool)}
+function chooseTool(k){
+ if(k&&offline(state))return zoning();
+ if(k&&cityRestriction(state,k))return cityBrief(floorSpace[k]
+  ?'That project would bring the campus to '+(builtArea(state)+floorSpace[k]).toLocaleString('en-CA')+' m². You can still add utilities or develop another site.'
+  :cityRestriction(state,k));
+ closePanel();layer='';tool=k;cursor.visible=false;toolbar();overlay();surface.classList.toggle('placing',!!tool)
+}
 function speed(n){pace=n;hud()}
 function buildList(){
- show('Construction yard',
- ['Compute','Energy','Cooling','Community'].map(c=>'<h4>'+c+'</h4><div class="grid">'+Object.entries(catalog).filter(([,v])=>v[2]===c).map(([k,v])=>action('build','<b>'+v[0]+' · '+fee(v[1])+'</b><span>'+v[3]+'</span>',k,'item')).join('')+'</div>').join(''),'Choose a building · '+money(state.cash));
+ show('Construction yard',cityNote(state)+
+ ['Compute','Energy','Cooling','Community'].map(c=>'<h4>'+c+'</h4><div class="grid">'+Object.entries(catalog).filter(([,v])=>v[2]===c).map(([k,v])=>{
+  const why=cityRestriction(state,k);
+  return action('build','<b>'+v[0]+' · '+fee(v[1])+'</b><span>'+(why||v[3])+'</span>',k,'item',!!why);
+ }).join('')+'</div>').join(''),'Choose a building · '+money(state.cash));
 }
 function selectLot(i){
  if(tourStep&&(tourStep!==2||i!==19))return notice('Follow the gold outline, or skip the tutorial.');
@@ -102,11 +113,11 @@ function selectLot(i){
  }
  if(!t.type)return show(t.own?'Vacant lot':'Land for sale','<p>'+(t.own?'You own this lot.':'Building here includes a '+fee(4)+' land charge.')+(homeSide(i)?' Homes are close by. Noise hurts more here, and parks help more.':'')+'</p>'+action('more','Browse buildings','','primary'));
  const [name,base,,desc,why]=catalog[t.type],pending=t.finish>state.month;
- const block=!state.permit&&catalog[t.type][5].units&&lotsOf(state)>=3;
+ const block=growthBlock(state,t.type);
  show(name+' · Level '+t.lv,`<p>${desc} Each level adds the same capacity and upkeep.</p><p class="note">${why}</p>
  <b>${pending?'Opening '+dateOf(t.finish):t.off?'Paused':'Running · '+money(catalog[t.type][5].cost*t.lv*(state.mode===2?1.23:1))+'/mo upkeep'}</b>
  <div class="choices">${catalog[t.type][5].units?action('cut','Look inside a server hall'):''}
- ${pending?action('skip','Finish this month'):(t.lv<3?action('upgrade',block?'Expansion permit required':'Upgrade · '+fee(Math.ceil(base*.75)),i,'',block||!!state.mode&&state.cash<Math.ceil(base*.75)):'')+action('switch',t.off?'Restart':'Pause operations',i)}
+ ${pending?action('skip','Finish this month'):(t.lv<3?action('upgrade',block||'Upgrade · '+fee(Math.ceil(base*.75)),i,'',block||!!state.mode&&state.cash<Math.ceil(base*.75)):'')+action('switch',t.off?'Restart':'Pause operations',i)}
  ${action('remove','Demolish…',i,'danger')}</div>`,'Lot '+(i+1)+(homeSide(i)?' · Near homes':''));
 }
 function construct(i){
@@ -133,7 +144,7 @@ function metric(k){
  power:['Keep the lights on','Power feeds both servers and cooling. Add a substation to draw more from the grid. Solar output falls in winter.',[['Grid connection',a.grid+' MW'],['Solar + gas',fmt(a.power-a.grid)+' MW'],['Servers using',fmt(a.load)+' MW'],['Cooling + overhead',fmt(a.draw-a.load)+' MW'],['Needed at full load',fmt(a.it*(1+a.overhead))+' MW']]],
  water:['Where the heat goes','Cooling towers use water to remove heat. Dry coolers save water but need more power and struggle on hot days.',[['Water used each day',fmt(a.used*1000)+' L'],['Water available',a.supply*1000+' L'],['Heat at full load',a.it],['Cooling available',fmt(a.cool)],['From dry coolers',fmt(a.dry)]]],
  compute:['Selling the cloud','One compute is a bundle of processing work. This made-up unit keeps the arithmetic simple. Power, cooling, fibre and downtime all limit sales.',[['Installed',a.units],['Fibre limit',a.link],['Can run',fmt(a.capacity)],['Reliability',fmt(a.reliability)+'%'],[a.client+' wants',a.demand],['Sold',fmt(a.sold)]]],
- happy:['Meet your neighbours','Noisy sites near houses lose extra support. Parks, local services and jobs can help. Drawing too much public water hurts trust.',[['Happiness',a.happy+'%'],['Ongoing jobs',a.jobs],['Trust from decisions',signed(state.trust)],['Council support',a.votes+' / 7'],['Expansion permit',state.permit?'Granted':'Pending']]]
+ happy:['Meet your neighbours',locations[state.location].city+' · '+cityFor(state).priority,[['Happiness',a.happy+'%'],['Local preferences',signed(a.reaction)],['Ongoing jobs',a.jobs],['Trust from decisions',signed(state.trust)],['Expansion support',a.votes+' / 7'],['Expansion permit',state.permit?'Granted':'Pending']]]
  }[k];
  show(title,'<p>'+desc+'</p>'+rows(fields)+`<div class="choices">${action('sites','Manage sites')+action('report','Town report')+action('cut','Explore a server hall')+action('contracts','Compare contracts')}</div>`,'Operations · '+dateOf(state.month));
 }
@@ -167,7 +178,8 @@ function report(title='Town report'){
 let eventIndex=0;
 function eventCard(){
  if(state.seen.length>=cases.length)state.seen=[];
- const bag=cases.map((_,i)=>i).filter(i=>!state.seen.includes(i));
+ const voices=cityFor(state).voices;
+ const bag=cases.flatMap(([person],i)=>state.seen.includes(i)?[]:voices.includes(person)?[i,i,i]:[i]);
  eventIndex=bag[Math.floor(Math.random()*bag.length)];
  const [p,title,line,...options]=cases[eventIndex];
  show(title,person(p)+'<blockquote>“'+line+'”</blockquote><div class="choices">'+options.slice(0,3).map(([label,c,t,k,n,m],i)=>
@@ -206,13 +218,14 @@ function advance(){
  if(!locked)save();
 }
 function guide(){
- show('Too Big to Cool',`${person(0)}<div class="choices">${action('tutorial','Replay the crash course · Practice mode','','primary')}</div><p>Grow a small cloud business in Maple Falls, Ontario. The library already rents your first servers. Build a hall, let it open, then sign a bigger customer.</p>
+ show('Too Big to Cool',`${person(0)}<div class="choices">${action('tutorial','Replay the crash course · Practice mode','','primary')}</div><p>Grow a small cloud business in Maplewick. The library already rents your first servers. Build a hall, let it open, then sign a bigger customer.</p>
  <p><b>Follow the advisor.</b> Aim for 45 compute sold, $5M monthly profit and 60% happiness after two years. Keep any council promise first. A third hall triggers the council vote.</p>
- <p><b>Buy land.</b> Open Sites to compare campuses or click a sale sign for a single parcel. Secure four zoning votes before using new land. Each campus has its own contracts, council and goals. Money and time are shared.</p>
+ <p><b>Buy land.</b> Open Sites to compare campuses or click a sale sign for a single parcel. Each city has its own zoning rules and residents’ priorities. Click Happiness for local feedback. Money and time are shared.</p>
+ ${cityNote(state)}
  <p><b>Explore the town.</b> Select a building to upgrade or pause it. Tap a top number to see what affects it. Use the stacked layers to spot noisy sites.</p>
  <p>Drag to pan · Scroll to zoom · R to rotate · Space to pause · Esc to cancel. Dialogs pause time.</p>
  <div class="choices">${action('cut','Look inside a server hall','','primary')+action('report','View goals')+action('more','Browse buildings')}</div>
- <small>This fictional town compresses construction into a month. Costs, jobs and resource use are illustrative. All characters are fictional.</small>`,'Field guide');
+ <small>All cities, laws and characters are fictional. Construction takes one month. Costs, jobs and resource use are illustrative.</small>`,'Field guide');
 }
 function save(slot='auto'){
  if(practice)return false;
@@ -263,6 +276,7 @@ document.addEventListener('click',e=>{
  case 'close':closePanel();break;
  case 'tutorial':beginTour(true);break;
  case 'sites':siteHub();break;
+ case 'city':cityBrief();break;
  case 'offer':offer(i);break;
  case 'visit':if(visit(state,i)){changeMap();notice(siteName(state))}break;
  case 'buySite':if(acquire(state,i)){changeMap();zoning()}else siteHub();break;
@@ -282,7 +296,7 @@ document.addEventListener('click',e=>{
  case 'place':construct(i);break;
  case 'cancel':chooseTool(null);break;
  case 'switch':t.off=!t.off;closePanel();refresh(true);break;
- case 'upgrade':spend(state,Math.ceil(catalog[t.type][1]*.75));t.lv++;if(catalog[t.type][5].units)state.hasAdded=true;closePanel();refresh(true);notice('Upgrade complete · Level '+t.lv);break;
+ case 'upgrade':if(upgrade(state,i)){closePanel();refresh(true);notice('Upgrade complete · Level '+t.lv)}break;
  case 'remove':show('Demolish '+catalog[t.type][0]+'?','<p>Recover '+money(refund(t))+'. The land stays yours.</p>'+action('demolish','Confirm demolition',i,'danger'));break;
  case 'demolish':state.cash+=refund(t);state.sites[i]={own:true};closePanel();refresh(true);break;
  case 'vote':vote(i);break;

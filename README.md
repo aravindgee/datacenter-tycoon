@@ -18,13 +18,21 @@ Open **Sites** below the date. All sites share cash and the clock. Each has inde
 
 | Site | Standard price | Local trade-off |
 | --- | --- | --- |
-| Town Centre, Maple Falls | Included | Core lots already zoned. Click a sale sign to buy an outer parcel for $4M. One vote covers the outer ring. |
-| Quarry Road, Maple Falls | $22M | Dry cooling and a grid connection. Residents want training. |
-| River Bend, Maple Falls | $34M | Extra fibre and wet cooling. Residents want water reuse. |
-| Pine Ridge, Thunder Bay | $42M | Fitted server hall and 20% cheaper grid power. Locals want green space. |
-| Port Lands, Toronto | $60M | Fitted hall and 15% higher compute prices. Residents want a clinic. |
+| Town Centre, Maplewick | Included | Core lots already zoned. Click a sale sign to buy an outer parcel for $4M. One vote covers the outer ring. |
+| Quarry Road, Maplewick | $22M | Dry cooling and a grid connection. An operating trade school earns 5 extra happiness in both Maplewick districts. |
+| River Bend, Reedhaven | $34M | A public meeting must finish before filing. Water use over 20 kL/day costs 8 happiness. Reuse adds 5. |
+| Pine Ridge, Frostpine | $42M | Grid power costs 20% less. New gas turbines are banned. Parks earn a bonus and cooling towers cost extra goodwill. |
+| Signal Quay, Glassport | $60M | Customers pay 15% more. Noise near homes hurts more, clinics help and the first year limits expansion. |
 
-Buying land leaves the equipment idle until you secure four zoning votes. Hold a public meeting, promise a local benefit, lobby privately or file straight away. A meeting takes one month. A pledge buys support today and triggers an inspection six months after approval. Add a new facility or upgrade one and keep it operating. Broken promises cost 14 happiness. If the vote fails, you keep the land and can appeal. The later three-hall expansion vote is separate.
+Buying land leaves equipment idle until you secure four zoning votes, or five in Glassport. Public meetings take a month and earn two votes in Glassport and one elsewhere. You can also promise a local benefit or lobby privately. A pledge buys support today and triggers an inspection six months after approval. Add a new facility or upgrade one and keep it operating. Broken promises cost 14 happiness. If the vote fails, you keep the land and can appeal. The later three-hall expansion vote is separate.
+
+**Glassport’s one-year pause** runs from the start of the game through December 2026, even if you have yet to buy Signal Quay. Across all lots, each server hall level uses 2,000 m², each AI level uses 3,000 m², and the limit is 5,000 m². Construction and paused equipment count. Other buildings remain available. The cap lifts automatically in January 2027. Existing saves retain their buildings and use the same calendar.
+
+## Events and deadlines
+
+From month three, a local story normally appears every four months at the active site. The 30 stories cover power, water, noise, labour, customers, supply chains and politics. Voices connected to each city’s priorities are three times as likely to be drawn. Each site goes through its own deck before repeats. Hearings and other milestones can take precedence. Each story has three choices and some consequences last several months.
+
+All owned sites advance on the same clock, including construction, utility changes, public meetings, zoning decisions and promise deadlines. Time stops in dialogs and hidden tabs. Closing the game stops the simulation.
 
 ## Controls
 
@@ -34,7 +42,7 @@ The menu has three difficulty settings, manual save and load, and an autosave sl
 
 ## About the simulation
 
-Maple Falls, Ontario is fictional. All maps, land offers, pricing bonuses and council rules are invented for the game, including those in Toronto and Thunder Bay. Characters and headlines are satirical inventions. Compute bundles, finances, job counts and resource values are game mechanics. Many planning, construction and commissioning steps are compressed into one month. A water tower includes a supply agreement and a substation represents a utility connection.
+All cities, maps, land offers, pricing bonuses, character dialogue and council rules are fictional. Compute bundles, finances, job counts and resource values are game mechanics. Many planning, construction and commissioning steps are compressed into one month. A water tower includes a supply agreement and a substation represents a utility connection.
 
 ## Build and verify
 

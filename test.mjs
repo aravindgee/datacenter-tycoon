@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 const source=['sim.js','events.js'].map(f=>readFileSync(new URL(f,import.meta.url),'utf8')).join('\n');
-const {fresh,compute,monthEnd,place,invalid,cases,catalog,people,modNames,buyLot,acquire,visit,companyProfit,petition,zoneVotes,offline}=new Function(source+'\nreturn {fresh,compute,monthEnd,place,invalid,cases,catalog,people,modNames,buyLot,acquire,visit,companyProfit,petition,zoneVotes,offline}')();
+const {fresh,compute,monthEnd,place,invalid,cases,catalog,people,modNames,buyLot,acquire,visit,companyProfit,petition,zoneVotes,offline,cityFor,builtArea,pauseLeft,upgrade,locations}=new Function(source+'\nreturn {fresh,compute,monthEnd,place,invalid,cases,catalog,people,modNames,buyLot,acquire,visit,companyProfit,petition,zoneVotes,offline,cityFor,builtArea,pauseLeft,upgrade,locations}')();
 assert.equal(Object.keys(catalog).length,20);
 assert.equal(cases.length,30);
 assert.equal(people.length,16);
@@ -111,3 +111,50 @@ for(const upgrade of [false,true]){
  assert.equal(town.trust,upgrade?6:-14);
 }
 console.log('An existing park needs a real upgrade to count towards a new promise.');
+
+assert.equal(new Set(locations.map(d=>d.city)).size,4);
+const quay=fresh(0,4);
+assert.equal(cityFor(quay).votes,5);
+assert.equal(compute(quay).happy,56);
+petition(quay,'meeting');petition(quay,'pledge');petition(quay,'vote');
+monthEnd(quay);
+assert(quay.zone.approved);
+assert.equal(pauseLeft(quay),11);
+assert(place(quay,7,'ai')); // Construction and the original hall use the full area.
+assert.equal(builtArea(quay),5000);
+assert(!place(quay,10,'hall'));
+assert(!upgrade(quay,15));
+quay.sites[15].off=true;
+assert(!upgrade(quay,15));
+assert(place(quay,10,'grid'));
+for(let i=0;i<10;i++)monthEnd(quay);
+assert.equal(pauseLeft(quay),1);
+assert(!place(quay,13,'hall'));
+monthEnd(quay);
+assert.equal(pauseLeft(quay),0);
+assert(upgrade(quay,15));
+assert.equal(builtArea(quay),7000);
+assert(!place(quay,13,'hall')); // The separate three-hall permit still applies.
+quay.permit=true;
+assert(place(quay,13,'hall'));
+assert.equal(pauseLeft(fresh(0,4,13)),0);
+const river=fresh(0,2);
+assert(!petition(river,'vote'));
+assert(petition(river,'meeting'));
+assert(!petition(river,'vote'));
+monthEnd(river);
+assert(petition(river,'pledge')&&petition(river,'vote'));
+monthEnd(river);
+assert(river.zone.approved);
+assert(place(river,7,'hall')&&place(river,8,'hall'));
+river.deal=1;monthEnd(river);
+assert.equal(compute(river).reaction,-8);
+assert(place(river,9,'recycle'));monthEnd(river);
+assert.equal(compute(river).reaction,5);
+const north=fresh(0,3);
+north.zone.approved=true;
+assert(!place(north,7,'gas'));
+assert(place(north,7,'park'));monthEnd(north);
+assert.equal(compute(north).reaction,6);
+assert.equal(compute(s).reaction,5);
+console.log('Passed city zoning, public preferences, meetings, floor area limits, upgrades and automatic expiry.');

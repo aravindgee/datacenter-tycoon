@@ -1,0 +1,4 @@
+* text=auto eol=lf
+*.jpg binary
+vendor/three.cjs -diff
+Too-Big-to-Cool.html -diff

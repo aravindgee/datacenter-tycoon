@@ -1,0 +1,224 @@
+'use strict';
+const min=Math.min,max=Math.max,clamp=(x,a,b)=>min(b,max(a,x));
+const modes=['Nepotism Baby','Entrepreneur','Publicly Traded'];
+// Values are illustrative. Money is in millions, power in MW, water in thousands of litres per day.
+const catalog={
+ hall:['Server hall',18,'Compute','Rent out 10 compute. Needs 4 power, 4 cooling and 10 network.','Servers turn electricity into useful work and heat. Empty racks still cost money. Sell capacity before building too far ahead.',{it:4,units:10,cost:.46,noise:1}],
+ grid:['Substation',10,'Energy','Bring in 14 power from the grid.','A substation changes voltage and connects you to the utility. It cannot generate electricity. You pay for the power you draw.',{grid:14,cost:.22,noise:2}],
+ wet:['Cooling plant',9,'Cooling','Remove 12 heat using up to 36 water per day.','Evaporation carries away heat. Water use grows as more servers run. This system also needs fans and pumps.',{wet:12,cost:.19,noise:3}],
+ water:['Water tower',6,'Cooling','Secure 45 water per day from the town.','This represents a supply agreement and storage. A tower alone cannot make water. Big withdrawals strain a shared supply.',{supply:45,cost:.12,noise:2}],
+ park:['Pocket park',5,'Community','Gain 7 happiness. Especially popular beside homes.','Green buffers and landscaping can soften industrial development. Residents still care about actual noise and water use.',{love:7,cost:.1}],
+ ai:['AI cluster',32,'Compute','Sell 22 compute. Needs 10 power, 10 cooling and 22 network.','Accelerators pack more computing into each rack. Higher heat density also calls for more cooling and electrical capacity.',{it:10,units:22,cost:.9,noise:2}],
+ fiber:['Fibre hub',8,'Compute','Connect another 40 compute to customers.','Fibre carries data out to customers. Spare servers are of little use if the link out of the campus is full.',{link:40,cost:.15}],
+ office:['Operations',10,'Compute','Add 3 reliability points and 4 permanent jobs.','Technicians perform maintenance, respond to alarms and replace faulty parts. Being staffed around the clock costs money.',{reliable:3,cost:.28,jobs:4}],
+ battery:['UPS bank',13,'Energy','Gain 6 reliability points and cover brief grid dips.','An uninterruptible power supply uses batteries to carry a load for a short time. It cannot power a campus indefinitely.',{reliable:6,ups:1,cost:.19}],
+ solar:['Solar field',11,'Energy','Add up to 5 clean power in daylight.','Sunlight varies. Our monthly average drops in winter and storms. Solar reduces the grid bill but takes land.',{solar:5,cost:.08}],
+ gas:['Gas turbine',19,'Energy','Supply 15 on-site power. Costs 9 happiness.','Dispatchable power can support a busy site when grid service is scarce. Fuel, noise and emissions are real costs.',{gas:15,noise:9,cost:.74}],
+ dry:['Dry cooler',14,'Cooling','Remove 9 heat without drawing cooling water.','Dry systems reject heat to the air. Fans need more electricity and effectiveness drops during hot weather.',{dry:9,cost:.25,noise:2}],
+ recycle:['Water reuse',12,'Cooling','Recover part of the cooling water.','Treat and recirculate some of the water otherwise discharged. Treatment needs energy and cannot recover all evaporated water.',{reuse:1,cost:.21,love:3}],
+ heat:['Heat exchange',16,'Cooling','Sell recovered heat in cold months. Gain 5 happiness.','A nearby heat customer and pipes turn server heat into a useful resource. There is little demand in summer.',{heat:1,love:5,cost:.13}],
+ school:['Trade school',12,'Community','Gain 9 happiness, 2 reliability and 6 skilled jobs.','Apprenticeships help residents qualify for the smaller number of permanent operations jobs after construction.',{reliable:2,love:9,jobs:6,cost:.24}],
+ lab:['Research lab',17,'Compute','Improve revenue per compute by 8%, up to 24%.','Better scheduling fits useful work into existing infrastructure. Returns eventually taper off.',{lab:1,cost:.25,jobs:5}],
+ media:['PR studio',7,'Community','Add 5 happiness and 1 council vote point.','Good communication helps residents understand a project. Broken promises can still cost you the vote.',{love:5,vote:1,cost:.2}],
+ clinic:['Health centre',14,'Community','Gain 14 happiness and 8 local jobs.','Community investments can bring lasting benefits. Taxpayers and your company still need to cover operating costs.',{love:14,cost:.37,jobs:8}],
+ store:['Parts depot',9,'Energy','Add 4 reliability points and spare equipment.','Spare parts shorten repair times. The benefit depends on whether the right part is stocked.',{reliable:4,cost:.13}],
+ pool:['Municipal pool',9,'Community','Gain 11 happiness. Uses 8 water daily.','A popular amenity draws from the same local water allocation as the campus, especially during dry weather.',{love:11,cost:.2,water:8}]
+};
+const deals=[
+ ['Town library',12,.37,0,'Flexible little contract. No penalties. The librarians will remember you.'],
+ ['Maple Streaming',30,.43,18,'Promise 18 compute. Subscribers hate buffering.'],
+ ['Alwaysmore AI',64,.49,42,'Promise 42 compute. An investor has already announced it.'],
+ ['National cloud',125,.54,80,'Promise 80 compute. Big penalties, big expectations.']
+];
+// Prices and location bonuses are fictional gameplay values.
+const locations=[
+ {city:'Maple Falls',name:'Town Centre',price:0,kit:[[14,'grid'],[15,'water'],[20,'hall'],[21,'wet'],[9,'office'],[22,'park']]},
+ {city:'Maple Falls',name:'Quarry Road',price:22,kit:[[8,'grid'],[10,'dry']],pitch:'An old quarry with dry cooling. Add a hall to start selling.'},
+ {city:'Maple Falls',name:'River Bend',price:34,kit:[[20,'grid'],[16,'water'],[15,'wet'],[21,'fiber']],pitch:'Extra fibre for a bigger campus. Add servers and watch water use.'},
+ {city:'Thunder Bay',name:'Pine Ridge',price:42,kit:[[15,'grid'],[20,'hall'],[9,'dry']],energy:.8,pitch:'A fitted hall with dry cooling and a 20% discount on grid power.'},
+ {city:'Toronto',name:'Port Lands',price:60,kit:[[8,'grid'],[9,'water'],[14,'wet'],[15,'hall'],[16,'fiber'],[21,'office']],rate:1.15,pitch:'A fitted hall and a fibre hub. Customers pay 15% more for compute.'}
+];
+// One public application covers the new campus or the starter town’s outer ring.
+const hearings=[
+ [4,2,'park','You bought the trees between my bedroom and the fans. Where exactly do the birds file their objection?'],
+ [5,3,'school','The quarry closed and took our jobs with it. Are you hiring locals or just importing people to unplug things?'],
+ [2,2,'recycle','Our river already has a full-time job being a river. Show us how you’ll reuse water.'],
+ [11,2,'park','That trail was here before your cloud. Give people somewhere green to walk.'],
+ [8,1,'clinic','You can get a transformer in six months. I’ve been waiting two years for a family doctor.']
+];
+function newZone(){return {approved:false,meeting:0,pledge:false,lobby:false,refused:0,vote:0,due:0,outcome:''}}
+function offline(s){return s.location!==0&&!s.zone.approved}
+function outer(i){return i<6||i>=30||i%6===0||i%6===5}
+function needsZone(s,i){return offline(s)||(!s.location&&outer(i)&&!s.zone?.approved)}
+function zoneVotes(s){
+ const z=s.zone,h=compute(s).happy;
+ return clamp(hearings[s.location][1]+(h>=70?1:h<50?-1:0)+(z.meeting&&z.meeting<=s.month?1:0)+(z.pledge?2:0)+(z.lobby?1:0)+min(2,z.refused),0,7);
+}
+function benefitLevels(s,month=s.month){
+ const k=hearings[s.location][2];
+ return s.sites.reduce((n,t)=>n+(t.type===k&&!t.off&&!(t.finish>month)?t.lv:0),0);
+}
+function agreementMet(s,month=s.month){return benefitLevels(s,month)>(s.zone.baseline||0)}
+function petition(s,key){
+ const z=s.zone;
+ if(!z||z.approved||z.vote||z[key]||!['meeting','pledge','lobby','vote'].includes(key))return false;
+ if(key==='meeting')z.meeting=s.month+1;
+ if(key==='lobby'){z.lobby=true;s.trust-=8}
+ if(key==='pledge'){z.pledge=true;z.baseline=benefitLevels(s)}
+ if(key==='vote')z.vote=s.month+1;
+ return true;
+}
+function resolveZone(s){
+ const z=s.zone;
+ if(!z)return '';
+ if(z.meeting===s.month){s.trust+=5;headline(s,'Public meeting ends before midnight. Residents gain a voice. +5 happiness.')}
+ if(z.vote&&z.vote<=s.month){
+  const v=zoneVotes(s);z.vote=0;z.approved=v>=4;
+  if(z.approved){
+   if(z.pledge)z.due=s.month+6;
+   if(s.location)s.opened=s.month;
+  }else{z.refused++;s.trust-=3}
+  z.outcome=v+' of 7 in favour. '+(z.approved?'Data centre zoning granted.':'Rezoning denied. A swing voter will reconsider on appeal. −3 happiness.');
+  headline(s,z.outcome);
+  return 'zoning';
+ }
+ if(z.due&&s.month>=z.due){
+  const k=hearings[s.location][2];
+  const ok=agreementMet(s);
+  s.trust+=ok?6:-14;z.due=0;
+  z.outcome=(ok?'Community agreement honoured. +6 happiness.':'Broken zoning promise. −14 happiness.')+' The town checked your '+catalog[k][0].toLowerCase()+'.';
+  headline(s,z.outcome);return 'zoning';
+ }
+ return '';
+}
+function fresh(mode=1,location=0,month=0){
+ const sites=Array.from({length:36},(_,i)=>({own:i%6>0&&i%6<5&&i>=6&&i<30}));
+ for(const [id,type] of locations[location].kit)Object.assign(sites[id],{type,lv:1});
+ return {mode,location,other:[],zone:location?newZone():null,opened:month,sites,cash:[200,90,70][mode],month,trust:0,deal:0,permit:false,hearing:0,
+  effects:[],seen:[],news:[location?locations[location].name+' joins your company. The ribbon budget doubles.':'Mayor cuts ribbon on a building with no windows. Sunlight files an appeal.'],
+  promise:null,goal:false,stats:[],bailouts:0,hasAdded:false};
+}
+function campuses(s){return [s,...s.other]}
+function companyProfit(s){return campuses(s).reduce((total,c)=>total+compute(c).profit,0)}
+// Only the active campus holds the company treasury and list of other campuses.
+function parkCampus({cash,other,bailouts,...local}){return local}
+function visit(s,id){
+ const target=s.other.find(c=>c.location===id);
+ if(!target)return false;
+ const rest=s.other.filter(c=>c!==target);
+ rest.push(parkCampus(s));
+ Object.assign(s,target,{other:rest});
+ return true;
+}
+function acquire(s,id){
+ const offer=locations[id];
+ if(!offer||campuses(s).some(c=>c.location===id)||(s.mode&&offer.price>s.cash))return false;
+ const next=fresh(s.mode,id,s.month);
+ spend(s,offer.price);
+ s.other.push(parkCampus(next));
+ return visit(s,id);
+}
+function buyLot(s,id){
+ const lot=s.sites[id];
+ if(!lot||lot.own||lot.type||offline(s)||(s.mode&&s.cash<4))return false;
+ if(!s.location&&!s.zone)s.zone=newZone();
+ spend(s,4);lot.own=true;return true;
+}
+const homeSide=i=>i%6<2||i>=24;
+function compute(s){
+ const b={},scale=s.mode===2?1.23:1;
+ let jobs=0,building=0,locals=0,works=0;
+ for(const [i,t] of s.sites.entries()){
+  if(!t.type||t.off||offline(s))continue;
+  if(t.finish>s.month){building++;continue}
+  const v=catalog[t.type][5],n=t.lv;
+  for(const key in v)b[key]=(b[key]||0)+v[key]*n;
+  if(homeSide(i))locals+=((v.love?2:0)-(v.noise?2:0))*n;
+  works+=n; jobs+=(v.jobs||1)*n;
+ }
+ const mods={};
+ for(const f of s.effects)if(f.end>s.month)mods[f.key]=(mods[f.key]||0)+f.n;
+ const winter=s.month%12<2||s.month%12===11,summer=s.month%12>=5&&s.month%12<=7;
+ const grid=max(0,(b.grid||0)+(mods.grid||0)+(mods.grid<0&&b.ups?min(4,-mods.grid):0));
+ const solar=(b.solar||0)*(winter?.5:1)*(mods.sun?.5:1),power=grid+solar+(b.gas||0);
+ const supply=max(0,(b.supply||0)+(mods.supply||0)),water=max(0,supply-(b.water||0));
+ const dry=(b.dry||0)*(mods.heat?.55:summer?.88:1);
+ const litres=3*(1-min(.65,(b.reuse||0)*.36));
+ const wet=min(b.wet||0,water/litres),cool=dry+wet;
+ const link=24+(b.link||0),it=b.it||0,units=b.units||0;
+ const overhead=(winter?.12:summer?.26:.19)+(mods.heat?.17:0)+(dry?.08:0);
+ const ratio=it?min(1,power/(it*(1+overhead)),cool/it,link/units):0;
+ const capacity=units*ratio,[client,demand,price,pledge]=deals[s.deal];
+ const reliability=clamp(94+(b.reliable||0)+(mods.uptime||0)-max(0,works-9)*.52,60,99.99);
+ const sold=min(demand,capacity)*reliability/100;
+ const load=units?it*(.28*ratio+.72*sold/units):0;
+ const draw=load*(1+overhead),used=min(supply,max(0,load-dry)*litres+(b.water||0));
+ const happy=clamp(Math.round(65+s.trust+(b.love||0)-(b.noise||0)+locals-max(0,used-28)*.27),0,100);
+ const heatSales=min(load,6*(b.heat||0))*(winter?.23:summer?0:.07);
+ const region=locations[s.location];
+ const revenue=sold*price*(region.rate||1)*(1+min(3,b.lab||0)*.08+(mods.price||0))+heatSales;
+ const bill=max(0,draw-solar)*.11*(region.energy||1)*max(.5,1+(mods.bill||0))+used*.009;
+ const penalty=max(0,pledge-sold)*.33;
+ const expenses=(b.cost||0)*scale+bill+penalty;
+ const profit=revenue-expenses;
+ const lack=[];
+ if(power+.001<it*(1+overhead))lack.push('power');
+ if(cool+.001<it)lack.push(wet<(b.wet||0)?'water':'cooling');
+ if(link<units)lack.push('fibre');
+ const votes=clamp(Math.floor(happy/14)+(b.vote||0),0,7);
+ return {b,grid,solar,power,water,supply,used,cool,dry,it,link,units,capacity,load,draw,happy,revenue,bill,expenses,profit,penalty,reliability,jobs,building,client,demand,sold,pledge,price,heatSales,overhead,lack,votes,winter,summer};
+}
+function lotsOf(s){return s.sites.reduce((n,t)=>n+(t.type&&catalog[t.type][5].units?t.lv:0),0)}
+function cost(s,id,k){return (s.sites[id].own?0:4)+catalog[k][1]}
+function invalid(s,id,k){
+ const p=s.sites[id];
+ if(!p||!catalog[k])return 'Pick a campus lot';
+ if(p.type)return 'Already occupied';
+ if(needsZone(s,id))return 'Zoning required';
+ if(!s.permit&&catalog[k][5].units&&lotsOf(s)>=3)return 'Council permit needed';
+ if(s.mode&&cost(s,id,k)>s.cash)return 'Not enough money';
+ return '';
+}
+function spend(s,n){if(!s.mode&&n>0)return;s.cash-=n}
+function headline(s,msg){s.news.unshift(msg);s.news.length=min(s.news.length,32)}
+function place(s,id,k){
+ if(invalid(s,id,k))return false;
+ const fee=cost(s,id,k);
+ spend(s,fee);s.sites[id]={own:true,type:k,lv:1,finish:s.month+1};
+ headline(s,catalog[k][0]+' breaks ground. Contractor promises to finish before the next press release.');
+ if(catalog[k][5].units)s.hasAdded=true;
+ return true;
+}
+function settle(s,a){
+ s.stats.push({profit:a.profit,happy:a.happy,sold:a.sold,rel:a.reliability});
+ if(s.stats.length>12)s.stats.shift();
+ s.month++;
+ s.effects=s.effects.filter(f=>f.end>s.month);
+ for(const t of s.sites)if(t.finish===s.month)headline(s,catalog[t.type][0]+' is ready. The ceremonial scissors have been returned.');
+ if(s.promise&&s.promise.due<=s.month){
+  const ok=s.sites.some(t=>t.type===s.promise.k&&!t.off&&!(t.finish>s.month));
+  s.trust+=ok?8:-12;headline(s,ok?'Promise kept. Residents mildly stunned. +8 happiness.':'Missed your council promise. The minutes have receipts. −12 happiness.');s.promise=null;
+ }
+ if(resolveZone(s))return 'zoning';
+ if(offline(s))return '';
+ if(!s.goal&&s.month-s.opened>=24&&a.sold>=45&&a.happy>=60&&a.profit>=5&&s.permit&&!s.promise&&!s.zone?.due){s.goal=true;return 'win'}
+ if(!s.permit&&lotsOf(s)>=3&&s.month>=s.hearing)return 'council';
+ if(s.month>=3&&(s.month-3)%4===0)return 'event';
+ if(s.month%12===0)return 'report';
+ return '';
+}
+function monthEnd(s){
+ const results=campuses(s).map(c=>{
+  const a=compute(c);
+  s.cash+=a.profit;
+  return {location:c.location,result:settle(c,a)};
+ });
+ if(s.cash<0&&s.mode)return 'broke';
+ // Resolve hearings even when construction finished on a different map.
+ const remote=results.find(r=>r.result==='zoning')||results.find(r=>r.result==='council')||results.find(r=>r.result==='win');
+ if(remote){
+  if(remote.location!==s.location)visit(s,remote.location);
+  return remote.result;
+ }
+ return results[0].result;
+}

@@ -1,6 +1,19 @@
 'use strict';
 const min=Math.min,max=Math.max,clamp=(x,a,b)=>min(b,max(a,x));
 const modes=['Nepotism Baby','Entrepreneur','Publicly Traded'];
+// All targets apply to one operating campus at the same month end.
+const targets=[
+ {months:12,sold:25,profit:3,happy:55},
+ {months:24,sold:45,profit:5,happy:60},
+ {months:36,sold:60,profit:12,happy:75}
+];
+function goalProgress(s,a){
+ const target=targets[s.mode],months=offline(s)?0:s.month-s.opened;
+ const met={months:months>=target.months,sold:a.sold>=target.sold,profit:a.profit>=target.profit,
+  happy:a.happy>=target.happy,permit:s.permit,promises:!s.promise&&!s.zone?.due};
+ const checks=Object.values(met);
+ return {target,months,met,count:checks.filter(Boolean).length,total:checks.length,ready:checks.every(Boolean)};
+}
 // Values are illustrative. Money is in millions, power in MW, water in thousands of litres per day.
 const catalog={
  hall:['Server hall',18,'Compute','Rent out 10 compute. Needs 4 power, 4 cooling and 10 network.','Servers turn electricity into useful work and heat. Empty racks still cost money. Sell capacity before building too far ahead.',{it:4,units:10,cost:.46,noise:1}],
@@ -239,7 +252,7 @@ function settle(s,a){
  if(cityFor(s).until===s.month)headline(s,'Glassport lifts its floor area cap. Council celebrates by commissioning a study of the study.');
  if(resolveZone(s))return 'zoning';
  if(offline(s))return '';
- if(!s.goal&&s.month-s.opened>=24&&a.sold>=45&&a.happy>=60&&a.profit>=5&&s.permit&&!s.promise&&!s.zone?.due){s.goal=true;return 'win'}
+ if(!s.goal&&goalProgress(s,a).ready){s.goal=true;return 'win'}
  if(!s.permit&&lotsOf(s)>=3&&s.month>=s.hearing)return 'council';
  if(s.month>=3&&(s.month-3)%4===0)return 'event';
  if(s.month%12===0)return 'report';

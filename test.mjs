@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
-const source=['parcels.js','sim.js','events.js','art.js','residents.js'].map(f=>readFileSync(new URL(f,import.meta.url),'utf8')).join('\n');
-const {fresh,compute,monthEnd,place,invalid,cases,catalog,people,modNames,buyLot,acquire,visit,companyProfit,petition,zoneVotes,offline,cityFor,builtArea,pauseLeft,upgrade,locations,parcels,parcelAt,parcelPosition,tutorialLot,council,residents,portrait,localView,expansionRequest}=new Function('const pi=Math.PI,fmt=n=>n.toFixed(1);'+source+'\nreturn {fresh,compute,monthEnd,place,invalid,cases,catalog,people,modNames,buyLot,acquire,visit,companyProfit,petition,zoneVotes,offline,cityFor,builtArea,pauseLeft,upgrade,locations,parcels,parcelAt,parcelPosition,tutorialLot,council,residents,portrait,localView,expansionRequest}')();
+const source=['parcels.js','sim.js','events.js','art.js','residents.js','overlays.js'].map(f=>readFileSync(new URL(f,import.meta.url),'utf8')).join('\n');
+const {fresh,compute,monthEnd,place,invalid,cases,catalog,people,modNames,buyLot,acquire,visit,companyProfit,petition,zoneVotes,offline,cityFor,builtArea,pauseLeft,upgrade,locations,parcels,parcelAt,parcelPosition,tutorialLot,council,residents,portrait,localView,expansionRequest,appearances,avatar,targets,goalProgress,layerMark,mapModes}=new Function('const pi=Math.PI,fmt=n=>Number(n.toFixed(1));'+source+'\nreturn {fresh,compute,monthEnd,place,invalid,cases,catalog,people,modNames,buyLot,acquire,visit,companyProfit,petition,zoneVotes,offline,cityFor,builtArea,pauseLeft,upgrade,locations,parcels,parcelAt,parcelPosition,tutorialLot,council,residents,portrait,localView,expansionRequest,appearances,avatar,targets,goalProgress,layerMark,mapModes}')();
 assert.equal(Object.keys(catalog).length,20);
 assert.equal(cases.length,30);
 assert.equal(people.length,16);
@@ -193,3 +193,85 @@ assert.equal(localView(community,compute(community),'park')[2],1);
 community.sites[17].off=true;
 assert.equal(localView(community,compute(community),'park')[2],-1);
 console.log('Passed resident feedback, distinct portraits, city councils and local development pledges.');
+
+assert.equal(appearances.length,52);
+for(const [id,look] of appearances.entries()){
+ assert(look.hair&&look.coat&&look.skin);
+ assert(!portrait(id).includes('undefined'));
+}
+for(const i of people.keys())assert(!avatar(i).includes('undefined'));
+assert.equal(new Set(appearances.map((_,i)=>portrait(i))).size,52);
+
+const sample=fresh();
+const mark=(i,key)=>layerMark(sample,compute(sample),i,key);
+assert.equal(mark(4,'power').label,'+14');
+assert.equal(mark(7,'power').label,'−4.4');
+assert.equal(mark(7,'compute').label,'10');
+assert.equal(mark(17,'happy').label,'+7');
+assert.equal(mark(8,'water').label,'−11.7');
+assert.equal(mark(8,'compute'),null);
+sample.sites[7].off=true;
+assert.equal(mark(7,'compute').label,'Paused');
+assert.equal(mark(8,'water').label,'0');
+assert(place(sample,3,'park'));
+assert.equal(mark(3,'happy').label,'Building');
+monthEnd(sample);
+assert.equal(mark(3,'happy').label,'+9');
+for(const id of locations.keys()){
+ const town=fresh(1,id);
+ for(const key of Object.keys(mapModes)){
+  const data=compute(town);
+  town.sites.forEach((_,i)=>{
+   const m=layerMark(town,data,i,key);
+   if(m&&id)assert.equal(m.label,'Zoning');
+  });
+ }
+}
+console.log('Passed character profiles, map values, inactive lots and zoning labels.');
+
+// Run construction, utility upgrades and contracts within the available budget.
+// Resolve the hearing with a simple majority and leave random event modifiers out.
+for(const mode of [0,2]){
+ const town=fresh(mode),g=targets[mode];
+ function waitForCash(cost){
+  while(town.cash<cost){
+   assert(town.month<60&&compute(town).profit>0);
+   monthEnd(town);
+  }
+ }
+ function improve(i){
+  waitForCash(Math.ceil(catalog[town.sites[i].type][1]*.75));
+  assert(upgrade(town,i));
+ }
+ function build(i,key){
+  waitForCash(catalog[key][1]);assert(place(town,i,key));
+ }
+ build(14,'hall');monthEnd(town);town.deal=1;
+ improve(7);build(3,'fiber');
+ assert.equal(monthEnd(town),'council');
+ assert(compute(town).votes>=4);town.permit=true;
+ if(mode===2){
+  improve(4);improve(5);improve(8);
+  build(9,'school');improve(17);
+  improve(7);improve(14);town.deal=2;
+  improve(4);improve(5);improve(8);improve(3);
+  build(12,'battery');build(13,'clinic');build(15,'recycle');
+  improve(14);build(16,'hall');
+  improve(17);
+ }
+ while(town.month<g.months-1)monthEnd(town);
+ assert(!town.goal);
+ const a=compute(town);
+ assert(a.profit>=g.profit&&a.sold>=g.sold&&a.happy>=g.happy,JSON.stringify(a));
+ assert.equal(monthEnd(town),'win');
+ assert.equal(town.month,g.months);
+ assert(town.goal&&goalProgress(town,compute(town)).ready);
+ for(const field of ['sold','profit','happy']){
+  assert(!goalProgress(town,{...a,[field]:g[field]-.01}).ready);
+ }
+ assert(!goalProgress({...town,permit:false},a).ready);
+ assert(!goalProgress({...town,promise:{k:'school',due:50}},a).ready);
+ assert(!goalProgress({...town,zone:{due:50}},a).ready);
+ assert(!goalProgress({...town,opened:1},a).ready);
+ console.log('Passed month',g.months,'win with',a.sold.toFixed(1),'sold,',a.profit.toFixed(1),'profit and',a.happy,'happiness.');
+}

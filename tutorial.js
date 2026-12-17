@@ -9,9 +9,6 @@ const lessons=[
  ['Sign a contract','Choose Maple Streaming. You can deliver its minimum of 18 compute.','#inside [data-do="deal"][data-n="1"]'],
  ['Scout the next site','You’re selling 19.4 compute. Click Sites under the date to see what land costs. Looking is free.','#siteButton']
 ];
-function firstVisit(){
- try{return !localStorage.getItem('tycoon.districts.tour')&&!loadSave('auto')&&!loadSave('manual')}catch{return true}
-}
 function updateMarker(){
  const mark=document.querySelector('#plotMarker');
  if(mark.hidden)return;
@@ -36,19 +33,18 @@ function lesson(n){
 function beginTour(replay=false){
  if(replay){
   practice={state,pace,elapsed,mini,welcome:!!inside.querySelector('[data-do="load"]')&&modal.open};
-  state=fresh();
+  state=fresh(state.mode);
  }
  pace=0;elapsed=0;mini=false;chooseTool(null);resetView();refresh(true);lesson(1);
 }
 function endTour(){
  const done=tourStep===6&&modal.open;
  lesson(0);chooseTool(null);
- try{localStorage.setItem('tycoon.districts.tour','done')}catch{}
  if(practice){
-  const welcome=practice.welcome;
+  const fromWelcome=practice.welcome;
   ({state,pace,elapsed,mini}=practice);practice=null;
   resetView();refresh(true);notice('Back to your company. Practice didn’t affect your sites.');
-  if(welcome)settings();
+  if(fromWelcome)welcome();
  }else{
   refresh();
   if(done){save();notice('You’re ready! Press play to start the clock.')}
@@ -57,12 +53,12 @@ function endTour(){
 function tutorialClick(b){
  if(!tourStep)return false;
  if(b.dataset.do==='endTour'){endTour();return true}
- if(b.dataset.do==='sound')return false;
+ if(b.dataset.do==='sound'||b.id==='goalsButton'||(b.dataset.do==='close'&&inside.querySelector('.goalsList')))return false;
  if(b.dataset.do==='close'){if(tourStep===5){closePanel();lesson(4)}else endTour();return true}
  if(b.dataset.do==='sites'&&tourStep===6){siteHub();return true}
  if(tourStep===6&&modal.open){
   if(practice){endTour();return true}
-  lesson(0);try{localStorage.setItem('tycoon.districts.tour','done')}catch{}
+  lesson(0);
   hud();save();return false;
  }
  if(!b.matches(lessons[tourStep][2])){

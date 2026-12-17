@@ -1,19 +1,19 @@
 // Character palette, hair and accessories feed the portrait illustrator.
 const people=[
  ['Wattson','Chief engineer','#8e4c32','#253344','#edab32','hardhat'],
- ['Anita Reelection','Mayor','#ffd1a5','#b64637','#4964ac','glasses'],
- ['Brooke Rivers','Watershed advocate','#eab58e','#462c26','#168b73','hat'],
+ ['Anita Reelection','Mayor','#ffd1a5','#b64637','#4964ac','glasses','bob'],
+ ['Brooke Rivers','Watershed advocate','#eab58e','#462c26','#168b73','hat','long'],
  ['Cash McBurn','Finance director','#ffc6a0','#7c8190','#25498b','glasses'],
  ['Dave Decibel','Sleep-deprived neighbour','#e7a371','#543839','#9a5b9d','moustache'],
- ['Aisha Khan','Engineering graduate','#b27049','#292232','#007eac','glasses'],
+ ['Aisha Khan','Engineering graduate','#b27049','#292232','#007eac','glasses','bun'],
  ['Barry By-Law','Planning chair','#e6a376','#8d5341','#6955b5','moustache'],
  ['Tony Two-Slices','Pizzeria owner','#f1b081','#382627','#ba412f','hat'],
- ['Rita Ratepayer','Utility customer','#814932','#221a2a','#d47142','glasses'],
+ ['Rita Ratepayer','Utility customer','#814932','#221a2a','#d47142','glasses','curls'],
  ['Sam Alwaysmore','AI founder','#f2be9f','#533a30','#546277','plain'],
  ['Jensen Leatherjack','Chip supplier','#d29a67','#adb5bd','#272936','glasses'],
- ['Flora Fields','Farmers’ association','#efb297','#dea64d','#699245','hat'],
+ ['Flora Fields','Farmers’ association','#efb297','#dea64d','#699245','hat','long'],
  ['Justin Transition','Trades organizer','#9b5233','#34232a','#bc5438','hardhat'],
- ['Paige Down','Operations lead','#ffbd98','#783526','#297582','plain'],
+ ['Paige Down','Operations lead','#ffbd98','#783526','#297582','plain','bob'],
  ['Doug Freeway','Provincial premier','#ffcca3','#ded0a7','#2875a9','plain'],
  ['Donald Tariff','Trade negotiator','#ec9856','#ead082','#324876','plain']
 ];

@@ -125,7 +125,8 @@ function buildTown(id=0){
  outsideBlocks(id);
  for(let k=0;k<12;k++){
   const g=group(scene,0,0,0);
-  const who=walkerId(k),skin=Number('0x'+skinFor(who).slice(1)),coat=Number('0x'+coatFor(who).slice(1));
+  const {skin,coat,hair,style,details}=appearances[walkerId(k)];
+  const top=['beanie','scarf','cap'].includes(style)?coat:hair;
   g.scale.setScalar(1.4);
   box(g,coat,0,.335,0,.255,.34,.217);
   for(const side of [-1,1]){
@@ -133,8 +134,11 @@ function buildTown(id=0){
    box(g,coat,.151*side,.34,0,.083,.275,.15);
   }
   box(g,skin,0,.595,0,.231,.226,.235);
-  box(g,[amber,slate,wood,ink,red][who%5],0,.733,0,.26,.105,.256);
-  if(who%3===0)box(g,slate,0,.71,.115,.298,.054,.132);
+  if(style!=='receding')box(g,top,0,.733,0,.26,.105,.256);
+  if(style==='cap')box(g,coat,0,.71,.115,.298,.054,.132);
+  if(style==='bun')box(g,hair,0,.79,-.09,.14,.12,.13);
+  if(['wave','scarf','bob'].includes(style))box(g,top,0,.59,-.102,.27,.24,.086);
+  if(details.includes('beard'))box(g,hair,0,.505,.062,.223,.085,.138);
   if(k<6){box(g,wood,.19,.66,0,.025,.94,.025);box(g,white,.2,1.15,0,.63,.4,.046);box(g,red,.2,1.15,.024,.39,.077,.015)}
   crowd.push(g);
  }
@@ -332,18 +336,13 @@ const cursor=new T.Mesh(new T.BoxGeometry(3.93,.088,3.93),new T.MeshBasicMateria
 scene.add(cursor);cursor.visible=false;
 function overlay(){
  if(scenery!==state.location||utilities.length!==state.sites.length)return;
- const key={power:'it',water:'wet',compute:'units',happy:'love'}[layer];
  state.sites.forEach((t,i)=>{
-  const info=catalog[t.type]?.[5]||{};
   let c=parcelColor(i,t);
-  if(key&&t.type){
-   const producer=layer==='power'&&(info.grid||info.gas||info.solar)||layer==='water'&&(info.supply||info.reuse)||info.love&&layer==='happy';
-   c=producer?0x55ffbd:info[key]||layer==='happy'&&info.noise?0xff9952:0x8d9baa;
-  }
   if(tool&&!t.type&&t.own)c=invalid(state,i,tool)?0xdeb580:0xbfee7a;
   if(t.own&&needsZone(state,i))c=0xe1ba78;
   utilities[i].material=material(c);
  });
+ updateLayer();
 }
 let focus=V(0,0,0),angle=.74,zoom=1,span=32,anim=0;
 function position(){
@@ -353,6 +352,7 @@ function position(){
  const target=focus.clone();target.y=.36;
  camera.position.copy(target).add(V(Math.sin(angle)*63,52,Math.cos(angle)*63));
  camera.lookAt(target);camera.updateProjectionMatrix();camera.updateMatrixWorld();
+ if(document.body.classList.contains('mapping')&&scenery===state.location&&layer)paintLayer();
  if(typeof updateMarker==='function')updateMarker();
 }
 function resize(){
@@ -365,6 +365,11 @@ function pan(x,y){
 function dolly(factor){zoom=clamp(zoom*factor,.61,2.8);position()}
 function hit(x,y){
  const ray=new T.Raycaster();ray.setFromCamera({x:x/innerWidth*2-1,y:1-y/innerHeight*2},camera);
+ if(layer){
+  const p=ray.ray.intersectPlane(new T.Plane(V(0,1,0),-.15),V());
+  const i=p?parcelAt(scenery,p.x,p.z):-1;
+  if(layerMarks[i])return i;
+ }
  if(!tool){
   const found=ray.intersectObjects(models,true)[0];
   const target=neighbourAt(ray.ray,found?.distance??Infinity);
@@ -418,4 +423,4 @@ function animateWorld(dt){
  sun.color.set(phase<2?0xfff3dc:phase<5?0xffefcf:phase<8?0xfff6de:0xffdaad);
  renderer.render(scene,camera);
 }
-buildTown();resize();addEventListener('resize',resize);
+buildTown();resize();addEventListener('resize',()=>{resize();animateWorld(0)});

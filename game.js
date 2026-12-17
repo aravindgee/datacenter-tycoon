@@ -28,20 +28,21 @@ function show(title,body,label=siteName(state),force=false){
  if(!modal.open)modal.showModal();modal.scrollTop=0;modal.focus();
 }
 function closePanel(){locked=false;modal.close()}
-modal.oncancel=e=>{if(locked||tourStep)e.preventDefault();if(tourStep)endTour()};
-modal.onclick=e=>{if(e.target===modal&&!locked){if(tourStep)endTour();else closePanel()}};
+modal.oncancel=e=>{if(inside.querySelector('.goalsList'))return;if(locked||tourStep)e.preventDefault();if(tourStep)endTour()};
+modal.onclick=e=>{if(e.target===modal&&!locked){if(tourStep&&!inside.querySelector('.goalsList'))endTour();else closePanel()}};
 const quick=['hall','grid','wet','water','park'];
 const sym=k=>icon(k==='water'?'tower':k);
 function toolbar(){
- $('#tools').innerHTML=quick.map(k=>action('build',sym(k)+'<b>'+catalog[k][0]+'</b><small>'+fee(catalog[k][1])+'</small>',k,k===tool?'chosen':'')).join('')+
+ $('#tools').innerHTML=layer?layerButtons()+action('cancel','<strong>×</strong><b>Close</b>'):quick.map(k=>action('build',sym(k)+'<b>'+catalog[k][0]+'</b><small>'+fee(catalog[k][1])+'</small>',k,k===tool?'chosen':'')).join('')+
  action('more',icon('more')+'<b>More</b><small>20 builds</small>','',tool&&!quick.includes(tool)?'chosen':'')+
  action('contracts',icon('contracts')+'<b>Contracts</b><small>Customers</small>','','deals');
  const space=tool&&pauseLeft(state)&&floorSpace[tool]?'After build · '+(builtArea(state)+floorSpace[tool]).toLocaleString('en-CA')+' / 5,000 m².':'';
  $('#buildTip').innerHTML=tool?`<b>${catalog[tool][0]} · ${fee(catalog[tool][1])}</b> ${space||catalog[tool][3]} ${state.mode?'New land +$4M.':''} ${action('cancel','×')}`:
- layer?`${({power:'Mint supplies power · Orange runs servers',water:'Mint supplies or saves water · Orange cools servers',happy:'Mint benefits locals · Orange adds noise',compute:'Orange lots host servers'})[layer]} ${action('cancel','×')}`:'';
+ '';
 }
 function nextStep(){
  const a=metrics,s=state;
+ const g=targets[s.mode];
  const advice=zoneAdvice();if(advice)return advice;
  if(s.deal>0&&a.penalty>0&&a.profit<0&&s.mode)return [3,'Stop the losses','Switch to a smaller contract or pause a costly building.','Check contracts','contracts'];
  if(a.building)return [0,'Under construction','Your crew opens '+a.building+' site'+(a.building>1?'s':'')+' next month. '+(pace?'Time is running.':'Press play to continue.'),'Skip to next month','skip'];
@@ -53,16 +54,17 @@ function nextStep(){
   return [0,'Short on '+a.lack[0],'We can only run '+fmt(a.capacity)+' of '+a.units+' compute. '+catalog[k][3],'Build '+catalog[k][0].toLowerCase(),'build',k];
  }
  if(s.deal<3&&a.capacity>a.demand&&a.capacity*a.reliability/100>=deals[s.deal+1][3])return [3,'Find a bigger buyer','We can sell more than '+a.demand+' compute. Check the forecast before signing.','Compare contracts','contracts'];
- if(a.happy<60||!s.permit&&a.votes<4)return [2,'Win over the town','Neighbours like parks close to their homes. We need 60% happiness.','Plant a park','build','park'];
+ if(a.happy<g.happy||!s.permit&&a.votes<4)return [2,'Win over the town','Neighbours like parks close to their homes. Aim for '+g.happy+'% happiness and four votes.','Plant a park','build','park'];
  if(lotsOf(s)>=3&&!s.permit)return [6,'Meet the council','We need 4 votes. Current support is '+a.votes+' of 7. Hearing in '+dateOf(max(s.month+1,s.hearing))+'.','Next month','skip'];
  if(cityRestriction(s,'hall'))return [6,'Large projects paused',cityLaw(s)+' Improve utilities or grow elsewhere.','Show city rules','city'];
- if(a.sold<45&&a.units<48)return [0,s.permit?'Grow the campus':'Ready to expand?',s.permit?'Add server halls or try an AI cluster. Check your utilities as you grow.':'A third server hall triggers a vote on your expansion permit.','Build server hall','build','hall'];
- if(a.sold<45)return [0,'Reduce downtime','Improve reliability so we can sell more compute. A UPS bank can help.','Build UPS bank','build','battery'];
- return [1,s.goal?'Local legend':'Keep it running',s.goal?'Your cloud has its own weather. Keep expanding or start another town.':'Sell 45 compute, earn $5M a month and keep 60% happy after two years.','View progress','report'];
+ if(a.sold<g.sold&&a.units<=g.sold)return [0,s.permit?'Grow the campus':'Ready to expand?',s.permit?'Add server halls or try an AI cluster. Check your utilities as you grow.':'A third server hall triggers a vote on your expansion permit.','Build server hall','build','hall'];
+ if(a.sold<g.sold)return [0,'Reduce downtime','Improve reliability so we can sell more compute. A UPS bank can help.','Build UPS bank','build','battery'];
+ return [1,s.goal?'Local legend':'Keep it running',s.goal?'Your cloud has its own weather. Keep expanding or start another town.':goalText(s.mode),'View progress','report'];
 }
 function hud(){
  const a=metrics,s=state;
  const net=companyProfit(s),loc=locations[s.location];
+ $('#goalsButton').innerHTML='Goals <b>'+progressLabel(s,a)+'</b>';
  $('#siteButton').innerHTML='<span>Sites · '+campuses(s).length+'</span><b>'+loc.name+' ▾</b>';
  $('.calendar small').textContent=loc.city;
  surface.setAttribute('aria-label',siteName(s)+'. Drag to pan and scroll to zoom.');
@@ -72,13 +74,15 @@ function hud(){
  $('#date').textContent=dateOf(s.month);
  $('#headline').textContent=s.news[0];
  $('#audio').innerHTML=icon(quiet?'quiet':'sound');
- $('#voices').innerHTML=portrait(state.location*5,1)+'Local voices';
+ const voice=(state.location*5+state.month)%residents.length;
+ $('#voices').dataset.n=voice;
+ $('#voices').innerHTML=portrait(voice,1)+'Local voices';
  $('#metrics').innerHTML=[
  ['money',s.other.length?'Company':'Cash',money(s.cash), signedCash(net)+'/mo',net<0],
  ['power','Power',fmt(a.draw)+' / '+fmt(a.power),'MW in use',a.lack.includes('power')],
  ['water','Water',fmt(a.used)+' / '+fmt(a.supply),'kL per day',a.lack.includes('water')],
  ['compute','Compute',fmt(a.sold)+' / '+a.units,'sold / built',a.lack.length],
- ['happy','Happiness',a.happy+'%',a.jobs+' local jobs',a.happy<60]
+ ['happy','Happiness',a.happy+'%',a.jobs+' local jobs',a.happy<targets[s.mode].happy]
  ].map(([key,name,v,sub,bad])=>action('metric',icon(key)+`<div><small>${name}</small><b>${v}</b><span>${sub}</span></div>`,key,bad?'warn':'')).join('');
  document.querySelectorAll('#pace button').forEach(b=>b.classList.toggle('active',+b.dataset.n===pace));
  if(tourStep)lesson(tourStep);
@@ -86,12 +90,12 @@ function hud(){
 function refresh(rebuildAll=false){
  metrics=compute(state);if(rebuildAll)rebuild();overlay();hud();toolbar();
 }
-function chooseTool(k){
+function chooseTool(k,mode=''){
  hideNeighbour();if(k&&offline(state))return zoning();
  if(k&&cityRestriction(state,k))return cityBrief(floorSpace[k]
   ?'That project would bring the campus to '+(builtArea(state)+floorSpace[k]).toLocaleString('en-CA')+' m². You can still add utilities or develop another site.'
   :cityRestriction(state,k));
- closePanel();layer='';tool=k;cursor.visible=false;toolbar();overlay();surface.classList.toggle('placing',!!tool)
+ closePanel();layer=mode;tool=k;cursor.visible=false;toolbar();overlay();surface.classList.toggle('placing',!!tool)
 }
 function speed(n){pace=n;hud()}
 function buildList(){
@@ -168,15 +172,13 @@ function cut(i=1){
  ${[0,1].map(j=>`<g transform="translate(${350+j*40} ${43+j*18})"><rect width="48" height="75" rx="9" fill="#233847"/><circle cx="24" cy="26" r="19" stroke="${c(2)}" fill="none" stroke-width="3"/><path d="M24 10V42M8 26H40M6 57H42M6 65H42" stroke="${c(2)}" stroke-width="5"/></g>`).join('')}
  <path d="M345 106Q313 177 222 184M211 176 222 184 214 193" stroke="${c(2)}" fill="none" stroke-width="5"/>`,470,230)}</div><div class="tabs">${parts.map(([label],n)=>action('cut',label,n,i===n?'primary':'')).join('')}</div><p>${parts[i][1]}</p>`,'Field guide · Select a system');
 }
-function report(title='Town report'){
- const s=state,a=metrics;
+function report(title='Campus goals'){
+ const s=state;
  const chart=s.stats.length>1?svg(s.stats.map(({profit:p},i)=>`<rect x="${i*32+5}" width="25" y="${p>0?50-min(48,p*3):50}" height="${max(1,min(48,Math.abs(p)*3))}" fill="${p>=0?'#158b70':'#ce5540'}"/>`).join('')+'<path d="M0 50H384" stroke="#557581"/>',384,100):'';
- show(title,`<p>${s.goal?'You did it. The mayor has renamed the town’s largest pothole in your honour.':'Meet these targets together at the close of month 24 or later.'}</p>
- ${rows([['Months operating', (offline(s)?0:s.month-s.opened)+' / 24'],['Zoning',zoneStatus(s)],['Expansion permit',s.permit?'Granted':'Pending'],['Compute sold',fmt(a.sold)+' / 45'],['Profit each month',money(a.profit)+' / $5M'],['Happiness',a.happy+' / 60%']])}
- ${chart?'<h4>Monthly profit · Latest year</h4>'+chart:''}
- ${s.promise?'<p>Open a '+catalog[s.promise.k][0].toLowerCase()+' by '+dateOf(s.promise.due)+'.</p>':''}
- ${s.effects.map(e=>'<p>'+effectText(e.key,e.n,e.end-s.month)+'</p>').join('')}
- ${action('close',s.goal?'Keep playing':'Back to town','','primary')}`,siteName(s)+' · '+dateOf(s.month));
+ show(title,goalChecklist(s,metrics)+
+ (chart?'<details><summary>Monthly profit · Latest year</summary>'+chart+'</details>':'')+
+ s.effects.map(e=>'<p>'+effectText(e.key,e.n,e.end-s.month)+'</p>').join('')+
+ '<div class="choices">'+action('close',s.goal?'Keep playing':tourStep?'Back to the tutorial':'Back to town','','primary')+'</div>',siteName(s)+' · '+dateOf(s.month));
 }
 let eventIndex=0;
 function eventCard(){
@@ -212,7 +214,7 @@ function advance(){
  const prev=state.location,construction=metrics.building,result=monthEnd(state);
  if(prev!==state.location){resetView();mini=false}
  refresh(!!construction||prev!==state.location||result==='zoning');
- if(result){chooseTool(null);tone(520);tone(780,.3,.03,.15)}
+ if(result){if(!layer||prev!==state.location)chooseTool(null);tone(520);tone(780,.3,.03,.15)}
  if(result==='zoning')zoning();
  if(result==='event')eventCard();
  if(result==='council')hearing();
@@ -222,10 +224,10 @@ function advance(){
 }
 function guide(){
  show('Too Big to Cool',`${person(0)}<div class="choices">${action('tutorial','Replay the crash course · Practice mode','','primary')}</div><p>Grow a small cloud business in Maplewick. The library already rents your first servers. Build a hall, let it open, then sign a bigger customer.</p>
- <p><b>Follow the advisor.</b> Aim for 45 compute sold, $5M monthly profit and 60% happiness after two years. Keep any council promise first. A third hall triggers the council vote.</p>
+ <p><b>Follow the advisor.</b> ${goalText(state.mode)} A third server level triggers the expansion vote. Get the permit and resolve council and zoning promises. Select Goals on the map to track your progress.</p>
  <p><b>Buy land.</b> Open Sites to compare campuses or click a sale sign for a single parcel. Each city has its own zoning rules and residents’ priorities. Click Happiness for local feedback. Click a pedestrian or home with no tool selected to read a neighbour’s thoughts. Local voices also works on small screens. Money and time are shared.</p>
  ${cityNote(state)}
- <p><b>Explore the town.</b> Select a building to upgrade or pause it. Tap a top number to see what affects it. Use the stacked layers to spot noisy sites.</p>
+ <p><b>Explore the town.</b> Select a building to upgrade or pause it. Tap a top number to see what affects it. Use the stacked layers to see power, water, compute or happiness. Lot labels show direct contributions. Power draw includes cooling. Happiness also depends on town-wide conditions. Press Esc to close the overlay.</p>
  <p>Drag to pan · Scroll to zoom · R to rotate · Space to pause · Esc to cancel. Dialogs pause time.</p>
  <div class="choices">${action('cut','Look inside a server hall','','primary')+action('report','View goals')+action('more','Browse buildings')}</div>
  <small>All cities, laws and characters are fictional. Construction takes one month. Costs, jobs and resource use are illustrative.</small>`,'Field guide');
@@ -309,13 +311,16 @@ document.addEventListener('click',e=>{
  case 'out':dolly(.85);break;
  case 'home':resetView();break;
  case 'rotate':angle+=pi/2;position();break;
- case 'layers':show('Map overlays','<div class="choices">'+['Power','Water','Compute','Happiness','Clear'].map((s,j)=>action('layer',s,['power','water','compute','happy',''][j])).join('')+'</div>');break;
- case 'layer':chooseTool(null);layer=k;toolbar();overlay();break;
+ case 'layers':show('Map overlays','<p>Choose a view, then switch layers along the bottom. Select a highlighted lot to inspect it.</p><div class="mapOptions">'+layerButtons()+'</div>'+(layer?action('cancel','Clear overlay','','primary'):''));break;
+ case 'layer':chooseTool(null,k);break;
  case 'sound':quiet=!quiet;if(!quiet){unlock();tone(880)}hud();break;
  case 'news':show('The Daily Megawatt',state.news.map(s=>'<p class="note">'+escapeText(s)+'</p>').join(''),locations[state.location].name+' · Local headlines');break;
  case 'save':closePanel();notice(save('manual')?'Town saved in this browser.':'Browser storage is unavailable.');break;
- case 'load':{const s=loadSave(k);if(s)install(s);else notice('This save is unavailable.');break}
- case 'new':show('Start a new company?','<p>Starting replaces your current company and all its sites. Your manual save stays available.</p><div class="choices">'+modes.map((m,j)=>action('restart','<b>'+m+'</b><span>'+['$200M · Free construction and event choices','$90M · Standard costs','$70M · 23% higher upkeep'][j]+'</span>',j,'item')).join('')+'</div>','Choose a mode');break;
+ case 'load':{const s=loadSave(k);if(s){install(s);animateWorld(0);report()}else notice('This save is unavailable.');break}
+ case 'welcome':welcome();break;
+ case 'new':companySetup(state.mode,locked);break;
+ case 'difficulty':companySetup(i,locked);break;
+ case 'startTour':install(fresh(i));save();beginTour();break;
  case 'restart':install(fresh(i));save();break;
  }
 });
@@ -329,8 +334,8 @@ addEventListener('keydown',e=>{
 });
 $('.logo').innerHTML=icon('logo');$('#layers').innerHTML=icon('layers');
 refresh(true);
-if(firstVisit())beginTour();
-else if(loadSave('auto'))show('Welcome back',person(0)+'<p>Resume your company or try a quick practice round. Your saved sites stay untouched during practice.</p><div class="choices">'+action('load','Resume autosave','auto','primary')+action('tutorial','Try the crash course')+action('settings','Other saves & settings')+action('close','Start fresh')+'</div>','Data Center Tycoon');
+animateWorld(0);
+welcome();
 const clockBar=$('#clockBar');
 let last=performance.now();
 function tick(now){

@@ -2,6 +2,18 @@
 
 Open **Too-Big-to-Cool.html** in a current desktop browser with WebGL 2. The entire game is inside the file. No install, server, account or internet connection is required. Sound begins after interaction.
 
+## How to win
+
+Choose a difficulty at startup to preview your targets. **Goals** on the map shows six conditions for the current campus, with amounts still needed and tips. **Sites** shows progress at every campus. Resuming a save opens the checklist for the selected campus.
+
+| Difficulty | Months operating | Compute sold | Monthly profit | Happiness |
+| --- | ---: | ---: | ---: | ---: |
+| Nepotism Baby | 12 | 25 | $3M | 55% |
+| Entrepreneur | 24 | 45 | $5M | 60% |
+| Publicly Traded | 36 | 60 | $12M | 75% |
+
+Reach all four minimums at one campus in the same month, hold an expansion permit and have no outstanding council or zoning promises. The operating clock starts when the site opens. There is no deadline. You can keep playing after a win. Existing companies follow their selected difficulty and retain any wins already recorded.
+
 ## District maps
 
 The five sites have individual road networks, street-facing parcels and landmarks. Town Centre has 23 lots around a market crossroads. Quarry Road has 27 on limestone terraces. River Bend has 24 across two riverbanks. Pine Ridge has 20 in angled woodland clearings. Signal Quay has 25 on port blocks and freight piers.
@@ -10,9 +22,18 @@ These layouts start a new company in a separate browser storage slot. Earlier sq
 
 The scenery takes inspiration from [Stratford’s brick main streets and market district](https://www.stratford.ca/en/inside-city-hall/resources/CAO-MAYORS-OFFICE/Cooper-Block/20180222-Grand-Trunk-Master-Plan-by-Urban-Strategies-FINAL---AODA.pdf), [Ontario limestone quarries](https://www.ontario.ca/page/find-pits-and-quarries), [Grand River mill towns](https://www.destinationontario.com/en-ca/travel-resources/4-day-ontario-road-trip-grand-river-and-stratford-explorer), [Lake Superior’s north shore](https://www.destinationontario.com/en-ca/travel-resources/ontario-lake-superior-road-trip) and [the Port Lands bridge network](https://www.waterfrontoronto.ca/sites/default/files/documents/02-plfpei-roads-febdrp-compressed.pdf). The game draws all maps locally.
 
+## Map overlays
+
+Select the stacked layers on the right, then switch views in the bottom bar. Select a highlighted lot for building details. Close the overlay with **Close** or Esc.
+
+- **Power** labels available megawatts and each hall’s share of demand including cooling.
+- **Water** shows daily supply and use in thousands of litres, plus dry coolers and reuse plants.
+- **Compute** shows server units and extra network capacity. Each campus also starts with a base fibre capacity of 24.
+- **Happiness** shows each building’s direct benefit or noise penalty, including proximity to homes. The town total also reflects trust, local priorities and water use.
+
 ## Meet your neighbours
 
-Cancel the build tool with Esc and click a walker, protester, house, apartment tower or home above a shop. The same person keeps their portrait, while their opinion responds to current conditions. **Local voices** also lets you browse the 24 residents on small screens.
+Cancel the build tool with Esc and click a walker, protester, house, apartment tower or home above a shop. Each resident and councillor has a fixed portrait. Walkers share their portrait’s hair and clothing colours. Opinions respond to current conditions. **Local voices** also lets you browse the 24 residents on small screens.
 
 Open **Sites → Meet the council** to see the seven local representatives. Click a face for the member’s name, priority and projected vote. Zoning and expansion use the same council, and both Maplewick districts share one roster. The total support follows the simulation’s vote rules. Each member’s priorities help decide who backs the proposal. Talking with a resident is informational and costs nothing.
 
@@ -20,17 +41,17 @@ Expansion pledges differ by city. Maplewick wants a trade school, Reedhaven asks
 
 ## Your first year
 
-New players get a six-click crash course. Follow the gold outline to select a server hall, place it, advance a month, compare customers, sign Maple Streaming and open **Sites**. These actions count toward your company. You can skip at any point. Select **? → Replay the crash course** for a practice run that leaves your company and saves intact.
+Choose **Start with the crash course** for a six-click tutorial. Follow the gold outline to select a server hall, place it, advance a month, compare customers, sign Maple Streaming and open **Sites**. These actions count toward your company. You can skip at any point. Select **? → Replay the crash course** for a practice run that leaves your company and saves intact.
 
 1. Follow Wattson’s prompt and place a server hall on a light green parcel. A construction crew finishes it at the start of the next month. Select **Skip to next month** to speed things up.
 2. Compare **Contracts**. A bigger customer pays for more work, but missing a guaranteed minimum costs you money.
 3. A third server hall or equivalent upgrade triggers a hearing. Four of seven votes win a permit. Keep any promise you make.
 4. Select a building to pause, upgrade or demolish it. Use **More** to find the fibre hub, alternative cooling systems and community buildings. Selecting a top statistic explains it.
-5. Aim to finish a month with 45 compute sold, $5M profit, at least 60% happiness and a permit, with any council promise resolved. You can win from month 24 onward and keep playing.
+5. Open **Goals** for your current targets and the next steps to reach them.
 
 ## Sites and zoning
 
-Open **Sites** below the date. All sites share cash and the clock. Each has independent utilities, customers, public opinion, votes and progress towards its own two-year target. Sites keep earning, spending and building while you visit another map. A hearing can bring you back to the site that needs a decision.
+Open **Sites** below the date. All sites share cash and the clock. Each has independent utilities, customers, public opinion, votes and progress towards its own win. Sites keep earning, spending and building while you visit another map. A hearing can bring you back to the site that needs a decision.
 
 | Site | Standard price | Local trade-off |
 | --- | --- | --- |
@@ -68,4 +89,4 @@ Run `sha256sum -c SHA256SUMS` inside this directory to check the recorded files.
 
 ## Browser previews
 
-[Town Centre](preview.jpg) · [Quarry Road](screenshots/quarry.jpg) · [River Bend](screenshots/river.jpg) · [Pine Ridge](screenshots/pines.jpg) · [Signal Quay](screenshots/quay.jpg) · [Local voices](screenshots/voices.jpg) · [Glassport council](screenshots/council.jpg)
+[Difficulty](screenshots/difficulty.jpg) · [Goals](screenshots/goals.jpg) · [Power overlay](screenshots/power.jpg) · [Town Centre](preview.jpg) · [Quarry Road](screenshots/quarry.jpg) · [River Bend](screenshots/river.jpg) · [Pine Ridge](screenshots/pines.jpg) · [Signal Quay](screenshots/quay.jpg) · [Local voices](screenshots/voices.jpg) · [Glassport council](screenshots/council.jpg)

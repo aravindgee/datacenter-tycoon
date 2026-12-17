@@ -2,12 +2,17 @@
 <body>
 <canvas id="city" aria-label="Isometric town of Maplewick. Drag to pan and scroll to zoom."></canvas>
 <div class="shade"></div>
+<svg id="mapInk" aria-hidden="true"></svg>
+<aside id="legend" aria-live="polite"></aside>
 <header>
  <div class="brand"><div class="logo"></div><div>DATA CENTER<br><em>TYCOON</em></div></div>
  <div id="metrics"></div>
  <div class="topButtons"><button data-do="book" title="Field guide" aria-label="Field guide">?</button><button data-do="sound" title="Sound and music" id="audio" aria-label="Toggle audio"></button><button data-do="settings" aria-label="Game menu" title="Save, load and settings">☰</button></div>
 </header>
-<button id="voices" data-do="voices" class="panel" title="Click pedestrians or homes to hear local opinions">Local voices</button>
+<div id="townLinks">
+<button id="goalsButton" data-do="report" title="Goals and progress for this campus"></button>
+<button id="voices" aria-label="Local voices" data-do="voices" class="panel" title="Click pedestrians or homes to hear local opinions">Local voices</button>
+</div>
 <div id="neighbourTip" hidden></div>
 <aside id="task"></aside>
 <button id="plotMarker" data-do="tutorialPlot" aria-label="Build on the marked lot" hidden>↓</button>

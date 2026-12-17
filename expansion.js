@@ -26,8 +26,9 @@ function siteHub(){
  const s=state,profit=companyProfit(s);
  const owned=campuses(s).sort((a,b)=>a.location-b.location).map(c=>{
   const a=compute(c),active=s===c;
+  const progress=goalProgress(c,a);
   const line=offline(c)?'Equipment idle':signedCash(a.profit)+'/mo · '+fmt(a.sold)+' sold · '+a.happy+'% happy';
-  return action('visit',`<b>${siteName(c)} ${active?'· Here':'→'}</b><span>${line}</span><strong>${zoneStatus(c)}</strong>${pauseLeft(c)?'<span>'+cityLaw(c)+'</span>':''}`,c.location,'item',active);
+  return action('visit',`<b>${siteName(c)} ${active?'· Here':'→'}</b><span>${line}</span><strong>${zoneStatus(c)} · ${c.goal?'Goal won':'Goals '+progress.count+'/'+progress.total}</strong>${pauseLeft(c)?'<span>'+cityLaw(c)+'</span>':''}`,c.location,'item',active);
  }).join('');
  const sale=locations.map((d,id)=>campuses(s).some(c=>c.location===id)?'':action('offer',
  `<b>${d.name} · ${d.city} · ${fee(d.price)}</b><span>${d.pitch}</span><span>${cityLaw({location:id,month:s.month})}</span><strong>${cities[d.city].mood}% support · ${hearings[id][1]} of ${cities[d.city].votes} votes secured · Review →</strong>`,id,'item')).join('');

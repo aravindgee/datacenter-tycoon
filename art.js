@@ -22,15 +22,18 @@ function icon(k){
  return svg(path('M3 14 23 4 45 14V35L24 46 3 35Z','#467caa')+path('M3 14 23 4 45 14 24 25Z',roof)+path('M24 25 45 14V35L24 46Z','#245274')+path('M8 22 20 28 M8 29 20 35 M29 29 40 23M29 36 40 30','none','#b9e6ff',3)+path('M14 14 23 10 33 14 24 19Z','#296186'));
 }
 function avatar(id){
- const [,,skin,hair,shirt,style]=people[id];
+ const [,,skin,hair,shirt,style,cut]=people[id];
  const beard=style==='moustache';
  return svg(`<circle cx="40" cy="40" r="39" fill="#f7d896"/>
+ ${cut==='bun'?'<circle cx="52" cy="12" r="11" fill="'+hair+'"/>':''}
+ ${cut==='long'||cut==='bob'?'<path d="M9 60V32Q11 5 40 8Q70 5 71 32V'+(cut==='long'?72:55)+'H9Z" fill="'+hair+'"/>':''}
  <path d="M6 80Q8 59 40 56Q72 59 74 80" fill="${shirt}"/>
  <path d="M26 60 40 76 54 60 40 56Z" fill="#fcf3dc"/>
  <path d="M33 49V63Q40 70 47 63V49" fill="${skin}"/>
  <path d="M16 41Q5 36 10 49L19 53M64 41Q75 36 70 49L61 53" fill="${skin}"/>
  <path d="M14 35Q14 10 40 10Q66 10 66 35L61 52Q41 77 19 52Z" fill="${skin}"/>
  <path d="M14 42Q2 8 31 8Q58 -3 67 21L65 43 58 28Q45 30 27 21L19 29Z" fill="${hair}"/>
+ ${cut==='curls'?Array.from({length:7},(_,j)=>'<circle cx="'+(16+j*8)+'" cy="'+(24-10*Math.sin(j*Math.PI/6))+'" r="8" fill="'+hair+'"/>').join(''):''}
  <path d="M21 33 33 31M47 31 59 33" stroke="${hair}" stroke-width="3.5" stroke-linecap="round"/>
  <g fill="#292b35"><ellipse cx="29" cy="40" rx="2.45" ry="3.42"/><ellipse cx="51" cy="40" rx="2.45" ry="3.42"/></g>
  <path d="M40 42 37 48 42 48" stroke="#9c543c" fill="none" opacity=".6" stroke-width="2"/>

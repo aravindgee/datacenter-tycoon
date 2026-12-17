@@ -1,4 +1,4 @@
-<!doctype html><html lang="en"><head><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; base-uri 'none'; form-action 'none'; connect-src 'none'; img-src data:; script-src 'sha256-x6fdLtEtkLP055hBtJzCePcUlPUfWGeUxyJiTWLzf4Q='; style-src 'sha256-HaW8eJ/tbzJ7jOo7qhOdPOK80v/jWYUuN/y/HKDTz+M='"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Data Center Tycoon • Too Big to Cool</title><style>*{box-sizing:border-box}
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; base-uri 'none'; form-action 'none'; connect-src 'none'; img-src data:; script-src 'sha256-M2tu39qVIhqeAyazUyBrAnWuqnCg8tjiQkWW1cfWSGQ='; style-src 'sha256-HGPBYhj7EPCWrRpPYu5HwZoxbIMCkZtoFcwSZfbXmDk='"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Data Center Tycoon • Too Big to Cool</title><style>*{box-sizing:border-box}
 :root{--navy:#12273a;--soft:#294257;--mint:#67edbd;--yellow:#ffcf61;--paper:#fffdf3;--shadow:0 5px 0 #13283c35,0 10px 25px #13283c36;--top:80px;--dock:106px}
 body{margin:0;overflow:hidden;background:#baded8;color:var(--navy);font:15px/1.38 "Trebuchet MS",Arial,sans-serif;user-select:none}
 button{cursor:pointer;color:inherit;background:transparent;font:inherit;font-weight:bold;border:none;padding:0;transition:background .15s,transform .15s}
@@ -146,7 +146,11 @@ summary{font-weight:bold;cursor:pointer;color:#097560}details{font-size:14px}
 .municipal{margin:12px 0;padding:12px 15px;border-radius:12px;background:#e2f3eb;border-left:4px solid #20896e;color:#264859;font-size:14px}
 .municipal b{color:#125d4e;margin-bottom:4px}
 .municipal span{display:block;margin-top:6px}
-#voices{top:calc(var(--top) + 143px);right:20px;gap:7px;border-radius:14px;padding:5px 12px 5px 7px;font-size:13px}
+#townLinks{position:fixed;display:flex;align-items:stretch;gap:6px;top:calc(var(--top) + 143px);right:20px}
+#goalsButton{display:flex;align-items:center;gap:7px;padding:5px 11px;border-radius:14px;color:var(--navy);background:var(--yellow);box-shadow:var(--shadow);font-size:13px}
+#goalsButton b{color:#fff;background:var(--navy);border-radius:8px;font-size:12px;padding:3px 6px}
+#goalsButton:hover{background:#ffe39d}
+#voices{position:static;gap:7px;border-radius:14px;padding:5px 12px 5px 7px;font-size:13px}
 #voices svg{height:28px;width:28px;border-radius:50%}
 #voices:hover{background:#29526b}
 #city.listening{cursor:pointer}
@@ -160,21 +164,79 @@ summary{font-weight:bold;cursor:pointer;color:#097560}details{font-size:14px}
 #seatInfo{font-size:13px;margin:7px 0;color:#374c61}
 .attitude{font-size:14px;color:#60501e}
 .mood1{color:#15745c}.mood-1{color:#a4472c}
-@media(max-width:1100px){#voices{right:12px}}
-@media(max-width:900px),(max-height:680px){#voices{top:calc(var(--top) + 108px);font-size:12px}#voices svg{width:20px;height:20px}}
-@media(max-width:740px){#voices{right:5px;top:calc(var(--top) + 115px)}.roll{gap:2px}.roll button.seat{font-size:10px}}
-@media(max-width:370px){#voices{top:calc(var(--top) + 130px)}}
-@media(max-height:560px){#voices{right:auto;left:6px;top:auto;bottom:130px} .learning #voices{display:none}}
+@media(max-width:1100px){#townLinks{right:12px}}
+@media(max-width:900px),(max-height:680px){#townLinks{top:calc(var(--top) + 108px)}#voices{font-size:12px}#voices svg{width:20px;height:20px}}
+@media(max-width:740px){#townLinks{right:5px;top:calc(var(--top) + 115px);gap:4px}
+ #goalsButton{font-size:12px;gap:4px;padding:5px 7px}#goalsButton b{font-size:11px;padding:3px}
+ #voices{font-size:11px;padding:5px 7px;gap:4px}.roll{gap:2px}.roll button.seat{font-size:10px}}
+@media(max-width:390px){#voices{font-size:0;gap:0;padding:5px 8px}}
+@media(max-width:370px){#townLinks{top:calc(var(--top) + 130px)}}
+@media(max-height:560px){#townLinks{top:auto;bottom:130px}#voices{font-size:0;gap:0;padding:5px 8px}}
+
+/* Map overlays */
+#mapInk,#legend,.mapping #task{display:none}
+.mapping #city{filter:grayscale(.9) brightness(.56)}
+.mapping #mapInk{display:block;pointer-events:none;position:fixed;inset:0;width:100%;height:100%}
+.mapping #legend{display:grid;gap:6px;position:fixed;left:18px;top:calc(var(--top) + 20px);background:var(--navy);color:white;border-radius:17px;padding:15px 18px;box-shadow:var(--shadow);font-size:14px;border:1px solid #ffffff45}
+#legend b,#legend span{display:flex;gap:9px;align-items:center}
+#legend b{font-size:20px}#legend strong{color:var(--mint);margin-bottom:5px}
+#legend svg{width:14px}#legend b svg{width:26px}
+.rail #layers[aria-pressed=true]{background:var(--mint);color:var(--navy)}
+.mapOptions{display:grid;grid-template-columns:repeat(2,1fr);gap:8px;margin-bottom:12px}
+#inside .mapOptions button{display:flex;align-items:center;gap:10px;background:var(--navy);color:white;padding:14px;border-radius:14px}
+#inside .mapOptions button:hover,#inside .mapOptions button.chosen{background:#15655f}
+.mapOptions svg{width:28px}
+.mapping #tools strong{font-size:34px;line-height:1.2;margin-bottom:4px}
+@media(max-width:740px),(max-height:580px){
+ .mapping #legend{top:calc(var(--top) + 9px);left:5px;padding:9px;font-size:12px;gap:3px;max-width:46vw}
+ #legend b{font-size:15px}#legend b svg{width:19px}
+ #legend span{gap:5px}#legend span svg{width:10px}
+ .mapping #tools strong{font-size:25px}
+}
+
+/* New companies and campus goals */
+.difficulty{display:grid;grid-template-columns:repeat(3,1fr);gap:5px}
+.difficulty button{border-radius:12px;background:#e2ecea;padding:12px 3px;font-size:14px}
+.difficulty small{font-weight:normal}
+.difficulty button[aria-pressed=true]{background:var(--mint);box-shadow:inset 0 0 0 2px #16886c}
+.modeCost{text-align:center;font-size:14px}
+.mission{border-radius:16px;padding:16px 18px;background:var(--navy);color:white}
+.mission>b,.goalHead strong{color:var(--mint)}
+.mission p{font-size:14px;color:#f1f6fe;margin:8px 0 0}
+.mission p b{display:inline;color:var(--yellow)}
+.mission>div{display:grid;grid-template-columns:repeat(3,1fr);text-align:center;margin:16px 0}
+.mission svg{width:28px;margin:auto}.mission strong{font-size:23px}
+.goalHead{display:flex;justify-content:space-between;padding:12px 15px;border-radius:12px;background:var(--navy);color:white}
+.goalsList p{margin-bottom:6px;font-size:14px}
+.goalRow{display:flex;align-items:center;gap:10px;border-bottom:1px solid #12273a21;padding:9px 0}
+.goalRow span{display:grid;place-items:center;width:24px;height:24px;background:#ffebbf;border-radius:50%;font-weight:bold}
+.goalRow>div{flex:1;display:grid;grid-template-columns:1fr auto;gap:2px 6px}
+.goalRow small{grid-column:1/-1;color:#455e71;font-size:13px}
+.goalRow.met span{background:var(--mint)}
+.goalRow.met strong{color:#08745c}
+.goalsList+details{margin-top:13px}
+@media(max-width:480px){
+ .difficulty button{font-size:12px;overflow-wrap:anywhere}
+ .mission{padding:13px}.mission p,.goalRow{font-size:13px}
+ .mission small,.goalRow small{font-size:12px}
+ .goalRow{gap:6px}.goalRow span{width:18px;height:18px}
+ .goalHead{font-size:13px}.modeCost{font-size:13px}
+}
 </style></head>
 <body>
 <canvas id="city" aria-label="Isometric town of Maplewick. Drag to pan and scroll to zoom."></canvas>
 <div class="shade"></div>
+<svg id="mapInk" aria-hidden="true"></svg>
+<aside id="legend" aria-live="polite"></aside>
 <header>
  <div class="brand"><div class="logo"></div><div>DATA CENTER<br><em>TYCOON</em></div></div>
  <div id="metrics"></div>
  <div class="topButtons"><button data-do="book" title="Field guide" aria-label="Field guide">?</button><button data-do="sound" title="Sound and music" id="audio" aria-label="Toggle audio"></button><button data-do="settings" aria-label="Game menu" title="Save, load and settings">☰</button></div>
 </header>
-<button id="voices" data-do="voices" class="panel" title="Click pedestrians or homes to hear local opinions">Local voices</button>
+<div id="townLinks">
+<button id="goalsButton" data-do="report" title="Goals and progress for this campus"></button>
+<button id="voices" aria-label="Local voices" data-do="voices" class="panel" title="Click pedestrians or homes to hear local opinions">Local voices</button>
+</div>
 <div id="neighbourTip" hidden></div>
 <aside id="task"></aside>
 <button id="plotMarker" data-do="tutorialPlot" aria-label="Build on the marked lot" hidden>↓</button>
@@ -77712,6 +77774,19 @@ function parcelAt(site,x,z){
 'use strict';
 const min=Math.min,max=Math.max,clamp=(x,a,b)=>min(b,max(a,x));
 const modes=['Nepotism Baby','Entrepreneur','Publicly Traded'];
+// All targets apply to one operating campus at the same month end.
+const targets=[
+ {months:12,sold:25,profit:3,happy:55},
+ {months:24,sold:45,profit:5,happy:60},
+ {months:36,sold:60,profit:12,happy:75}
+];
+function goalProgress(s,a){
+ const target=targets[s.mode],months=offline(s)?0:s.month-s.opened;
+ const met={months:months>=target.months,sold:a.sold>=target.sold,profit:a.profit>=target.profit,
+  happy:a.happy>=target.happy,permit:s.permit,promises:!s.promise&&!s.zone?.due};
+ const checks=Object.values(met);
+ return {target,months,met,count:checks.filter(Boolean).length,total:checks.length,ready:checks.every(Boolean)};
+}
 // Values are illustrative. Money is in millions, power in MW, water in thousands of litres per day.
 const catalog={
  hall:['Server hall',18,'Compute','Rent out 10 compute. Needs 4 power, 4 cooling and 10 network.','Servers turn electricity into useful work and heat. Empty racks still cost money. Sell capacity before building too far ahead.',{it:4,units:10,cost:.46,noise:1}],
@@ -77950,7 +78025,7 @@ function settle(s,a){
  if(cityFor(s).until===s.month)headline(s,'Glassport lifts its floor area cap. Council celebrates by commissioning a study of the study.');
  if(resolveZone(s))return 'zoning';
  if(offline(s))return '';
- if(!s.goal&&s.month-s.opened>=24&&a.sold>=45&&a.happy>=60&&a.profit>=5&&s.permit&&!s.promise&&!s.zone?.due){s.goal=true;return 'win'}
+ if(!s.goal&&goalProgress(s,a).ready){s.goal=true;return 'win'}
  if(!s.permit&&lotsOf(s)>=3&&s.month>=s.hearing)return 'council';
  if(s.month>=3&&(s.month-3)%4===0)return 'event';
  if(s.month%12===0)return 'report';
@@ -77975,19 +78050,19 @@ function monthEnd(s){
 // Character palette, hair and accessories feed the portrait illustrator.
 const people=[
  ['Wattson','Chief engineer','#8e4c32','#253344','#edab32','hardhat'],
- ['Anita Reelection','Mayor','#ffd1a5','#b64637','#4964ac','glasses'],
- ['Brooke Rivers','Watershed advocate','#eab58e','#462c26','#168b73','hat'],
+ ['Anita Reelection','Mayor','#ffd1a5','#b64637','#4964ac','glasses','bob'],
+ ['Brooke Rivers','Watershed advocate','#eab58e','#462c26','#168b73','hat','long'],
  ['Cash McBurn','Finance director','#ffc6a0','#7c8190','#25498b','glasses'],
  ['Dave Decibel','Sleep-deprived neighbour','#e7a371','#543839','#9a5b9d','moustache'],
- ['Aisha Khan','Engineering graduate','#b27049','#292232','#007eac','glasses'],
+ ['Aisha Khan','Engineering graduate','#b27049','#292232','#007eac','glasses','bun'],
  ['Barry By-Law','Planning chair','#e6a376','#8d5341','#6955b5','moustache'],
  ['Tony Two-Slices','Pizzeria owner','#f1b081','#382627','#ba412f','hat'],
- ['Rita Ratepayer','Utility customer','#814932','#221a2a','#d47142','glasses'],
+ ['Rita Ratepayer','Utility customer','#814932','#221a2a','#d47142','glasses','curls'],
  ['Sam Alwaysmore','AI founder','#f2be9f','#533a30','#546277','plain'],
  ['Jensen Leatherjack','Chip supplier','#d29a67','#adb5bd','#272936','glasses'],
- ['Flora Fields','Farmers’ association','#efb297','#dea64d','#699245','hat'],
+ ['Flora Fields','Farmers’ association','#efb297','#dea64d','#699245','hat','long'],
  ['Justin Transition','Trades organizer','#9b5233','#34232a','#bc5438','hardhat'],
- ['Paige Down','Operations lead','#ffbd98','#783526','#297582','plain'],
+ ['Paige Down','Operations lead','#ffbd98','#783526','#297582','plain','bob'],
  ['Doug Freeway','Provincial premier','#ffcca3','#ded0a7','#2875a9','plain'],
  ['Donald Tariff','Trade negotiator','#ec9856','#ead082','#324876','plain']
 ];
@@ -78115,15 +78190,18 @@ function icon(k){
  return svg(path('M3 14 23 4 45 14V35L24 46 3 35Z','#467caa')+path('M3 14 23 4 45 14 24 25Z',roof)+path('M24 25 45 14V35L24 46Z','#245274')+path('M8 22 20 28 M8 29 20 35 M29 29 40 23M29 36 40 30','none','#b9e6ff',3)+path('M14 14 23 10 33 14 24 19Z','#296186'));
 }
 function avatar(id){
- const [,,skin,hair,shirt,style]=people[id];
+ const [,,skin,hair,shirt,style,cut]=people[id];
  const beard=style==='moustache';
  return svg(`<circle cx="40" cy="40" r="39" fill="#f7d896"/>
+ ${cut==='bun'?'<circle cx="52" cy="12" r="11" fill="'+hair+'"/>':''}
+ ${cut==='long'||cut==='bob'?'<path d="M9 60V32Q11 5 40 8Q70 5 71 32V'+(cut==='long'?72:55)+'H9Z" fill="'+hair+'"/>':''}
  <path d="M6 80Q8 59 40 56Q72 59 74 80" fill="${shirt}"/>
  <path d="M26 60 40 76 54 60 40 56Z" fill="#fcf3dc"/>
  <path d="M33 49V63Q40 70 47 63V49" fill="${skin}"/>
  <path d="M16 41Q5 36 10 49L19 53M64 41Q75 36 70 49L61 53" fill="${skin}"/>
  <path d="M14 35Q14 10 40 10Q66 10 66 35L61 52Q41 77 19 52Z" fill="${skin}"/>
  <path d="M14 42Q2 8 31 8Q58 -3 67 21L65 43 58 28Q45 30 27 21L19 29Z" fill="${hair}"/>
+ ${cut==='curls'?Array.from({length:7},(_,j)=>'<circle cx="'+(16+j*8)+'" cy="'+(24-10*Math.sin(j*Math.PI/6))+'" r="8" fill="'+hair+'"/>').join(''):''}
  <path d="M21 33 33 31M47 31 59 33" stroke="${hair}" stroke-width="3.5" stroke-linecap="round"/>
  <g fill="#292b35"><ellipse cx="29" cy="40" rx="2.45" ry="3.42"/><ellipse cx="51" cy="40" rx="2.45" ry="3.42"/></g>
  <path d="M40 42 37 48 42 48" stroke="#9c543c" fill="none" opacity=".6" stroke-width="2"/>
@@ -78622,31 +78700,38 @@ function portTown(){
 }
 
 // Stable local identities. A move to another district changes the cast, not a resident's face.
+const skins=['#f3bd91','#91553b','#d8925d','#55322c','#ffdbb7','#ae6749','#754135','#e0a072'];
+const coats=['#cf5351','#21688c','#494481','#14806f','#9e436d','#d89031','#30645d','#72579c','#365179'];
+const hairColours={black:'#201c26',brown:'#533129',auburn:'#ad4c2e',blonde:'#d49a58',silver:'#d3cdca',grey:'#645b61'};
+function look(skin,coat,description){
+ const [cut,colour,...details]=description.split(' ');
+ return {skin:skins[skin],coat:coats[coat],style:cut,hair:hairColours[colour],details};
+}
 const residents=[
- ['Dina Patel','Night-shift nurse','noise','I can sleep through an ambulance. That fan is rehearsing a solo.','A noise barrier or more distance helps. Measure sound when the street is quietest.'],
- ['Elijah Grant','Union electrician','jobs','I like a company that pays me to put the cloud on the ground.','Construction hires a large crew. Keeping servers running usually takes fewer people.'],
- ['Sofía Marín','Tenant organizer','power','My toaster and somebody’s chatbot are fighting over the last outlet.','A new substation connects a site to the grid. The utility still needs enough generation and wires.'],
- ['Nadia Hassan','Greenhouse owner','heat','I grow tomatoes. You grow hot air. We should talk.','A heat exchanger can warm nearby buildings. Pipes cost money, and summer demand drops.'],
- ['Kenji Sato','Retired millwright','training','I’ll believe the jobs poster when my grandson gets a shift.','Paid apprenticeships help locals move from temporary construction work into operations.'],
- ['Ivy Brooks','College student','link','Please keep my exam portal alive. I have other plans for my excuses.','A second fibre path can keep customers connected if a cable gets cut.'],
- ['Rowan Bell','Bird survey volunteer','park','The herons have declined your offer of a rooftop parking space.','Green buffers leave space between industry and homes. A pocket park alone cannot replace a wetland.'],
- ['Amal Saeed','Family doctor','clinic','We need more appointments in town. The servers already get checkups every minute.','A local clinic is a lasting community benefit if someone covers its staffing costs.'],
- ['Rosa Alvarez','Bakery owner','jobs','My best customer is the guy who orders forty croissants for a safety briefing.','Local shops can gain customers during construction and lose them again after opening.'],
- ['Tariq Mensah','Water operator','reuse','I’ve read the water meter. It has aspirations to become a waterfall.','Reusing treated water can cut withdrawals. Water lost to evaporation still needs replacing.'],
- ['Maeve O’Neil','New parent','noise','I finally got the baby to sleep. Could the cooling tower take a nap too?','Fans and pumps run overnight. Keep noisy facilities away from homes.'],
- ['Jules Fontaine','Community librarian','link','Our digital archive has a new home. I hope it comes with a spare key.','Hosting data locally can help response times. Backups still belong in a second location.'],
- ['Grace Chen','Reservoir angler','water','The trout want a seat on council. They’re willing to attend remotely.','Cooling towers trade water for lower electrical demand. Dry cooling can ease a water shortage.'],
- ['Arjun Das','Transit driver','jobs','I used to drive an empty bus at dawn. Now I have regulars and opinions about coffee.','Shift work can support local transit if routes and schedules reach the site.'],
- ['Helen Adeyemi','School trustee','training','We have a robotics club and twelve very confident screwdrivers.','A trade school can train people to repair electrical and cooling equipment safely.'],
- ['Leon Ward','Apartment caretaker','heat','If the cloud heats this building, I might finally retire the boiler named Frank.','Waste heat works best near a customer. A heat pump may be needed to raise the temperature.'],
- ['Mei Lin','Community solar organizer','solar','I’d like the sun to get a bigger share of your electricity bill.','Solar can lower daytime grid use. Cloud cover and winter reduce production.'],
- ['Mateo Silva','Paramedic','battery','When I radio the hospital, I’m not looking for a spinning wheel.','A UPS bank carries critical equipment through brief power dips. Long outages need another supply.'],
- ['Avery Fox','Wheelchair basketball coach','park','A green space is nice. A path I can actually use would be a plot twist.','Accessible recreation space can make an industrial district more useful to residents.'],
- ['Miriam Levi','Retired bookkeeper','power','I read utility bills for fun. It’s a small club and we are furious.','Who pays for upgraded wires depends on the utility agreement. Ask before offering tax breaks.'],
- ['Owen Park','Small game developer','link','My game finally has a server. Now I need a second player.','Local computing can reduce delay. Extra capacity only earns money when someone rents it.'],
- ['François Roy','Farm co-op member','water','My beans and your servers both need water. Only one of them makes soup.','A shared water supply can limit growth. Check the daily draw before adding another hall.'],
- ['Niko Petrov','Former quarry worker','training','I’m happy to switch from rocks to racks. Please pay me while I learn.','Training commitments can turn a construction boom into a smaller pool of long-term jobs.'],
- ['Zuri James','Air quality researcher','air','If your clean cloud needs a smokestack, I have some follow-up questions.','On-site gas power can help meet demand, but burning fuel adds local pollution.']
+ ['Dina Patel','Night-shift nurse','noise','I can sleep through an ambulance. That fan is rehearsing a solo.','A noise barrier or more distance helps. Measure sound when the street is quietest.',look(2, 0, 'bun black round studs')],
+ ['Elijah Grant','Union electrician','jobs','I like a company that pays me to put the cloud on the ground.','Construction hires a large crew. Keeping servers running usually takes fewer people.',look(1, 1, 'curls black beard')],
+ ['Sofía Marín','Tenant organizer','power','My toaster and somebody’s chatbot are fighting over the last outlet.','A new substation connects a site to the grid. The utility still needs enough generation and wires.',look(7, 2, 'wave brown studs')],
+ ['Nadia Hassan','Greenhouse owner','heat','I grow tomatoes. You grow hot air. We should talk.','A heat exchanger can warm nearby buildings. Pipes cost money, and summer demand drops.',look(5, 3, 'scarf black round')],
+ ['Kenji Sato','Retired millwright','training','I’ll believe the jobs poster when my grandson gets a shift.','Paid apprenticeships help locals move from temporary construction work into operations.',look(0, 6, 'receding silver square moustache')],
+ ['Ivy Brooks','College student','link','Please keep my exam portal alive. I have other plans for my excuses.','A second fibre path can keep customers connected if a cable gets cut.',look(3, 7, 'curls brown studs round')],
+ ['Rowan Bell','Bird survey volunteer','park','The herons have declined your offer of a rooftop parking space.','Green buffers leave space between industry and homes. A pocket park alone cannot replace a wetland.',look(4, 3, 'cap auburn square')],
+ ['Amal Saeed','Family doctor','clinic','We need more appointments in town. The servers already get checkups every minute.','A local clinic is a lasting community benefit if someone covers its staffing costs.',look(7, 8, 'bob black square')],
+ ['Rosa Alvarez','Bakery owner','jobs','My best customer is the guy who orders forty croissants for a safety briefing.','Local shops can gain customers during construction and lose them again after opening.',look(2, 0, 'bun brown studs')],
+ ['Tariq Mensah','Water operator','reuse','I’ve read the water meter. It has aspirations to become a waterfall.','Reusing treated water can cut withdrawals. Water lost to evaporation still needs replacing.',look(6, 5, 'short black beard square')],
+ ['Maeve O’Neil','New parent','noise','I finally got the baby to sleep. Could the cooling tower take a nap too?','Fans and pumps run overnight. Keep noisy facilities away from homes.',look(4, 6, 'wave auburn round')],
+ ['Jules Fontaine','Community librarian','link','Our digital archive has a new home. I hope it comes with a spare key.','Hosting data locally can help response times. Backups still belong in a second location.',look(0, 8, 'swept brown')],
+ ['Grace Chen','Reservoir angler','water','The trout want a seat on council. They’re willing to attend remotely.','Cooling towers trade water for lower electrical demand. Dry cooling can ease a water shortage.',look(0, 4, 'bob black studs')],
+ ['Arjun Das','Transit driver','jobs','I used to drive an empty bus at dawn. Now I have regulars and opinions about coffee.','Shift work can support local transit if routes and schedules reach the site.',look(5, 5, 'short black moustache round')],
+ ['Helen Adeyemi','School trustee','training','We have a robotics club and twelve very confident screwdrivers.','A trade school can train people to repair electrical and cooling equipment safely.',look(6, 2, 'bun black studs square')],
+ ['Leon Ward','Apartment caretaker','heat','If the cloud heats this building, I might finally retire the boiler named Frank.','Waste heat works best near a customer. A heat pump may be needed to raise the temperature.',look(3, 3, 'beanie grey beard')],
+ ['Mei Lin','Community solar organizer','solar','I’d like the sun to get a bigger share of your electricity bill.','Solar can lower daytime grid use. Cloud cover and winter reduce production.',look(4, 6, 'bun black square')],
+ ['Mateo Silva','Paramedic','battery','When I radio the hospital, I’m not looking for a spinning wheel.','A UPS bank carries critical equipment through brief power dips. Long outages need another supply.',look(7, 0, 'swept brown beard')],
+ ['Avery Fox','Wheelchair basketball coach','park','A green space is nice. A path I can actually use would be a plot twist.','Accessible recreation space can make an industrial district more useful to residents.',look(1, 7, 'cap black')],
+ ['Miriam Levi','Retired bookkeeper','power','I read utility bills for fun. It’s a small club and we are furious.','Who pays for upgraded wires depends on the utility agreement. Ask before offering tax breaks.',look(0, 4, 'wave silver square studs')],
+ ['Owen Park','Small game developer','link','My game finally has a server. Now I need a second player.','Local computing can reduce delay. Extra capacity only earns money when someone rents it.',look(4, 8, 'swept black round')],
+ ['François Roy','Farm co-op member','water','My beans and your servers both need water. Only one of them makes soup.','A shared water supply can limit growth. Check the daily draw before adding another hall.',look(0, 6, 'cap grey moustache')],
+ ['Niko Petrov','Former quarry worker','training','I’m happy to switch from rocks to racks. Please pay me while I learn.','Training commitments can turn a construction boom into a smaller pool of long-term jobs.',look(4, 1, 'short brown beard')],
+ ['Zuri James','Air quality researcher','air','If your clean cloud needs a smokestack, I have some follow-up questions.','On-site gas power can help meet demand, but burning fuel adds local pollution.',look(3, 5, 'curls black square studs')]
 ];
 function localView(s,a,key){
  const b=a.b;
@@ -78671,15 +78756,47 @@ function localView(s,a,key){
  return [rank>0?'Supportive':rank<0?'Concerned':'Mixed feelings',detail,rank];
 }
 const boards={
- Maplewick:[['Asha Gill','jobs'],['Milo Finch','training'],['Frank Ellis','power'],['Hana Mori','clinic'],['Dev Shah','link'],['Tess Green','park'],['Bea Campos','noise']],
- Reedhaven:[['Luc Tremblay','water'],['Nia Chen','reuse'],['Iris Costa','park'],['Kit Miles','jobs'],['Emil Tran','heat'],['Reem Malik','power'],['Pia Kaur','air']],
- Frostpine:[['Faye Laurent','park'],['Bo Huang','air'],['Joy Henry','noise'],['Lee Arnold','solar'],['Anika Bose','jobs'],['Ola Reed','heat'],['Vic James','battery']],
- Glassport:[['Zoe Duarte','clinic'],['Sami Khan','noise'],['Eli Kim','link'],['Luz Santos','jobs'],['Ajay Nair','power'],['Naomi King','water'],['Ruth Adler','training']]
+ Maplewick:[
+  ['Asha Gill','jobs',look(2, 4, 'wave black studs round')],
+  ['Milo Finch','training',look(4, 6, 'swept auburn beard')],
+  ['Frank Ellis','power',look(6, 8, 'receding grey square')],
+  ['Hana Mori','clinic',look(0, 0, 'bun black studs round')],
+  ['Dev Shah','link',look(5, 2, 'short black square beard')],
+  ['Tess Green','park',look(4, 3, 'bob blonde')],
+  ['Bea Campos','noise',look(7, 5, 'curls brown studs')]
+ ],
+ Reedhaven:[
+  ['Luc Tremblay','water',look(4, 8, 'receding silver moustache round')],
+  ['Nia Chen','reuse',look(7, 3, 'wave black square')],
+  ['Iris Costa','park',look(2, 4, 'curls brown round studs')],
+  ['Kit Miles','jobs',look(1, 5, 'swept black')],
+  ['Emil Tran','heat',look(0, 6, 'short black round')],
+  ['Reem Malik','power',look(2, 7, 'scarf brown studs')],
+  ['Pia Kaur','air',look(5, 1, 'bun black round')]
+ ],
+ Frostpine:[
+  ['Faye Laurent','park',look(4, 2, 'bun silver studs')],
+  ['Bo Huang','air',look(0, 8, 'short grey square')],
+  ['Joy Henry','noise',look(3, 0, 'curls black round')],
+  ['Lee Arnold','solar',look(4, 3, 'beanie brown')],
+  ['Anika Bose','jobs',look(5, 5, 'bob black studs square')],
+  ['Ola Reed','heat',look(6, 7, 'curls black studs')],
+  ['Vic James','battery',look(1, 1, 'short grey beard')]
+ ],
+ Glassport:[
+  ['Zoe Duarte','clinic',look(7, 0, 'wave brown round')],
+  ['Sami Khan','noise',look(2, 8, 'swept black beard square')],
+  ['Eli Kim','link',look(4, 3, 'short black square')],
+  ['Luz Santos','jobs',look(5, 4, 'curls black round')],
+  ['Ajay Nair','power',look(6, 6, 'receding black moustache square')],
+  ['Naomi King','water',look(1, 7, 'bun brown studs')],
+  ['Ruth Adler','training',look(4, 2, 'bob silver square studs')]
+ ]
 };
 const causes={jobs:'Local jobs',training:'Apprenticeships',power:'Power costs',clinic:'Health care',link:'Connectivity',park:'Green space',noise:'Quiet streets',water:'Water supply',reuse:'Water reuse',heat:'Heat recovery',air:'Clean air',solar:'Solar power',battery:'Backup power'};
 function council(s){
  const city=locations[s.location].city;
- return boards[city].map(([name,key],i)=>({name,key,id:24+Object.keys(boards).indexOf(city)*7+i}));
+ return boards[city].map(([name,key],i)=>({name,key,id:residents.length+Object.keys(boards).indexOf(city)*7+i}));
 }
 const cheers={
  noise:'I slept through the night. Please pass my compliments to whoever moved the industrial hair dryer.',
@@ -78699,42 +78816,39 @@ const doubts={
  clinic:'The servers get round-the-clock care. Our waiting room could use a little of that.',
  park:'The proposed park appears to be an especially green slide in a presentation.'
 };
-const skins=['#f3bd91','#91553b','#d8925d','#55322c','#ffdbb7','#ae6749','#754135','#e0a072'];
-const coats=['#cf5351','#21688c','#494481','#14806f','#9e436d','#d89031','#30645d','#72579c','#365179'];
-const skinFor=id=>skins[(id*5+Math.floor(id/7))%skins.length];
-const coatFor=id=>coats[(id*2+Math.floor(id/9))%coats.length];
+const appearances=[...residents,...Object.values(boards).flat()].map(row=>row.at(-1));
 function portrait(id,mood=0){
- const skin=skinFor(id),coat=coatFor(id),style=id%10;
- const hair=['#30222c','#342329','#b65b37','#273346','#c9cacb','#4b2b26','#1f242e','#805036','#d49a58','#483849'][style];
- const bg=['#f9cb7c','#9adad3','#ffc4b7','#b7c7fe','#bdda99'][id%5];
+ const {skin,coat,style,hair,details}=appearances[id];
+ const has=detail=>details.includes(detail);
+ const bg=['#f9cb7c','#9adad3','#ffc4b7','#b7c7fe','#bdda99'][coats.indexOf(coat)%5];
  const circle=(x,y,r,c)=>`<circle cx="${x}" cy="${y}" r="${r}" fill="${c}"/>`;
  const path=(d,c)=>`<path d="${d}" fill="${c}"/>`;
  const line=(d,c,w=2)=>`<path d="${d}" stroke="${c}" stroke-width="${w}" fill="none" stroke-linecap="round"/>`;
  const curls=Array.from({length:7},(_,j)=>circle(16+j*8,23-10*Math.sin(j*pi/6),9,hair)).join('');
- const cuts=[
-  curls,
-  path('M14 40Q4 11 32 11Q54 -3 63 19L66 39L57 27L28 23L20 31Z',hair),
-  path('M13 48Q1 16 24 10Q57 -3 68 28L65 48L56 28L47 22Q39 32 18 34Z',hair),
-  path('M12 33Q12 12 40 6Q68 11 68 33Q36 23 12 33Z',coat)+line('M16 23Q40 8 61 21M23 27L46 12','#ffffff70',3),
-  path('M14 43Q5 24 23 15L19 34ZM66 43Q75 24 57 15L61 34Z',hair),
-  path('M12 49Q4 12 35 9Q69 4 68 44L59 34L56 24Q28 20 20 35Z',hair)+circle(52,11,11,hair),
-  path('M10 43Q3 8 40 4Q77 8 70 43L61 44Q55 23 40 21Q23 24 19 44Z',coat),
-  path('M13 36Q11 9 40 12Q64 9 67 35L60 25Q42 16 20 26Z',hair)+path('M14 26Q18 5 42 7Q63 8 66 26Z',coat)+line('M12 26H69','#243953',4),
-  path('M14 43Q2 9 39 7Q72 6 66 44L56 26L54 32L31 23L20 28Z',hair),
-  path('M13 37Q8 6 42 8Q70 10 66 37L60 35L55 25L24 23L19 38Z',hair)
- ];
- const back=style===6?path('M8 74L10 30Q36 -19 70 30L73 72Z',coat):
- [2,5,8].includes(style)?path('M9 65L10 30Q14 4 40 8Q69 7 70 35L75 64Z',hair):'';
- const face=id%3===1?'M15 36Q14 11 40 11Q66 11 65 36L61 56Q40 75 19 56Z':
- id%3===2?'M16 34Q15 10 40 10Q65 10 64 34L62 52L47 65H33L18 52Z':'M14 38Q14 10 40 10Q66 10 66 38Q66 64 40 64Q14 64 14 38';
- const glasses=id%4===0||style===4?line('M18 36H36V43Q36 49 27 49Q18 49 18 43ZM44 36H62V43Q62 49 53 49Q44 49 44 43ZM36 39H44','#153044',2.25):
- id%4===1?line('M36 40A9 9 0 1 1 36 39.9M62 40A9 9 0 1 1 62 39.9M36 40H44','#463335',2.2):'';
- const beard=[3,9].includes(style)?path('M16 43Q24 56 29 49Q40 45 51 49Q57 55 64 43Q62 67 40 68Q17 64 16 43',hair):'';
+ const cuts={
+  curls:curls,
+  swept:path('M14 40Q4 11 32 11Q54 -3 63 19L66 39L57 27L28 23L20 31Z',hair),
+  wave:path('M13 48Q1 16 24 10Q57 -3 68 28L65 48L56 28L47 22Q39 32 18 34Z',hair),
+  beanie:path('M12 33Q12 12 40 6Q68 11 68 33Q36 23 12 33Z',coat)+line('M16 23Q40 8 61 21M23 27L46 12','#ffffff70',3),
+  receding:path('M14 43Q5 24 23 15L19 34ZM66 43Q75 24 57 15L61 34Z',hair),
+  bun:path('M12 49Q4 12 35 9Q69 4 68 44L59 34L56 24Q28 20 20 35Z',hair)+circle(52,11,11,hair),
+  scarf:path('M10 43Q3 8 40 4Q77 8 70 43L61 44Q55 23 40 21Q23 24 19 44Z',coat),
+  cap:path('M13 36Q11 9 40 12Q64 9 67 35L60 25Q42 16 20 26Z',hair)+path('M14 26Q18 5 42 7Q63 8 66 26Z',coat)+line('M12 26H69','#243953',4),
+  bob:path('M14 43Q2 9 39 7Q72 6 66 44L56 26L54 32L31 23L20 28Z',hair),
+  short:path('M13 37Q8 6 42 8Q70 10 66 37L60 35L55 25L24 23L19 38Z',hair)
+ };
+ const back=style==='scarf'?path('M8 74L10 30Q36 -19 70 30L73 72Z',coat):
+ ['wave','bun','bob'].includes(style)?path('M9 65L10 30Q14 4 40 8Q69 7 70 35L75 64Z',hair):'';
+ const face=has('beard')||style==='short'?'M15 36Q14 11 40 11Q66 11 65 36L61 56Q40 75 19 56Z':
+ ['swept','cap','bob'].includes(style)?'M16 34Q15 10 40 10Q65 10 64 34L62 52L47 65H33L18 52Z':'M14 38Q14 10 40 10Q66 10 66 38Q66 64 40 64Q14 64 14 38';
+ const glasses=has('square')?line('M18 36H36V43Q36 49 27 49Q18 49 18 43ZM44 36H62V43Q62 49 53 49Q44 49 44 43ZM36 39H44','#153044',2.25):
+ has('round')?line('M36 40A9 9 0 1 1 36 39.9M62 40A9 9 0 1 1 62 39.9M36 40H44','#463335',2.2):'';
+ const beard=has('beard')?path('M16 43Q24 56 29 49Q40 45 51 49Q57 55 64 43Q62 67 40 68Q17 64 16 43',hair):'';
  return svg(circle(40,40,40,bg)+back+path('M3 80Q4 59 40 57Q76 59 77 80Z',coat)+path('M25 59L40 78L55 59Z','#faf6e2')+
  path('M33 49V65L40 70L47 65V49',skin)+circle(15,42,6,skin)+circle(65,42,6,skin)+path(face,skin)+cuts[style]+beard+
  line('M22 33L33 '+(32-mood)+'M47 '+(32-mood)+'L58 33',hair,3)+circle(28,40,4,'#fff4e3')+circle(52,40,4,'#fff4e3')+circle(28,40,2.7,'#222032')+circle(52,40,2.7,'#222032')+glasses+
  line('M40 40L37 47H42','#86372188')+line('M33 54Q40 '+(55+6*mood)+' 47 54',beard?'#ffc7a0':'#722e2b',2.5)+
- (id%5===2?line('M12 47V53M68 47V53','#ffe483',3):'')+(id%9===4?path('M40 50Q31 46 24 55L40 53L56 55Q49 46 40 50',hair):''),80);
+ (has('studs')?line('M12 47V51M68 47V51','#ffe483',3):'')+(has('moustache')?path('M40 50Q31 46 24 55L40 53L56 55Q49 46 40 50',hair):''),80);
 }
 function citizenHeader(name,title,id,mood=0){
  return `<div class="person">${portrait(id,mood)}<div><b>${name}</b><small>${title}</small></div></div>`;
@@ -78965,7 +79079,8 @@ function buildTown(id=0){
  outsideBlocks(id);
  for(let k=0;k<12;k++){
   const g=group(scene,0,0,0);
-  const who=walkerId(k),skin=Number('0x'+skinFor(who).slice(1)),coat=Number('0x'+coatFor(who).slice(1));
+  const {skin,coat,hair,style,details}=appearances[walkerId(k)];
+  const top=['beanie','scarf','cap'].includes(style)?coat:hair;
   g.scale.setScalar(1.4);
   box(g,coat,0,.335,0,.255,.34,.217);
   for(const side of [-1,1]){
@@ -78973,8 +79088,11 @@ function buildTown(id=0){
    box(g,coat,.151*side,.34,0,.083,.275,.15);
   }
   box(g,skin,0,.595,0,.231,.226,.235);
-  box(g,[amber,slate,wood,ink,red][who%5],0,.733,0,.26,.105,.256);
-  if(who%3===0)box(g,slate,0,.71,.115,.298,.054,.132);
+  if(style!=='receding')box(g,top,0,.733,0,.26,.105,.256);
+  if(style==='cap')box(g,coat,0,.71,.115,.298,.054,.132);
+  if(style==='bun')box(g,hair,0,.79,-.09,.14,.12,.13);
+  if(['wave','scarf','bob'].includes(style))box(g,top,0,.59,-.102,.27,.24,.086);
+  if(details.includes('beard'))box(g,hair,0,.505,.062,.223,.085,.138);
   if(k<6){box(g,wood,.19,.66,0,.025,.94,.025);box(g,white,.2,1.15,0,.63,.4,.046);box(g,red,.2,1.15,.024,.39,.077,.015)}
   crowd.push(g);
  }
@@ -79172,18 +79290,13 @@ const cursor=new T.Mesh(new T.BoxGeometry(3.93,.088,3.93),new T.MeshBasicMateria
 scene.add(cursor);cursor.visible=false;
 function overlay(){
  if(scenery!==state.location||utilities.length!==state.sites.length)return;
- const key={power:'it',water:'wet',compute:'units',happy:'love'}[layer];
  state.sites.forEach((t,i)=>{
-  const info=catalog[t.type]?.[5]||{};
   let c=parcelColor(i,t);
-  if(key&&t.type){
-   const producer=layer==='power'&&(info.grid||info.gas||info.solar)||layer==='water'&&(info.supply||info.reuse)||info.love&&layer==='happy';
-   c=producer?0x55ffbd:info[key]||layer==='happy'&&info.noise?0xff9952:0x8d9baa;
-  }
   if(tool&&!t.type&&t.own)c=invalid(state,i,tool)?0xdeb580:0xbfee7a;
   if(t.own&&needsZone(state,i))c=0xe1ba78;
   utilities[i].material=material(c);
  });
+ updateLayer();
 }
 let focus=V(0,0,0),angle=.74,zoom=1,span=32,anim=0;
 function position(){
@@ -79193,6 +79306,7 @@ function position(){
  const target=focus.clone();target.y=.36;
  camera.position.copy(target).add(V(Math.sin(angle)*63,52,Math.cos(angle)*63));
  camera.lookAt(target);camera.updateProjectionMatrix();camera.updateMatrixWorld();
+ if(document.body.classList.contains('mapping')&&scenery===state.location&&layer)paintLayer();
  if(typeof updateMarker==='function')updateMarker();
 }
 function resize(){
@@ -79205,6 +79319,11 @@ function pan(x,y){
 function dolly(factor){zoom=clamp(zoom*factor,.61,2.8);position()}
 function hit(x,y){
  const ray=new T.Raycaster();ray.setFromCamera({x:x/innerWidth*2-1,y:1-y/innerHeight*2},camera);
+ if(layer){
+  const p=ray.ray.intersectPlane(new T.Plane(V(0,1,0),-.15),V());
+  const i=p?parcelAt(scenery,p.x,p.z):-1;
+  if(layerMarks[i])return i;
+ }
  if(!tool){
   const found=ray.intersectObjects(models,true)[0];
   const target=neighbourAt(ray.ray,found?.distance??Infinity);
@@ -79258,7 +79377,7 @@ function animateWorld(dt){
  sun.color.set(phase<2?0xfff3dc:phase<5?0xffefcf:phase<8?0xfff6de:0xffdaad);
  renderer.render(scene,camera);
 }
-buildTown();resize();addEventListener('resize',resize);
+buildTown();resize();addEventListener('resize',()=>{resize();animateWorld(0)});
 
 const siteName=s=>locations[s.location].name+' · '+locations[s.location].city;
 const signedCash=n=>(n>=0?'+':'')+money(n);
@@ -79288,8 +79407,9 @@ function siteHub(){
  const s=state,profit=companyProfit(s);
  const owned=campuses(s).sort((a,b)=>a.location-b.location).map(c=>{
   const a=compute(c),active=s===c;
+  const progress=goalProgress(c,a);
   const line=offline(c)?'Equipment idle':signedCash(a.profit)+'/mo · '+fmt(a.sold)+' sold · '+a.happy+'% happy';
-  return action('visit',`<b>${siteName(c)} ${active?'· Here':'→'}</b><span>${line}</span><strong>${zoneStatus(c)}</strong>${pauseLeft(c)?'<span>'+cityLaw(c)+'</span>':''}`,c.location,'item',active);
+  return action('visit',`<b>${siteName(c)} ${active?'· Here':'→'}</b><span>${line}</span><strong>${zoneStatus(c)} · ${c.goal?'Goal won':'Goals '+progress.count+'/'+progress.total}</strong>${pauseLeft(c)?'<span>'+cityLaw(c)+'</span>':''}`,c.location,'item',active);
  }).join('');
  const sale=locations.map((d,id)=>campuses(s).some(c=>c.location===id)?'':action('offer',
  `<b>${d.name} · ${d.city} · ${fee(d.price)}</b><span>${d.pitch}</span><span>${cityLaw({location:id,month:s.month})}</span><strong>${cities[d.city].mood}% support · ${hearings[id][1]} of ${cities[d.city].votes} votes secured · Review →</strong>`,id,'item')).join('');
@@ -79363,9 +79483,6 @@ const lessons=[
  ['Sign a contract','Choose Maple Streaming. You can deliver its minimum of 18 compute.','#inside [data-do="deal"][data-n="1"]'],
  ['Scout the next site','You’re selling 19.4 compute. Click Sites under the date to see what land costs. Looking is free.','#siteButton']
 ];
-function firstVisit(){
- try{return !localStorage.getItem('tycoon.districts.tour')&&!loadSave('auto')&&!loadSave('manual')}catch{return true}
-}
 function updateMarker(){
  const mark=document.querySelector('#plotMarker');
  if(mark.hidden)return;
@@ -79390,19 +79507,18 @@ function lesson(n){
 function beginTour(replay=false){
  if(replay){
   practice={state,pace,elapsed,mini,welcome:!!inside.querySelector('[data-do="load"]')&&modal.open};
-  state=fresh();
+  state=fresh(state.mode);
  }
  pace=0;elapsed=0;mini=false;chooseTool(null);resetView();refresh(true);lesson(1);
 }
 function endTour(){
  const done=tourStep===6&&modal.open;
  lesson(0);chooseTool(null);
- try{localStorage.setItem('tycoon.districts.tour','done')}catch{}
  if(practice){
-  const welcome=practice.welcome;
+  const fromWelcome=practice.welcome;
   ({state,pace,elapsed,mini}=practice);practice=null;
   resetView();refresh(true);notice('Back to your company. Practice didn’t affect your sites.');
-  if(welcome)settings();
+  if(fromWelcome)welcome();
  }else{
   refresh();
   if(done){save();notice('You’re ready! Press play to start the clock.')}
@@ -79411,12 +79527,12 @@ function endTour(){
 function tutorialClick(b){
  if(!tourStep)return false;
  if(b.dataset.do==='endTour'){endTour();return true}
- if(b.dataset.do==='sound')return false;
+ if(b.dataset.do==='sound'||b.id==='goalsButton'||(b.dataset.do==='close'&&inside.querySelector('.goalsList')))return false;
  if(b.dataset.do==='close'){if(tourStep===5){closePanel();lesson(4)}else endTour();return true}
  if(b.dataset.do==='sites'&&tourStep===6){siteHub();return true}
  if(tourStep===6&&modal.open){
   if(practice){endTour();return true}
-  lesson(0);try{localStorage.setItem('tycoon.districts.tour','done')}catch{}
+  lesson(0);
   hud();save();return false;
  }
  if(!b.matches(lessons[tourStep][2])){
@@ -79429,6 +79545,151 @@ function tutorialClick(b){
  else if(tourStep===4){contracts();lesson(5)}
  else if(tourStep===5){sign(1);lesson(6)}
  return true;
+}
+
+// Show direct contributions on top of the 3D lots. Totals include site-wide effects.
+const mapModes={
+ power:['Power','Available MW','Draw incl. cooling','Backup','#ffdc4c','#ff865d','#b0ecff'],
+ water:['Water','Supply in kL/day','Use in kL/day','Water savers','#5ae6ff','#a8a0ff','#7afac2'],
+ compute:['Compute','Server units','Extra fibre capacity','','#d5a1ff','#55dcff'],
+ happy:['Happiness','Local benefit','Noise penalty','','#68ffba','#ff807e']
+};
+function layerMark(s,a,i,key){
+ const t=s.sites[i];
+ if(!t.type)return null;
+ const v=catalog[t.type][5],n=t.lv,b=a.b;
+ const status=offline(s)?'Zoning':t.off?'Paused':t.finish>s.month?'Building':'';
+ const mark=(kind,label)=>status?{kind:3,label:status}:{kind,label};
+ const share=(value,k)=>b[k]?value*v[k]*n/b[k]:0;
+ const amount=(kind,x)=>mark(kind,(fmt(x)>0?(kind?'−':'+'):'')+fmt(x));
+ if(key==='power'){
+  if(v.grid)return amount(0,share(a.grid,'grid'));
+  if(v.solar)return amount(0,share(a.solar,'solar'));
+  if(v.gas)return amount(0,v.gas*n);
+  if(v.it)return amount(1,share(a.draw,'it'));
+  if(v.ups)return mark(2,'UPS');
+ }
+ if(key==='water'){
+  if(v.supply)return amount(0,share(a.supply,'supply'));
+  if(v.wet)return amount(1,share(max(0,a.used-(b.water||0)),'wet'));
+  if(v.water)return amount(1,share(min(a.used,b.water||0),'water'));
+  if(v.reuse||v.dry)return mark(2,v.dry?'Dry':'Reuse');
+ }
+ if(key==='compute'){
+  if(v.units)return mark(0,v.units*n+'');
+  if(v.link)return mark(1,'+'+v.link*n);
+ }
+ if(key==='happy'&&(v.love||v.noise))return amount(v.noise?1:0,((v.love||v.noise)+(homeSide(s,i)?2:0))*n);
+ return null;
+}
+function layerButtons(){
+ return Object.entries(mapModes).map(([key,[name]])=>action('layer',icon(key)+'<b>'+name+'</b>',key,key===layer?'chosen':'')).join('');
+}
+let layerMarks=[];
+function updateLayer(){
+ document.body.classList.toggle('mapping',!!layer);
+ $('#layers').setAttribute('aria-pressed',!!layer);
+ const legend=$('#legend');
+ if(!layer){
+  layerMarks=[];$('#mapInk').replaceChildren();legend.replaceChildren();return;
+ }
+ const a=metrics,mode=mapModes[layer];
+ layerMarks=state.sites.map((_,i)=>layerMark(state,a,i,layer));
+ const total={
+  power:fmt(a.draw)+' of '+fmt(a.power)+' MW used',
+  water:fmt(a.used)+' of '+fmt(a.supply)+' kL/day used',
+  compute:fmt(a.sold)+' of '+a.units+' units sold',
+  happy:a.happy+'% happiness'
+ }[layer];
+ const keys=mode.slice(1,4).map((label,i)=>label&&(i!==2||layerMarks.some(m=>m?.kind===2))?
+  '<span>'+swatch(mode[4+i])+label+'</span>':'').join('');
+ const extra=layerMarks.some(m=>m?.kind===3)?'<span>'+swatch('#ced6de')+'Inactive</span>':'';
+ legend.innerHTML='<b>'+icon(layer)+mode[0]+'</b><strong>'+total+'</strong>'+keys+extra+
+ (!layerMarks.some(Boolean)?'<small>No matching buildings here.</small>':'');
+ paintLayer();
+}
+function swatch(colour){return svg('<rect width="48" height="48" rx="12" fill="'+colour+'"/>')}
+function paintLayer(){
+ const ink=$('#mapInk');
+ const mode=mapModes[layer],px=innerHeight/span;
+ const project=(x,z)=>{
+  const p=V(x,.15,z).project(camera);
+  return [(1+p.x)*innerWidth/2,(1-p.y)*innerHeight/2];
+ };
+ let areas='',labels='';
+ layerMarks.forEach((m,i)=>{
+  if(!m)return;
+  const {x,z,w,d,angle}=parcels[state.location][i];
+  const c=Math.cos(angle),s=Math.sin(angle),[cx,cy]=project(x,z);
+  const points=[[-1,-1],[1,-1],[1,1],[-1,1]].map(([a,b])=>{
+   const u=a*(w/2-.08),v=b*(d/2-.08);
+   return project(x+u*c+v*s,z-u*s+v*c).join(',');
+  }).join(' ');
+  const colour=mode[4+m.kind]||'#ced6de';
+  const font=clamp(px*.88,10,16),height=font*1.65;
+  const width=min(px*4.3,max(font*2.5,font*(m.label.length*.64+1.1)));
+  areas+=`<polygon points="${points}" fill="${colour}" fill-opacity=".38" stroke="${colour}" stroke-width="${clamp(px*.18,2,5)}"/>`;
+  labels+=`<g transform="translate(${cx} ${cy})"><rect x="${-width/2}" y="${-height/2}" width="${width}" height="${height}" rx="${font*.5}" fill="#102234" stroke="${colour}" stroke-width="2"/><text y="${font*.34}" font-size="${min(font,(width-4)/(.62*m.label.length))}" text-anchor="middle" font-weight="bold" fill="white">${m.label}</text></g>`;
+ });
+ ink.innerHTML=areas+labels;
+}
+
+function goalText(mode){
+ const g=targets[mode];
+ return `From month ${g.months}, sell ${g.sold} compute, earn $${g.profit}M a month and reach ${g.happy}% happiness at one campus.`;
+}
+function welcome(){
+ const auto=loadSave('auto'),manual=loadSave('manual'),s=auto||manual;
+ if(!s)return companySetup(1,true);
+ show('Welcome back',person(0)+'<p><b>'+modes[s.mode]+' · '+siteName(s)+'</b>'+goalText(s.mode)+
+  ' Secure an expansion permit and resolve council and zoning promises.</p><div class="choices">'+
+  action('load','Resume company · '+progressLabel(s,compute(s)),auto?'auto':'manual','primary')+
+  (auto&&manual?action('load','Load manual save · '+modes[manual.mode]+' · '+dateOf(manual.month),'manual'):'')+
+  action('tutorial','Try the crash course')+action('new','New company…')+'</div>','Data Center Tycoon',true);
+}
+function companySetup(mode,launch=false){
+ const back=launch&&(loadSave('auto')||loadSave('manual'));
+ const g=targets[mode];
+ const cards=modes.map((name,i)=>`<button data-do="difficulty" data-n="${i}" aria-pressed="${mode===i}">
+  <small>${['Easy','Standard','Hard'][i]}</small>${name}</button>`).join('');
+ const figures=[['compute',g.sold,'Compute sold'],['money','$'+g.profit+'M','Profit / month'],['happy',g.happy+'%','Happiness']];
+ show('Build a data centre empire',`<div class="difficulty" role="group" aria-label="Difficulty">${cards}</div>
+ <p class="modeCost">${['$200M to start · Free construction and event choices','$90M to start · Standard costs','$70M to start · 23% higher upkeep'][mode]}</p>
+ <div class="mission"><b>Your goal · ${modes[mode]}</b>
+ <p>Run one campus for at least <b>${g.months} months</b>. Meet all three targets together at month end.</p>
+ <div>${figures.map(([symbol,n,label])=>'<div>'+icon(symbol)+'<strong>'+n+'</strong><small>'+label+'</small></div>').join('')}</div>
+ <p>Secure an expansion permit and resolve all council and zoning promises. You can keep playing after you win.</p></div>
+ <div class="choices">${action('startTour','Start with the crash course →',mode,launch?'primary':'')+action('restart','Start building',mode,launch?'':'primary')+(back?action('welcome','Back to saved company'):'')}</div>
+ <small>${launch&&!back?'Check Goals on the map to see what you still need.':'Starting replaces your active company. Your manual save stays available.'}</small>`,'Choose difficulty · New company',launch);
+}
+function progressLabel(s,a){
+ const {count,total}=goalProgress(s,a);
+ return s.goal?'✓ Won':count+'/'+total;
+}
+function goalChecklist(s,a){
+ const {met,target:g,months,count,total,ready}=goalProgress(s,a);
+ const remaining=(key,value)=>Math.ceil((g[key]-value)*10)/10;
+ // Round down for display if ordinary rounding would show an unmet target as reached.
+ const display=(key,value)=>!met[key]&&fmt(value)>=g[key]?Math.floor(value*10)/10:fmt(value);
+ const row=(key,label,value,hint)=>`<div class="goalRow ${met[key]?'met':''}"><span aria-label="${met[key]?'Met':'Pending'}">${met[key]?'✓':'○'}</span><div><b>${label}</b><strong>${value}</strong>${met[key]?'':'<small>'+hint+'</small>'}</div></div>`;
+ const promises=[];
+ if(s.promise)promises.push('Open a '+catalog[s.promise.k][0].toLowerCase()+' by '+dateOf(s.promise.due)+'.');
+ if(s.zone?.due){
+  const benefit=catalog[hearings[s.location][2]][0].toLowerCase();
+  promises.push('Keep '+(s.zone.baseline+1)+' '+benefit+' level(s) open for inspection in '+dateOf(s.zone.due)+'.');
+ }
+ const note=s.goal?'You won this campus. Current figures are shown below.':offline(s)?'Win zoning approval to start the operating clock.':ready?'Keep these results through month end to win.':'Meet all six conditions at the same month end. There’s no deadline.';
+ const salesTip=a.lack.length?'Improve '+a.lack[0]+' capacity.':a.demand>=a.capacity&&a.units<=g.sold?'Add servers.':a.demand<g.sold?'Sign a larger contract.':'Improve reliability.';
+ const permitTip=lotsOf(s)<3?'Build or upgrade to three server levels to trigger a vote.':'You need 4 votes. Council support is '+a.votes+' of 7.';
+ return `<div class="goalsList"><div class="goalHead"><b>${modes[s.mode]}</b><strong>${s.goal?'✓ Won':count+' of '+total+' met'}</strong></div>
+ <p>${note}</p>
+ ${row('months','Months open',months+' / '+g.months,offline(s)?'Equipment is idle.':(g.months-months)+' more operating months.')}
+ ${row('sold','Compute sold',display('sold',a.sold)+' / '+g.sold,remaining('sold',a.sold)+' more units. '+salesTip)}
+ ${row('profit','Monthly profit',money(display('profit',a.profit))+' / $'+g.profit+'M',money(remaining('profit',a.profit))+' more profit at this site. Check costs and contracts.')}
+ ${row('happy','Happiness',a.happy+'% / '+g.happy+'%',(g.happy-a.happy)+' more points. Try a park near homes.')}
+ ${row('permit','Expansion permit',s.permit?'Granted':'Pending',permitTip)}
+ ${row('promises','Promises',met.promises?'Clear':promises.length+' open',promises.join(' '))}
+ </div>`;
 }
 
 let state=fresh(),metrics=compute(state),tool=null,layer='',pace=0,elapsed=0,quiet=false,mini=false,locked=false,noticeTimer,audio,beat=0;
@@ -79461,20 +79722,21 @@ function show(title,body,label=siteName(state),force=false){
  if(!modal.open)modal.showModal();modal.scrollTop=0;modal.focus();
 }
 function closePanel(){locked=false;modal.close()}
-modal.oncancel=e=>{if(locked||tourStep)e.preventDefault();if(tourStep)endTour()};
-modal.onclick=e=>{if(e.target===modal&&!locked){if(tourStep)endTour();else closePanel()}};
+modal.oncancel=e=>{if(inside.querySelector('.goalsList'))return;if(locked||tourStep)e.preventDefault();if(tourStep)endTour()};
+modal.onclick=e=>{if(e.target===modal&&!locked){if(tourStep&&!inside.querySelector('.goalsList'))endTour();else closePanel()}};
 const quick=['hall','grid','wet','water','park'];
 const sym=k=>icon(k==='water'?'tower':k);
 function toolbar(){
- $('#tools').innerHTML=quick.map(k=>action('build',sym(k)+'<b>'+catalog[k][0]+'</b><small>'+fee(catalog[k][1])+'</small>',k,k===tool?'chosen':'')).join('')+
+ $('#tools').innerHTML=layer?layerButtons()+action('cancel','<strong>×</strong><b>Close</b>'):quick.map(k=>action('build',sym(k)+'<b>'+catalog[k][0]+'</b><small>'+fee(catalog[k][1])+'</small>',k,k===tool?'chosen':'')).join('')+
  action('more',icon('more')+'<b>More</b><small>20 builds</small>','',tool&&!quick.includes(tool)?'chosen':'')+
  action('contracts',icon('contracts')+'<b>Contracts</b><small>Customers</small>','','deals');
  const space=tool&&pauseLeft(state)&&floorSpace[tool]?'After build · '+(builtArea(state)+floorSpace[tool]).toLocaleString('en-CA')+' / 5,000 m².':'';
  $('#buildTip').innerHTML=tool?`<b>${catalog[tool][0]} · ${fee(catalog[tool][1])}</b> ${space||catalog[tool][3]} ${state.mode?'New land +$4M.':''} ${action('cancel','×')}`:
- layer?`${({power:'Mint supplies power · Orange runs servers',water:'Mint supplies or saves water · Orange cools servers',happy:'Mint benefits locals · Orange adds noise',compute:'Orange lots host servers'})[layer]} ${action('cancel','×')}`:'';
+ '';
 }
 function nextStep(){
  const a=metrics,s=state;
+ const g=targets[s.mode];
  const advice=zoneAdvice();if(advice)return advice;
  if(s.deal>0&&a.penalty>0&&a.profit<0&&s.mode)return [3,'Stop the losses','Switch to a smaller contract or pause a costly building.','Check contracts','contracts'];
  if(a.building)return [0,'Under construction','Your crew opens '+a.building+' site'+(a.building>1?'s':'')+' next month. '+(pace?'Time is running.':'Press play to continue.'),'Skip to next month','skip'];
@@ -79486,16 +79748,17 @@ function nextStep(){
   return [0,'Short on '+a.lack[0],'We can only run '+fmt(a.capacity)+' of '+a.units+' compute. '+catalog[k][3],'Build '+catalog[k][0].toLowerCase(),'build',k];
  }
  if(s.deal<3&&a.capacity>a.demand&&a.capacity*a.reliability/100>=deals[s.deal+1][3])return [3,'Find a bigger buyer','We can sell more than '+a.demand+' compute. Check the forecast before signing.','Compare contracts','contracts'];
- if(a.happy<60||!s.permit&&a.votes<4)return [2,'Win over the town','Neighbours like parks close to their homes. We need 60% happiness.','Plant a park','build','park'];
+ if(a.happy<g.happy||!s.permit&&a.votes<4)return [2,'Win over the town','Neighbours like parks close to their homes. Aim for '+g.happy+'% happiness and four votes.','Plant a park','build','park'];
  if(lotsOf(s)>=3&&!s.permit)return [6,'Meet the council','We need 4 votes. Current support is '+a.votes+' of 7. Hearing in '+dateOf(max(s.month+1,s.hearing))+'.','Next month','skip'];
  if(cityRestriction(s,'hall'))return [6,'Large projects paused',cityLaw(s)+' Improve utilities or grow elsewhere.','Show city rules','city'];
- if(a.sold<45&&a.units<48)return [0,s.permit?'Grow the campus':'Ready to expand?',s.permit?'Add server halls or try an AI cluster. Check your utilities as you grow.':'A third server hall triggers a vote on your expansion permit.','Build server hall','build','hall'];
- if(a.sold<45)return [0,'Reduce downtime','Improve reliability so we can sell more compute. A UPS bank can help.','Build UPS bank','build','battery'];
- return [1,s.goal?'Local legend':'Keep it running',s.goal?'Your cloud has its own weather. Keep expanding or start another town.':'Sell 45 compute, earn $5M a month and keep 60% happy after two years.','View progress','report'];
+ if(a.sold<g.sold&&a.units<=g.sold)return [0,s.permit?'Grow the campus':'Ready to expand?',s.permit?'Add server halls or try an AI cluster. Check your utilities as you grow.':'A third server hall triggers a vote on your expansion permit.','Build server hall','build','hall'];
+ if(a.sold<g.sold)return [0,'Reduce downtime','Improve reliability so we can sell more compute. A UPS bank can help.','Build UPS bank','build','battery'];
+ return [1,s.goal?'Local legend':'Keep it running',s.goal?'Your cloud has its own weather. Keep expanding or start another town.':goalText(s.mode),'View progress','report'];
 }
 function hud(){
  const a=metrics,s=state;
  const net=companyProfit(s),loc=locations[s.location];
+ $('#goalsButton').innerHTML='Goals <b>'+progressLabel(s,a)+'</b>';
  $('#siteButton').innerHTML='<span>Sites · '+campuses(s).length+'</span><b>'+loc.name+' ▾</b>';
  $('.calendar small').textContent=loc.city;
  surface.setAttribute('aria-label',siteName(s)+'. Drag to pan and scroll to zoom.');
@@ -79505,13 +79768,15 @@ function hud(){
  $('#date').textContent=dateOf(s.month);
  $('#headline').textContent=s.news[0];
  $('#audio').innerHTML=icon(quiet?'quiet':'sound');
- $('#voices').innerHTML=portrait(state.location*5,1)+'Local voices';
+ const voice=(state.location*5+state.month)%residents.length;
+ $('#voices').dataset.n=voice;
+ $('#voices').innerHTML=portrait(voice,1)+'Local voices';
  $('#metrics').innerHTML=[
  ['money',s.other.length?'Company':'Cash',money(s.cash), signedCash(net)+'/mo',net<0],
  ['power','Power',fmt(a.draw)+' / '+fmt(a.power),'MW in use',a.lack.includes('power')],
  ['water','Water',fmt(a.used)+' / '+fmt(a.supply),'kL per day',a.lack.includes('water')],
  ['compute','Compute',fmt(a.sold)+' / '+a.units,'sold / built',a.lack.length],
- ['happy','Happiness',a.happy+'%',a.jobs+' local jobs',a.happy<60]
+ ['happy','Happiness',a.happy+'%',a.jobs+' local jobs',a.happy<targets[s.mode].happy]
  ].map(([key,name,v,sub,bad])=>action('metric',icon(key)+`<div><small>${name}</small><b>${v}</b><span>${sub}</span></div>`,key,bad?'warn':'')).join('');
  document.querySelectorAll('#pace button').forEach(b=>b.classList.toggle('active',+b.dataset.n===pace));
  if(tourStep)lesson(tourStep);
@@ -79519,12 +79784,12 @@ function hud(){
 function refresh(rebuildAll=false){
  metrics=compute(state);if(rebuildAll)rebuild();overlay();hud();toolbar();
 }
-function chooseTool(k){
+function chooseTool(k,mode=''){
  hideNeighbour();if(k&&offline(state))return zoning();
  if(k&&cityRestriction(state,k))return cityBrief(floorSpace[k]
   ?'That project would bring the campus to '+(builtArea(state)+floorSpace[k]).toLocaleString('en-CA')+' m². You can still add utilities or develop another site.'
   :cityRestriction(state,k));
- closePanel();layer='';tool=k;cursor.visible=false;toolbar();overlay();surface.classList.toggle('placing',!!tool)
+ closePanel();layer=mode;tool=k;cursor.visible=false;toolbar();overlay();surface.classList.toggle('placing',!!tool)
 }
 function speed(n){pace=n;hud()}
 function buildList(){
@@ -79601,15 +79866,13 @@ function cut(i=1){
  ${[0,1].map(j=>`<g transform="translate(${350+j*40} ${43+j*18})"><rect width="48" height="75" rx="9" fill="#233847"/><circle cx="24" cy="26" r="19" stroke="${c(2)}" fill="none" stroke-width="3"/><path d="M24 10V42M8 26H40M6 57H42M6 65H42" stroke="${c(2)}" stroke-width="5"/></g>`).join('')}
  <path d="M345 106Q313 177 222 184M211 176 222 184 214 193" stroke="${c(2)}" fill="none" stroke-width="5"/>`,470,230)}</div><div class="tabs">${parts.map(([label],n)=>action('cut',label,n,i===n?'primary':'')).join('')}</div><p>${parts[i][1]}</p>`,'Field guide · Select a system');
 }
-function report(title='Town report'){
- const s=state,a=metrics;
+function report(title='Campus goals'){
+ const s=state;
  const chart=s.stats.length>1?svg(s.stats.map(({profit:p},i)=>`<rect x="${i*32+5}" width="25" y="${p>0?50-min(48,p*3):50}" height="${max(1,min(48,Math.abs(p)*3))}" fill="${p>=0?'#158b70':'#ce5540'}"/>`).join('')+'<path d="M0 50H384" stroke="#557581"/>',384,100):'';
- show(title,`<p>${s.goal?'You did it. The mayor has renamed the town’s largest pothole in your honour.':'Meet these targets together at the close of month 24 or later.'}</p>
- ${rows([['Months operating', (offline(s)?0:s.month-s.opened)+' / 24'],['Zoning',zoneStatus(s)],['Expansion permit',s.permit?'Granted':'Pending'],['Compute sold',fmt(a.sold)+' / 45'],['Profit each month',money(a.profit)+' / $5M'],['Happiness',a.happy+' / 60%']])}
- ${chart?'<h4>Monthly profit · Latest year</h4>'+chart:''}
- ${s.promise?'<p>Open a '+catalog[s.promise.k][0].toLowerCase()+' by '+dateOf(s.promise.due)+'.</p>':''}
- ${s.effects.map(e=>'<p>'+effectText(e.key,e.n,e.end-s.month)+'</p>').join('')}
- ${action('close',s.goal?'Keep playing':'Back to town','','primary')}`,siteName(s)+' · '+dateOf(s.month));
+ show(title,goalChecklist(s,metrics)+
+ (chart?'<details><summary>Monthly profit · Latest year</summary>'+chart+'</details>':'')+
+ s.effects.map(e=>'<p>'+effectText(e.key,e.n,e.end-s.month)+'</p>').join('')+
+ '<div class="choices">'+action('close',s.goal?'Keep playing':tourStep?'Back to the tutorial':'Back to town','','primary')+'</div>',siteName(s)+' · '+dateOf(s.month));
 }
 let eventIndex=0;
 function eventCard(){
@@ -79645,7 +79908,7 @@ function advance(){
  const prev=state.location,construction=metrics.building,result=monthEnd(state);
  if(prev!==state.location){resetView();mini=false}
  refresh(!!construction||prev!==state.location||result==='zoning');
- if(result){chooseTool(null);tone(520);tone(780,.3,.03,.15)}
+ if(result){if(!layer||prev!==state.location)chooseTool(null);tone(520);tone(780,.3,.03,.15)}
  if(result==='zoning')zoning();
  if(result==='event')eventCard();
  if(result==='council')hearing();
@@ -79655,10 +79918,10 @@ function advance(){
 }
 function guide(){
  show('Too Big to Cool',`${person(0)}<div class="choices">${action('tutorial','Replay the crash course · Practice mode','','primary')}</div><p>Grow a small cloud business in Maplewick. The library already rents your first servers. Build a hall, let it open, then sign a bigger customer.</p>
- <p><b>Follow the advisor.</b> Aim for 45 compute sold, $5M monthly profit and 60% happiness after two years. Keep any council promise first. A third hall triggers the council vote.</p>
+ <p><b>Follow the advisor.</b> ${goalText(state.mode)} A third server level triggers the expansion vote. Get the permit and resolve council and zoning promises. Select Goals on the map to track your progress.</p>
  <p><b>Buy land.</b> Open Sites to compare campuses or click a sale sign for a single parcel. Each city has its own zoning rules and residents’ priorities. Click Happiness for local feedback. Click a pedestrian or home with no tool selected to read a neighbour’s thoughts. Local voices also works on small screens. Money and time are shared.</p>
  ${cityNote(state)}
- <p><b>Explore the town.</b> Select a building to upgrade or pause it. Tap a top number to see what affects it. Use the stacked layers to spot noisy sites.</p>
+ <p><b>Explore the town.</b> Select a building to upgrade or pause it. Tap a top number to see what affects it. Use the stacked layers to see power, water, compute or happiness. Lot labels show direct contributions. Power draw includes cooling. Happiness also depends on town-wide conditions. Press Esc to close the overlay.</p>
  <p>Drag to pan · Scroll to zoom · R to rotate · Space to pause · Esc to cancel. Dialogs pause time.</p>
  <div class="choices">${action('cut','Look inside a server hall','','primary')+action('report','View goals')+action('more','Browse buildings')}</div>
  <small>All cities, laws and characters are fictional. Construction takes one month. Costs, jobs and resource use are illustrative.</small>`,'Field guide');
@@ -79742,13 +80005,16 @@ document.addEventListener('click',e=>{
  case 'out':dolly(.85);break;
  case 'home':resetView();break;
  case 'rotate':angle+=pi/2;position();break;
- case 'layers':show('Map overlays','<div class="choices">'+['Power','Water','Compute','Happiness','Clear'].map((s,j)=>action('layer',s,['power','water','compute','happy',''][j])).join('')+'</div>');break;
- case 'layer':chooseTool(null);layer=k;toolbar();overlay();break;
+ case 'layers':show('Map overlays','<p>Choose a view, then switch layers along the bottom. Select a highlighted lot to inspect it.</p><div class="mapOptions">'+layerButtons()+'</div>'+(layer?action('cancel','Clear overlay','','primary'):''));break;
+ case 'layer':chooseTool(null,k);break;
  case 'sound':quiet=!quiet;if(!quiet){unlock();tone(880)}hud();break;
  case 'news':show('The Daily Megawatt',state.news.map(s=>'<p class="note">'+escapeText(s)+'</p>').join(''),locations[state.location].name+' · Local headlines');break;
  case 'save':closePanel();notice(save('manual')?'Town saved in this browser.':'Browser storage is unavailable.');break;
- case 'load':{const s=loadSave(k);if(s)install(s);else notice('This save is unavailable.');break}
- case 'new':show('Start a new company?','<p>Starting replaces your current company and all its sites. Your manual save stays available.</p><div class="choices">'+modes.map((m,j)=>action('restart','<b>'+m+'</b><span>'+['$200M · Free construction and event choices','$90M · Standard costs','$70M · 23% higher upkeep'][j]+'</span>',j,'item')).join('')+'</div>','Choose a mode');break;
+ case 'load':{const s=loadSave(k);if(s){install(s);animateWorld(0);report()}else notice('This save is unavailable.');break}
+ case 'welcome':welcome();break;
+ case 'new':companySetup(state.mode,locked);break;
+ case 'difficulty':companySetup(i,locked);break;
+ case 'startTour':install(fresh(i));save();beginTour();break;
  case 'restart':install(fresh(i));save();break;
  }
 });
@@ -79762,8 +80028,8 @@ addEventListener('keydown',e=>{
 });
 $('.logo').innerHTML=icon('logo');$('#layers').innerHTML=icon('layers');
 refresh(true);
-if(firstVisit())beginTour();
-else if(loadSave('auto'))show('Welcome back',person(0)+'<p>Resume your company or try a quick practice round. Your saved sites stay untouched during practice.</p><div class="choices">'+action('load','Resume autosave','auto','primary')+action('tutorial','Try the crash course')+action('settings','Other saves & settings')+action('close','Start fresh')+'</div>','Data Center Tycoon');
+animateWorld(0);
+welcome();
 const clockBar=$('#clockBar');
 let last=performance.now();
 function tick(now){

@@ -101,10 +101,16 @@ function petition(s,key){
  const z=s.zone;
  if(!z||z.approved||z.vote||z[key]||!['meeting','pledge','lobby','vote'].includes(key))return false;
  if(key==='vote'&&meetingNeeded(s))return false;
+ if(key==='vote')z.vote=s.month+1;
  if(key==='meeting')z.meeting=s.month+1;
  if(key==='lobby'){z.lobby=true;s.trust-=8}
  if(key==='pledge'){z.pledge=true;z.baseline=benefitLevels(s)}
- if(key==='vote')z.vote=s.month+1;
+ headline(s,{
+  meeting:'Public meeting booked for '+dateOf(z.meeting)+'. Folding chair shortage expected.',
+  lobby:'Private lobbying wins one vote and costs eight happiness points. The walls had ears.',
+  pledge:'Developer pledges a new or upgraded '+catalog[hearings[s.location][2]][0].toLowerCase()+'. Council adds two votes and a calendar reminder.',
+  vote:'Zoning application filed. Council will vote in '+dateOf(z.vote)+'.'
+ }[key]);
  return true;
 }
 function resolveZone(s){
@@ -136,7 +142,7 @@ function fresh(mode=1,location=0,month=0){
  const sites=parcels[location].map(({own})=>({own}));
  for(const [id,type] of locations[location].kit)Object.assign(sites[id],{type,lv:1});
  return {...noRelief,mode,location,other:[],zone:location?newZone():null,opened:month,sites,cash:[200,90,70][mode],month,trust:0,deal:0,permit:false,hearing:0,
-  effects:[],seen:[],news:[location?locations[location].name+' joins your company. The ribbon budget doubles.':'Mayor cuts ribbon on a building with no windows. Sunlight files an appeal.'],
+  effects:[],seen:[],news:[dateOf(month)+' · '+(location?locations[location].name+' joins your company. The ribbon budget doubles.':'Mayor cuts ribbon on a building with no windows. Sunlight files an appeal.')],
   promise:null,goal:false,stats:[],bailouts:0,hasAdded:false};
 }
 function campuses(s){return [s,...s.other]}
@@ -155,6 +161,7 @@ function acquire(s,id){
  const offer=locations[id];
  if(!offer||campuses(s).some(c=>c.location===id)||(s.mode&&offer.price>s.cash))return false;
  const next=fresh(s.mode,id,s.month);
+ headline(s,offer.name+' joins the company. '+offer.city+' council gets the next word on zoning.');
  spend(s,offer.price);
  s.other.push(parkCampus(next));
  return visit(s,id);
@@ -163,7 +170,9 @@ function buyLot(s,id){
  const lot=s.sites[id];
  if(!lot||lot.own||lot.type||offline(s)||(s.mode&&s.cash<4))return false;
  if(!s.location&&!s.zone)s.zone=newZone();
- spend(s,4);lot.own=true;return true;
+ spend(s,4);lot.own=true;
+ headline(s,'Lot '+(id+1)+' acquired. '+(needsZone(s,id)?'A deed gets you land. Council still controls the zoning.':'Zoning cleared. Contractors begin circling.'));
+ return true;
 }
 // Fictional assessments use replacement value, even in free-build mode.
 function propertyTax(s){
@@ -257,25 +266,26 @@ function upgrade(s,id){
  const price=Math.ceil(catalog[lot.type][1]*.75);
  if(s.mode&&s.cash<price)return false;
  spend(s,price);lot.lv++;
+ headline(s,catalog[lot.type][0]+' on lot '+(id+1)+' reaches level '+lot.lv+'. The tax assessor noticed.');
  if(catalog[lot.type][5].units)s.hasAdded=true;
  return true;
 }
-function headline(s,msg){s.news.unshift(msg);s.news.length=min(s.news.length,32)}
 function place(s,id,k){
  if(invalid(s,id,k))return false;
  const fee=cost(s,id,k);
  spend(s,fee);s.sites[id]={own:true,type:k,lv:1,finish:s.month+1};
- headline(s,catalog[k][0]+' breaks ground. Contractor promises to finish before the next press release.');
+ headline(s,catalog[k][0]+' breaks ground on lot '+(id+1)+'. Opening scheduled for '+dateOf(s.month+1)+'.');
  if(catalog[k][5].units)s.hasAdded=true;
  return true;
 }
 function settle(s,a){
+ monthlyNews(s,a);
  s.stats.push({profit:a.profit,happy:a.happy,sold:a.sold,rel:a.reliability});
  if(s.stats.length>12)s.stats.shift();
  s.month++;
  if(s.taxUntil===s.month)headline(s,'Property tax break expired. The library can afford the second half of the alphabet again.');
  s.effects=s.effects.filter(f=>f.end>s.month);
- for(const t of s.sites)if(t.finish===s.month)headline(s,catalog[t.type][0]+' is ready. The ceremonial scissors have been returned.');
+ for(const [i,t] of s.sites.entries())if(t.finish===s.month)headline(s,catalog[t.type][0]+' · Lot '+(i+1)+' — '+openingLines[t.type]);
  if(s.promise&&s.promise.due<=s.month){
   const ok=s.sites.some(t=>t.type===s.promise.k&&!t.off&&!(t.finish>s.month));
   s.trust+=ok?8:-12;headline(s,ok?'Promise kept. Residents mildly stunned. +8 happiness.':'Missed your council promise. The minutes have receipts. −12 happiness.');s.promise=null;
@@ -283,7 +293,7 @@ function settle(s,a){
  if(cityFor(s).until===s.month)headline(s,'Glassport lifts its floor area cap. Council celebrates by commissioning a study of the study.');
  if(resolveZone(s))return 'zoning';
  if(offline(s))return '';
- if(!s.goal&&goalProgress(s,a).ready){s.goal=true;return 'win'}
+ if(!s.goal&&goalProgress(s,a).ready){s.goal=true;headline(s,locations[s.location].name+' hits all six goals. Mayor names a pothole after the founder.');return 'win'}
  if(!s.permit&&lotsOf(s)>=3&&s.month>=s.hearing)return 'council';
  if(s.month>=3&&(s.month-3)%4===0)return 'event';
  if(s.month%12===0)return 'report';

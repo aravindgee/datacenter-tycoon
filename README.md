@@ -31,6 +31,12 @@ Select the stacked layers on the right, then switch views in the bottom bar. Sel
 - **Compute** shows server units and extra network capacity. Each campus also starts with a base fibre capacity of 24.
 - **Happiness** shows each building’s direct benefit or noise penalty, including proximity to homes. The town total also reflects trust, local priorities and water use.
 
+## The Daily Megawatt
+
+Select the newspaper at the bottom of the map for the full edition. The ticker rotates about every six seconds, even while the game clock is paused. Hover over the headline to hold it. Current stories draw on your campus figures, including utility limits, water consumption, contract penalties, votes and tax savings.
+
+The paper also covers the other campuses you own. Open **Earlier editions** for the local archive. Each site retains up to 32 dated stories, including construction, political decisions and selected monthly results. Reading the paper has no effect on the simulation.
+
 ## Meet your neighbours
 
 Cancel the build tool with Esc and click a walker, protester, house, apartment tower or home above a shop. Each resident and councillor has a fixed portrait. Walkers share their portrait’s hair and clothing colours. Opinions respond to current conditions. **Local voices** also lets you browse the 24 residents on small screens.
@@ -85,6 +91,8 @@ All owned sites advance on the same clock, including construction, utility chang
 
 Drag to move around, scroll to zoom and press R to rotate. Space toggles the clock. Esc or right-click cancels a building tool. The right-hand controls also support touch. The question mark opens the field guide. Dialogs pause the simulation.
 
+For self-hosting, serve the game file as a static HTML page. Browser storage belongs to the current browser profile and origin (scheme, hostname and port). A new path on the same origin shares both slots. Different browsers, devices and origins have separate saves. Clearing site data can erase progress. Choose **Save all sites** before leaving mid-month, especially after building.
+
 The menu has three difficulty settings, manual save and load, and an autosave slot updated at month boundaries and after decisions. Use **Resume autosave** before advancing time in a new town. Local saves depend on browser storage for local files and may be unavailable in private browsing. Moving the file can make a save inaccessible.
 
 ## About the simulation
@@ -99,4 +107,4 @@ Run `sha256sum -c SHA256SUMS` inside this directory to check the recorded files.
 
 ## Browser previews
 
-[Difficulty](screenshots/difficulty.jpg) · [Goals](screenshots/goals.jpg) · [Power overlay](screenshots/power.jpg) · [Property taxes](screenshots/taxes.jpg) · [Town Centre](preview.jpg) · [Quarry Road](screenshots/quarry.jpg) · [River Bend](screenshots/river.jpg) · [Pine Ridge](screenshots/pines.jpg) · [Signal Quay](screenshots/quay.jpg) · [Local voices](screenshots/voices.jpg) · [Glassport council](screenshots/council.jpg)
+[Difficulty](screenshots/difficulty.jpg) · [Goals](screenshots/goals.jpg) · [Power overlay](screenshots/power.jpg) · [Property taxes](screenshots/taxes.jpg) · [The Daily Megawatt](screenshots/megawatt.jpg) · [Town Centre](preview.jpg) · [Quarry Road](screenshots/quarry.jpg) · [River Bend](screenshots/river.jpg) · [Pine Ridge](screenshots/pines.jpg) · [Signal Quay](screenshots/quay.jpg) · [Local voices](screenshots/voices.jpg) · [Glassport council](screenshots/council.jpg)

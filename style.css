@@ -226,3 +226,8 @@ summary{font-weight:bold;cursor:pointer;color:#097560}details{font-size:14px}
 .taxSaving{display:inline;color:#08745c}
 .taxOptions{margin-top:14px}.taxOptions .item{text-align:center}
 .taxOptions~small{margin-bottom:10px}
+
+.paper h3{padding:13px 0;border-block:3px double var(--navy);font:700 23px/1.2 Georgia,serif}
+.paper p{font-size:15px;margin:0;padding:10px 0;border-bottom:1px solid #12273a26}
+.paper details{margin-top:18px}.paper .sectionTitle{background:var(--yellow);padding:7px 10px;color:var(--navy)}
+@media(max-width:740px){#headline{white-space:normal;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;line-height:14px;font-size:11px}}

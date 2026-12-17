@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
-const source=['parcels.js','sim.js','events.js','art.js','residents.js','overlays.js'].map(f=>readFileSync(new URL(f,import.meta.url),'utf8')).join('\n');
-const {fresh,compute,monthEnd,place,invalid,cases,catalog,people,modNames,buyLot,acquire,visit,companyProfit,petition,zoneVotes,offline,cityFor,builtArea,pauseLeft,upgrade,locations,parcels,parcelAt,parcelPosition,tutorialLot,council,residents,portrait,localView,expansionRequest,appearances,avatar,targets,goalProgress,layerMark,mapModes,propertyTax,taxProposal,voteOnTax}=new Function('const pi=Math.PI,fmt=n=>Number(n.toFixed(1));'+source+'\nreturn {fresh,compute,monthEnd,place,invalid,cases,catalog,people,modNames,buyLot,acquire,visit,companyProfit,petition,zoneVotes,offline,cityFor,builtArea,pauseLeft,upgrade,locations,parcels,parcelAt,parcelPosition,tutorialLot,council,residents,portrait,localView,expansionRequest,appearances,avatar,targets,goalProgress,layerMark,mapModes,propertyTax,taxProposal,voteOnTax}')();
+const source=['parcels.js','sim.js','events.js','news.js','art.js','residents.js','overlays.js'].map(f=>readFileSync(new URL(f,import.meta.url),'utf8')).join('\n');
+const {fresh,compute,monthEnd,place,invalid,cases,catalog,people,modNames,buyLot,acquire,visit,companyProfit,petition,zoneVotes,offline,cityFor,builtArea,pauseLeft,upgrade,locations,parcels,parcelAt,parcelPosition,tutorialLot,council,residents,portrait,localView,expansionRequest,appearances,avatar,targets,goalProgress,layerMark,mapModes,propertyTax,taxProposal,voteOnTax,localStories,openingLines,headline}=new Function('const pi=Math.PI,fmt=n=>Number(n.toFixed(1));'+source+'\nreturn {fresh,compute,monthEnd,place,invalid,cases,catalog,people,modNames,buyLot,acquire,visit,companyProfit,petition,zoneVotes,offline,cityFor,builtArea,pauseLeft,upgrade,locations,parcels,parcelAt,parcelPosition,tutorialLot,council,residents,portrait,localView,expansionRequest,appearances,avatar,targets,goalProgress,layerMark,mapModes,propertyTax,taxProposal,voteOnTax,localStories,openingLines,headline}')();
 assert.equal(Object.keys(catalog).length,20);
 assert.equal(cases.length,30);
 assert.equal(people.length,16);
@@ -375,3 +375,50 @@ for(const [mode,initial] of [200,90,70].entries()){
  assert.equal(budget.cash,initial-(mode?28:0));
 }
 console.log('Verified server hall and substation prices in all three modes.');
+
+// Check that reports reflect the actual campus and never change simulation state.
+assert.deepEqual(Object.keys(openingLines).sort(),Object.keys(catalog).sort());
+assert.equal(new Set(Object.values(openingLines)).size,20);
+const paper=fresh(0);
+const reports=()=>localStories(paper,compute(paper)).join('\n');
+assert.match(reports(),/Town library buying 9.7/);
+assert.match(reports(),/Maplewick bills \$126k/);
+assert(voteOnTax(paper,25));
+assert.match(reports(),/25% tax break saves \$31.5k/);
+assert(place(paper,14,'hall'));
+assert.match(paper.news[0],/lot 15.*Feb 2026/);
+monthEnd(paper);
+assert.match(paper.news[0],/Feb 2026.*Ten more compute/);
+assert.match(reports(),/wants 12 compute/);
+paper.deal=3;
+assert.match(reports(),/National cloud charges/);
+paper.sites[4].off=true;
+assert.match(reports(),/Grid squeeze/);
+paper.sites[4].off=false;paper.sites[5].off=true;
+assert.match(reports(),/Water limits cooling/);
+paper.sites[5].off=false;paper.sites[8].off=true;
+assert.match(reports(),/server heat/);
+paper.sites[8].off=false;
+assert(upgrade(paper,14));
+assert.match(reports(),/30 compute, room for 24/);
+assert.match(reports(),/Expansion poll/);
+assert(acquire(paper,2));
+assert.match(reports(),/Reedhaven requires a public meeting/);
+assert.doesNotMatch(reports(),/Town library buying|Grid squeeze|tax break saves/);
+assert(petition(paper,'meeting'));
+assert.match(paper.news[0],/Public meeting booked/);
+monthEnd(paper);if(paper.location!==2)assert(visit(paper,2));assert(petition(paper,'vote'));
+assert.match(paper.news[0],/Council will vote in Apr 2026/);
+for(const [i,site] of locations.entries()){
+ const campus=fresh(1,i);
+ if(campus.zone)campus.zone.approved=true;
+ const snapshot=JSON.stringify(campus);
+ const items=localStories(campus,compute(campus));
+ assert(items.length>=3);
+ assert(!items.some(h=>/NaN|undefined|Infinity/.test(h)),site.name);
+ assert.equal(JSON.stringify(campus),snapshot);
+}
+for(let i=0;i<40;i++)headline(paper,'Story '+i);
+headline(paper,'Story 39');
+assert.equal(paper.news.length,32);assert.match(paper.news[1],/Story 38/);
+console.log('Passed context-sensitive news, all 20 openings, multi-site coverage and bounded archives.');

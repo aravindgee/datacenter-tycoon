@@ -1,6 +1,5 @@
 let state=fresh(),metrics=compute(state),tool=null,layer='',pace=0,elapsed=0,quiet=false,mini=false,locked=false,noticeTimer,audio,beat=0;
 const modal=$('#modal'),inside=$('#inside'),fmt=n=>Number(n.toFixed(1)),money=n=>(n<0?'−':'')+'$'+fmt(Math.abs(n))+'M',signed=n=>(n>0?'+':'')+n;
-const dateOf=n=>'Jan Feb Mar Apr May Jun Jul Aug Sep Oct Nov Dec'.split(' ')[n%12]+' '+(2026+Math.floor(n/12));
 const action=(a,t,n='',cls='',dis=false)=>`<button class="${cls}" data-do="${a}" data-n="${n}" ${dis?'disabled':''}>${t}</button>`;
 const fee=n=>!state.mode||!n?'Free':money(n);
 const person=(i,line='')=>i===1||i===6?official(i):`<div class="person">${avatar(i)}<div><b>${people[i][0]}</b><small>${line||people[i][1]}</small></div></div>`;
@@ -72,7 +71,7 @@ function hud(){
  if(act==='build'&&s.mode&&catalog[k][1]>s.cash&&net>0){who=3;title='Save for '+catalog[k][0].toLowerCase();desc='We need '+money(catalog[k][1])+' and earn '+money(net)+' per month. Let’s save up.';btn='Next month';act='skip'}
  $('#task').innerHTML=action('fold',mini?'+':'−','','fold')+person(who)+(mini?'':`<h3>${title}</h3><p>${desc}</p>${action(act,btn,k,'primary')}`);
  $('#date').textContent=dateOf(s.month);
- $('#headline').textContent=s.news[0];
+ updatePaper();
  $('#audio').innerHTML=icon(quiet?'quiet':'sound');
  const voice=(state.location*5+state.month)%residents.length;
  $('#voices').dataset.n=voice;
@@ -133,7 +132,7 @@ function construct(i){
  refresh(true);if(tourStep)return lesson(3);notice('Construction started · Opens '+dateOf(state.month+1));
 }
 function sign(i){
- state.deal=i;headline(state,deals[i][0]+' signed. Accounts receivable celebrates.');closePanel();refresh();tone(810,.18,.04,.1);
+ state.deal=i;headline(state,deals[i][0]+' signs for up to '+deals[i][1]+' compute. '+(deals[i][3]?'Penalties kick in below '+deals[i][3]+'.':'The library waives minimum delivery requirements.'));closePanel();refresh();tone(810,.18,.04,.1);
  if(tourStep&&!practice)save();
 }
 function contracts(){
@@ -300,13 +299,13 @@ document.addEventListener('click',e=>{
  case 'build':chooseTool(k===tool?null:k);break;
  case 'place':construct(i);break;
  case 'cancel':chooseTool(null);break;
- case 'switch':t.off=!t.off;closePanel();refresh(true);break;
+ case 'switch':t.off=!t.off;headline(state,catalog[t.type][0]+' on lot '+(i+1)+(t.off?' paused. The tax bill keeps running.':' back online. Someone found the right switch.'));closePanel();refresh(true);break;
  case 'upgrade':if(upgrade(state,i)){closePanel();refresh(true);notice('Upgrade complete · Level '+t.lv)}break;
  case 'remove':show('Demolish '+catalog[t.type][0]+'?','<p>Recover '+money(refund(t))+'. The land stays yours.</p>'+action('demolish','Confirm demolition',i,'danger'));break;
- case 'demolish':state.cash+=refund(t);state.sites[i]={own:true};closePanel();refresh(true);break;
+ case 'demolish':headline(state,catalog[t.type][0]+' demolished on lot '+(i+1)+'. The city still taxes the land.');state.cash+=refund(t);state.sites[i]={own:true};closePanel();refresh(true);break;
  case 'vote':vote(i);break;
  case 'respond':respond(i);break;
- case 'rescue':state.cash+=30;state.trust-=10;state.bailouts++;closePanel();refresh();save();break;
+ case 'rescue':headline(state,'Investors deliver $30M rescue. Residents ask where to apply for their own bailout.');state.cash+=30;state.trust-=10;state.bailouts++;closePanel();refresh();save();break;
  case 'skip':closePanel();advance();break;
  case 'speed':speed(i);break;
  case 'in':dolly(1.18);break;
@@ -316,7 +315,7 @@ document.addEventListener('click',e=>{
  case 'layers':show('Map overlays','<p>Choose a view, then switch layers along the bottom. Select a highlighted lot to inspect it.</p><div class="mapOptions">'+layerButtons()+'</div>'+(layer?action('cancel','Clear overlay','','primary'):''));break;
  case 'layer':chooseTool(null,k);break;
  case 'sound':quiet=!quiet;if(!quiet){unlock();tone(880)}hud();break;
- case 'news':show('The Daily Megawatt',state.news.map(s=>'<p class="note">'+escapeText(s)+'</p>').join(''),locations[state.location].name+' · Local headlines');break;
+ case 'news':readPaper();break;
  case 'save':closePanel();notice(save('manual')?'Town saved in this browser.':'Browser storage is unavailable.');break;
  case 'load':{const s=loadSave(k);if(s){install(s);animateWorld(0);report()}else notice('This save is unavailable.');break}
  case 'welcome':welcome();break;
@@ -345,7 +344,7 @@ function tick(now){
  if(!document.hidden&&!modal.open){
   if(pace){elapsed+=dt*pace;if(elapsed>=16)advance()}
   clockBar.value=elapsed;
-  animateWorld(dt);
+  tickPaper(dt);animateWorld(dt);
  }
  requestAnimationFrame(tick);
 }

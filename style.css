@@ -121,9 +121,7 @@ summary{font-weight:bold;cursor:pointer;color:#097560}details{font-size:14px}
 #siteButton span{color:var(--mint)}
 #siteButton:hover{background:#26485f}
 #plotMarker{position:fixed;z-index:2;transform:translate(-50%,-50%);background:var(--yellow);color:var(--navy);height:45px;width:45px;border-radius:50%;font:bold 30px Arial}
-.highlight{outline:3px solid #ffd04b!important;outline-offset:3px;animation:guidePulse 1.4s ease-in-out infinite}
-@keyframes guidePulse{0%,100%{box-shadow:0 0 0 6px #ffb60050}50%{box-shadow:0 0 0 11px #ffb60025}}
-@media(prefers-reduced-motion:reduce){.highlight{animation:none}}
+.highlight{outline:3px solid #ffd04b!important;outline-offset:3px;box-shadow:0 0 0 8px #ffb60040}
 .learning #task{border-top:5px solid #ffca51}
 .learning #buildTip{display:none}
 .learning #task .person small{color:#17775a;font-weight:700}

@@ -128,7 +128,7 @@ function selectLot(i){
 }
 function construct(i){
  if(!place(state,i,tool))return notice(invalid(state,i,tool));
- tone(330);tone(495,.22,.04,.1);chooseTool(null);if(!pace&&!tourStep)pace=1;
+ tone(330);tone(495,.22,.04,.1);chooseTool(null);
  refresh(true);if(tourStep)return lesson(3);notice('Construction started · Opens '+dateOf(state.month+1));
 }
 function sign(i){
@@ -227,7 +227,7 @@ function guide(){
  <p><b>Buy land.</b> Open Sites to compare campuses or click a sale sign for a single parcel. Each city has its own zoning rules and residents’ priorities. Click Happiness for local feedback. Click a pedestrian or home with no tool selected to read a neighbour’s thoughts. Local voices also works on small screens. Money and time are shared. Open Cash or Company to see property taxes and request a tax break from council.</p>
  ${cityNote(state)}
  <p><b>Explore the town.</b> Select a building to upgrade or pause it. Tap a top number to see what affects it. Use the stacked layers to see power, water, compute or happiness. Lot labels show direct contributions. Power draw includes cooling. Happiness also depends on town-wide conditions. Press Esc to close the overlay.</p>
- <p>Drag to pan · Scroll to zoom · R to rotate · Space to pause · Esc to cancel. Dialogs pause time.</p>
+ <p>Drag to pan · Scroll to zoom · R to rotate · Space to pause or resume · Esc to cancel. You can inspect and build while paused. Press play when you’re ready.</p>
  <div class="choices">${action('cut','Look inside a server hall','','primary')+action('report','View goals')+action('more','Browse buildings')}</div>
  <small>All cities, laws and characters are fictional. Construction takes one month. Costs, jobs and resource use are illustrative.</small>`,'Field guide');
 }
@@ -340,7 +340,9 @@ welcome();
 const clockBar=$('#clockBar');
 let last=performance.now();
 function tick(now){
- const dt=min(.5,(now-last)/1000);last=now;
+ // Keep drawing the map for camera and build controls without advancing paused animations.
+ const dt=pace?min(.5,(now-last)/1000):0;
+ last=now;
  if(!document.hidden&&!modal.open){
   if(pace){elapsed+=dt*pace;if(elapsed>=16)advance()}
   clockBar.value=elapsed;

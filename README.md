@@ -33,7 +33,7 @@ Select the stacked layers on the right, then switch views in the bottom bar. Sel
 
 ## The Daily Megawatt
 
-Select the newspaper at the bottom of the map for the full edition. The ticker rotates about every six seconds, even while the game clock is paused. Hover over the headline to hold it. Current stories draw on your campus figures, including utility limits, water consumption, contract penalties, votes and tax savings.
+Select the newspaper at the bottom of the map for the full edition. The ticker rotates about every six seconds while the game clock runs. Hover over the headline to hold it. Current stories draw on your campus figures, including utility limits, water consumption, contract penalties, votes and tax savings.
 
 The paper also covers the other campuses you own. Open **Earlier editions** for the local archive. Each site retains up to 32 dated stories, including construction, political decisions and selected monthly results. Reading the paper has no effect on the simulation.
 
@@ -89,7 +89,7 @@ All owned sites advance on the same clock, including construction, utility chang
 
 ## Controls
 
-Drag to move around, scroll to zoom and press R to rotate. Space toggles the clock. Esc or right-click cancels a building tool. The right-hand controls also support touch. The question mark opens the field guide. Dialogs pause the simulation.
+Drag to move around, scroll to zoom and press R to rotate. Space pauses or resumes the clock, traffic, pedestrians, turbines, steam and news ticker together. You can move the camera, inspect neighbours and build while paused. Use Play or Skip to next month to advance construction. Esc or right-click cancels a building tool. The right-hand controls also support touch. The question mark opens the field guide. Dialogs pause the simulation.
 
 For self-hosting, serve the game file as a static HTML page. Browser storage belongs to the current browser profile and origin (scheme, hostname and port). A new path on the same origin shares both slots. Different browsers, devices and origins have separate saves. Clearing site data can erase progress. Choose **Save all sites** before leaving mid-month, especially after building.
 

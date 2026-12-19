@@ -13,6 +13,20 @@ for(const [id,title,line,a,b,c,info] of cases){
   if(k)assert(modNames[k]&&Number.isFinite(n)&&m>0);
  }
 }
+// Keep the optional field guide's claims in step with the economy.
+const exampleSite=new Function('const fmt=n=>+n.toFixed(1);'+source+'\nreturn exampleSite')();
+const [library,expanded,streaming,air]=[0,1,2,3].map(exampleSite);
+assert.equal(expanded.units,library.units*2);
+assert(expanded.sold>library.sold&&expanded.profit<library.profit);
+assert.equal(streaming.units,expanded.units);
+assert.equal(streaming.regular,19.4);
+assert.equal(streaming.reliability,97);
+assert(streaming.profit>expanded.profit&&streaming.draw>expanded.draw&&streaming.used>expanded.used);
+assert.equal(air.used,0);
+assert.equal(air.sold,streaming.sold);
+assert(air.draw>streaming.draw&&air.happy<streaming.happy);
+assert.deepEqual(exampleSite(0),library);
+console.log('Field guide comparisons match capacity, sales, energy, water, public support and profit.');
 const s=fresh();
 assert.equal(compute(s).units,10);
 assert(place(s,tutorialLot,'hall'));

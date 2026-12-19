@@ -65,6 +65,22 @@ Open **Sites → Meet the council** to see the seven local representatives. Clic
 
 Expansion pledges differ by city. Maplewick wants a trade school, Reedhaven asks for dry cooling, Frostpine favours solar power and Glassport wants a pocket park.
 
+## What happens when you press Play?
+
+When you watch a movie online, a server sends the video to your screen. That computer needs electricity, a way to get rid of heat and a connection to your home. In the game, **compute** counts the work your computers can sell. It’s a made-up unit, so a single number can stand for different kinds of work.
+
+Open **? → Try a change without spending money**. Each comparison uses the same March weather and Standard difficulty. You can explore without changing your company.
+
+| Try this | Watch for |
+| --- | --- |
+| Add a hall | The library has a limit. Can the extra sales cover upkeep, tax and utilities? |
+| Stream video | The same servers earn more. Why does the water meter rise too? |
+| Cool with air | Fans can save water on site. Check power use and the neighbours’ reaction. |
+
+[![A before-and-after comparison of streaming video, daily water use, power, jobs, public support and monthly profit](screenshots/streaming.jpg)](screenshots/streaming.jpg)
+
+The [International Energy Agency’s introduction to data centres](https://www.iea.org/reports/energy-and-ai/energy-demand-from-ai) explains what servers, networks and cooling systems do. The [US Department of Energy’s guide to water and energy use](https://www.energy.gov/cmei/femp/articles/guideline-water-and-energy-considerations-during-federal-data-center#page=15) describes the trade-offs between cooling methods. The game uses illustrative figures. Its meter tracks direct site water use and leaves out water used to make chips or generate electricity.
+
 ## Your first year
 
 Choose **Start with the crash course** for a six-click tutorial. Follow the gold outline to select a server hall, place it, advance a month, compare customers, sign Maple Streaming and open **Sites**. Finish here or choose **Try inbox & crew** to advance one more month. Check why an AI training run would put the Maple contract at risk, leave it unanswered, meet the crew and inspect your new hall. The walkthrough leaves the offer open and makes no staffing or maintenance purchases.

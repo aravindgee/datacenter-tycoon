@@ -47,7 +47,7 @@ function offer(id){
  <p><b>Included on ${parcels[id].filter(p=>p.own).length} of ${parcels[id].length} lots</b>${d.kit.map(([,k])=>catalog[k][0]).join(' · ')}</p>
  ${rows([['Price',fee(d.price)],['Cash after purchase',money(state.cash-price)],['Once zoned',signedCash(a.profit)+'/mo before new builds']])}
  ${cityNote(preview)}
- <p>Equipment stays idle until zoning passes. You start with ${support} ${support===1?'vote':'votes'}. ${people[personId][0]} wants a ${catalog[benefit][0].toLowerCase()}.</p>
+ <p>Buying land gives you ownership. Zoning gives you permission to run a data centre here. Equipment stays idle until council agrees. You start with ${support} ${support===1?'vote':'votes'}. ${people[personId][0]} wants a ${catalog[benefit][0].toLowerCase()}.</p>
  <div class="choices">${action('buySite',short?'Need '+money(price-state.cash)+' more':'Buy land · '+fee(d.price),id,'primary',short)+action('sites','Back to sites')}</div>`,'Land office · '+money(state.cash));
 }
 function changeMap(){
@@ -66,7 +66,7 @@ function zoning(){
  const result=z.outcome?'<p class="note">'+escapeText(z.outcome)+'</p>':'';
  if(z.approved){
   const due=z.due?`<p>Build or upgrade a ${benefit.toLowerCase()} by ${dateOf(z.due)}. Keep ${z.baseline+1} level(s) open for the inspection. Gain 6 happiness for keeping your word or lose 14 for breaking it.</p>`:'';
-  show('Zoning approved',result+due+cityNote(s)+`<p>${s.location?'Equipment can now run. Select Contracts to find buyers.':'You may build on purchased annex lots.'} Expansion beyond three halls still needs a separate permit.</p>
+  show('Zoning approved',result+due+cityNote(s)+`<p>${s.location?'Equipment can now run. Select Contracts to find buyers.':'You may build on purchased annex lots.'} A separate vote on expansion starts at three server levels.</p>
   <div class="choices">${action('close','Back to the map','','primary')}${z.due?action('build','Build '+benefit+' · '+fee(catalog[k][1]),k):''}</div>`,title);
   return;
  }
@@ -100,7 +100,7 @@ const taxJokes={
 };
 function taxPage(percent=25){
  const s=state,t=metrics.tax,city=locations[s.location].city;
- let body=rows([['Assessed value',money(t.value)],['Annual city rate',t.rate+'%'],['Monthly property tax',taxMoney(t.due)]]);
+ let body=rows([['Taxable property value',money(t.value)],['Annual city rate',t.rate+'%'],['Monthly property tax',taxMoney(t.due)]]);
  if(offline(s))body+='<p>The city starts billing once zoning passes. You can request a break then.</p>';
  else if(t.discount)body+=`<div class="municipal"><b>${t.discount}% tax break until ${dateOf(s.taxUntil)}</b>
   Your bill is ${taxMoney(t.full-t.due)} lower this month. The city collects that much less for local services.</div>`;
@@ -109,7 +109,7 @@ function taxPage(percent=25){
   const {votes,saving,cost}=taxProposal(s,percent);
   body+=`<div class="municipal"><b>${council(s)[0].name} · Mayor</b>“${taxJokes[city]}”</div>
    <div class="grid taxOptions">${[25,50].map(p=>action('taxes',p+'% break',p,p===percent?'primary':'item')).join('')}</div>
-   <p>Save <b class="taxSaving">${taxMoney(saving)}/month</b> at today’s value for 12 months. The city gives up that revenue. Approval costs ${cost} happiness.</p>
+   <p>Save <b class="taxSaving">${taxMoney(saving)}/month</b> at today’s value for 12 months. That leaves the city ${taxMoney(saving*12)} less for services over the year. Approval costs ${cost} happiness.</p>
    ${roll(s,false,votes)}
    <div class="choices">${action('taxVote','Call vote · '+votes+' of 7 in favour · Need 4',percent,'primary')}</div>
    <small>Happiness, 12 or more jobs and a trade school help. Unpopular local impacts hurt. The smaller request gets one extra vote. A rejection means a three-month wait.</small>`;

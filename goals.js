@@ -22,7 +22,7 @@ function companySetup(mode,launch=false){
  show('Build a data centre empire',`<div class="difficulty" role="group" aria-label="Difficulty">${cards}</div>
  <p class="modeCost"><span class="startBudget">${budgets[mode]} start · ${costs[mode]} · </span>Up to ${12/requestInterval[mode]} requests/yr · ${5-mode} months to reply</p>
  <div class="mission"><b>Your goal · ${modes[mode]}</b>
- <p>Run one campus for at least <b>${g.months} months</b>. Meet all three targets together at month end.</p>
+ <p>Run one site for at least <b>${g.months} months</b>. Compute is the work your servers sell. Meet all three targets together at month end.</p>
  <div>${figures.map(([symbol,n,label])=>'<div>'+icon(symbol)+'<strong>'+n+'</strong><small>'+label+'</small></div>').join('')}</div>
  <p>Secure an expansion permit and resolve all council and zoning promises. You can keep playing after you win.</p></div>
  <div class="choices">${action('startTour','Start with the crash course →',mode,launch?'primary':'')+action('restart','Start building',mode,launch?'':'primary')+(back?action('welcome','Back to saved company'):'')}</div>

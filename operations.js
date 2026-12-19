@@ -19,8 +19,8 @@ function logService(t,month,code){
 // installed floor area intact. Server power and heat track the active racks.
 const systems={
  hall:['Rack fan failure','Smoke in a rack','Isolated rack bays','units',1,'compute','Separate bays let staff isolate faulty racks while the other servers run.'],
- ai:['Hot accelerator','Chip cooling leak','Cold plates','units',2,'compute','Direct cooling helps densely packed accelerators avoid throttling.'],
- grid:['Relay trip','Transformer fire','Sectional switches','grid',2,'MW','Switches isolate a failed section. A UPS can cover a short transfer between feeds.'],
+ ai:['Hot accelerator','Chip cooling leak','Cold plates','units',2,'compute','Metal plates carry heat away so hot AI chips can keep working at full speed.'],
+ grid:['Relay trip','Transformer fire','Sectional switches','grid',2,'MW','Switches cut off the damaged section. Backup batteries can keep servers on while the supply switches over.'],
  wet:['Pump vibration','Pump room flood','Standby pump','wet',2,'cooling','A second pump keeps water circulating while the first one is serviced.'],
  dry:['Fan belt failure','Storm damage','Spare fans','dry',2,'cooling','Parallel fans share the load when one is stopped for service.'],
  water:['Valve leak','Burst supply pipe','Split tanks','supply',6,'kL/day','Isolating one tank allows the other to stay connected.'],
@@ -28,7 +28,7 @@ const systems={
  solar:['Inverter trip','Hail damage','Independent strings','solar',1,'MW','Separate strings limit how many panels a single fault affects.'],
  gas:['Fuel filter clog','Fuel delivery cut','Dual filters','gas',2,'MW','Parallel filters allow one filter to be serviced while the other runs.'],
  battery:['Cell imbalance','Battery recall','Modular packs','reliable',1,'reliability','Modular packs can be replaced separately during a short grid dip.'],
- office:['Pager outage','Dispatch outage','Shift handover','reliable',1,'reliability','A shared handover log helps the next shift resolve faults faster.']
+ office:['Pager outage','Dispatch outage','Shift handover','reliable',1,'reliability','Written notes tell the next shift what broke and what the last crew already tried.']
 };
 function production(t){
  const base=catalog[t.type][5],p=systems[t.type],c=t.care;

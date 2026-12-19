@@ -36,7 +36,7 @@ const cases=[
  'Hardware can lose market value long before it stops working.'],
  [4,'The 3 AM hum','I can identify every cooling fan by pitch. The tenor is struggling.',
  ['Install sound barriers',5,9],['Run quieter fans',0,4,'heat',1,4],['Offer earplugs',0,-6],
- 'Slow fans can reduce noise but also reduce heat rejection. Distance from homes matters.'],
+ 'Slower fans can be quieter but carry away less heat. Distance from homes matters.'],
  [5,'Experience required','You want ten years of experience with a chip that came out on Tuesday.',
  ['Start apprenticeships',4,6,'uptime',3,12],['Hire a contractor',1,0,'uptime',2,5],['Keep looking',0,-2],
  'A local training programme takes effort but helps fill permanent technical roles.'],
@@ -69,13 +69,13 @@ const cases=[
  'Supply delays can leave a finished server hall waiting for an electrical connection.'],
  [2,'Some like it hot','The public pool needs heat. Your machines make rather a lot of it.',
  ['Run a pilot',3,8],['Sell heat to a nursery',-3,3],['Pass for now',0,0],
- 'Low-grade heat may need a heat pump. Nearby buyers matter because insulated pipes cost money.'],
+ 'A heat pump can raise the temperature of waste heat enough to warm homes. Nearby buyers matter because insulated pipes cost money.'],
  [7,'Closing time','The crews left. My lunch queue is down to one person, and he’s my cousin.',
  ['Order staff lunches',3,6],['Promote the pizza trail',1,3],['Cancel the tab',0,-2],
  'Temporary construction jobs can mask much smaller permanent payrolls.'],
  [8,'Grid emergency','People need air conditioning. Can the chatbots take a short nap?',
  ['Join demand response',-4,6,'grid',-7,3],['Buy more peak power',0,-4,'bill',.55,3],['Rent extra capacity',4,2],
- 'Demand response pays customers to reduce consumption during peak hours.'],
+ 'Utilities sometimes pay big customers to use less electricity when everyone else needs it.'],
  [9,'The efficient competitor','A tiny startup now trains the same model using less hardware. Nobody told our shareholders.',
  ['Bid for new jobs',3,1,'price',.12,5],['Discount spare capacity',0,2,'price',-.16,4],['Take the buyout fee',-5,0,'price',-.22,7],
  'Efficiency can reduce compute needed per job. More affordable services may also create demand.'],
@@ -105,7 +105,7 @@ const cases=[
  'Staggered shifts help keep operations staffed during time off.'],
  [3,'Refinancing season','The bank is very impressed with our projected projections.',
  ['Take an advance',-10,-1,'bill',.65,12],['Pay for a rate lock',4,1,'bill',-.32,12],['Stay independent',0,0],
- 'A lower contract rate can pay off at high utilization. Compare savings against the upfront cost.'],
+ 'A lower rate saves more money when your servers stay busy. Compare savings against the upfront cost.'],
  [1,taxDebate,'We’ve set aside ten minutes to discuss your property taxes and three hours for the public to yell about them.',
  ['Review the tax bill with council',0,0],['Fund the library instead',2,4],['Publish your assessment',0,1],
  'A tax incentive can attract investment but reduces funds for other public services.'],
@@ -119,7 +119,7 @@ const cases=[
  ['Agree to a rota',2,3],['Invite a mediator',1,1],['Keep the old schedule',0,-2],
  'Predictable shifts make it easier to hand over maintenance work without losing information.']
 ];
-const modNames={supply:'water',grid:'grid MW',price:'sale price',uptime:'reliability',bill:'energy rate',heat:'heat stress',sun:'cloudy skies'};
+const modNames={supply:'kL of water/day',grid:'MW of grid power',price:'sale price',uptime:'reliability',bill:'energy rate',heat:'heat stress',sun:'cloudy skies'};
 function effectText(key,n,months){
  if(!key)return '';
  const val=['sun','heat'].includes(key)?'':(n>0?'+':'')+(key==='bill'||key==='price'?Math.round(n*100)+'%':n)+' ';

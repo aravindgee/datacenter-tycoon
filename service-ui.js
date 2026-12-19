@@ -39,8 +39,8 @@ function crewPage(){
  show('Operations & people',
  '<div class="crewBoard"><div class="shift">'+crewIcon()+'<b>'+total+' local jobs · '+all.length+' site'+(all.length===1?'':'s')+'</b></div><div class="counts">'+
  tile('Morale',u.morale)+tile('Skills',u.skills)+tile('Reputation',u.reputation)+'</div></div>'+
- advisory+entryLink()+'<p class="opsText">Hiring and routine service are automatic. Your team handles one incident at a time across the company.</p>'+
- '<details class="opsHelp"><summary>What do these numbers change?</summary><p>Below 50 morale equipment wears faster. At 55 skills faults cost less capacity. Reach 70 skills and 60 morale to prevent minor outages. An active trade school adds 3 skills each quarter.</p><p>Meeting contracts and keeping council promises build reputation. At 70, customer referrals pay $3M each January. Missed deliveries strain the crew.</p></details>'+
+ advisory+entryLink()+'<p class="opsText">These are ongoing jobs after construction. Hiring and upkeep are automatic. Your crew handles one incident at a time across all sites.</p>'+
+ '<details class="opsHelp"><summary>What do these numbers change?</summary><p>When morale drops below 50, equipment wears faster. With skills of 55 or more, a fault takes fewer servers or utilities offline. Reach 70 skills and 60 morale to prevent minor outages. An active trade school adds 3 skills each quarter.</p><p>Meeting contracts and keeping council promises build reputation. At 70, customer referrals pay $3M each January. Missed deliveries strain the crew.</p></details>'+
  '<h4>Staff programmes · '+(u.next>state.month?'Available '+dateOf(u.next):'Pick one per quarter')+'</h4>'+
  '<div class="grid">'+training+'</div>'+
  '<h4>Shift log</h4><div class="shiftLog">'+(u.log.length?u.log.map(v=>'<small>'+escapeText(v)+'</small>').join(''):'<small>First shift checked in. No unresolved tickets.</small>')+'</div>'+
@@ -69,7 +69,7 @@ function assetPage(i){
    const restored={...s,sites:s.sites.map((a,index)=>index===i?{...a,care:{...c,fault:null}}:a)};
    const gain=compute(restored).profit-metrics.profit;
    incident='<div class="repairBox"><b>'+p[+fault.major]+' · −'+fault.loss+'% output</b>'+
-    'Automatic repair by '+dateOf(s.month+1)+'. '+(live?(Math.abs(gain)<.005?'No material profit change from an early repair.':'Early repair changes operating profit by '+signedCash(gain)+' before the fee.'):'Restart to expedite service.')+
+    'Automatic repair by '+dateOf(s.month+1)+'. '+(live?(Math.abs(gain)<.005?'Fixing this early barely changes profit.':'Fixing this now changes this month’s profit by '+signedCash(gain)+' before the fee.'):'Restart the building to repair it early.')+
     (report?.held?' Spare capacity covered deliveries.':'')+'</div>';
   }else if(report)incident='<div class="municipal">'+(report.detail.includes('prevented')?escapeText(report.detail):'Repairs complete. Full output restored.')+'</div>';
   const remaining=c.shield-s.month;
@@ -83,7 +83,7 @@ function assetPage(i){
  }
  const log=c.log.map(([at,code])=>'<small>'+dateOf(at)+' · '+serviceNames[code]+'</small>').join('');
  const record=pending?'':'<details class="opsHelp"><summary>Service log · '+(c.log.length||'New')+'</summary>'+
-  '<p>Upkeep covers automatic service at 86% condition or below. '+(p?'Preventive work protects the next three months. Retrofits also protect against future minor incidents.':'')+'</p>'+
+  '<p>Upkeep covers automatic service at 86% condition or below. '+(p?'Preventive service protects the next three months. A retrofit improves the existing equipment and prevents minor outages. A level upgrade adds more equipment and raises upkeep.':'')+'</p>'+
   '<div class="shiftLog">'+(log||'<small>No maintenance yet.</small>')+'</div></details>';
  const controls=pending?action('skip','Finish this month'):((t.lv<3?(block?action('upgrade',block,i,'',true):button('upgrade','Upgrade to level '+(t.lv+1),price)):'')+
   action('switch',t.off?'Restart':'Pause operations',i));

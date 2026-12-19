@@ -65,7 +65,7 @@ function nextStep(urgent){
  if(lotsOf(s)>=3&&!s.permit)return [6,'Meet the council','We need 4 votes. Current support is '+a.votes+' of 7. Hearing in '+dateOf(max(s.month+1,s.hearing))+'.','Next month','skip'];
  if(cityRestriction(s,'hall'))return [6,'Large projects paused',cityLaw(s)+' Check exemption options.','Show city rules','city'];
  if(a.sold<g.sold&&a.units<=g.sold)return [0,s.permit?'Grow the campus':'Ready to expand?',s.permit?'Add server halls or try an AI cluster. Check your utilities as you grow.':'A third server hall triggers a vote on your expansion permit.','Build server hall','build','hall'];
- if(a.sold<g.sold)return [0,'Reduce downtime','Improve reliability so we can sell more compute. A UPS bank can help.','Build UPS bank','build','battery'];
+ if(a.sold<g.sold)return [0,'Reduce downtime','Improve reliability so we can sell more compute. A UPS bank uses backup batteries to cover brief power cuts.','Build UPS bank','build','battery'];
  return [1,s.goal?'Local legend':'Keep it running',s.goal?'Your cloud has its own weather. Keep expanding or start another town.':goalText(s.mode),'View progress','report'];
 }
 function hud(){
@@ -143,28 +143,45 @@ function sign(i){
 }
 function contracts(){
  if(offline(state))return zoning();
- show('Who gets the cloud?',`${tourStep?'':jobSummary(state)+'<p>Pick one main customer. You get paid for work delivered. Miss a minimum and you pay a penalty.</p>'}<div class="choices">${deals.map(([name,d,price,pledge,line],i)=>{
+ show('Who gets the cloud?',`${tourStep?'':jobSummary(state)+'<p>Customers pay for work delivered. Fall below the promised minimum and you pay a fee. Compare monthly profit after costs.</p>'}<div class="choices">${deals.map(([name,d,price,pledge,line],i)=>{
  const a=compute({...state,deal:i});
- return action('deal',`<b>${name} · ${i===state.deal?'Signed':'Sign now'}</b><span>${line} Buys up to ${d} at $${+(price*(locations[state.location].rate||1)).toFixed(3)}M each.</span><strong class="${a.penalty?'bad':''}">${money(a.profit)}/mo profit ${a.penalty?'including '+money(a.penalty)+' penalty':''}</strong>`,i,'item',i===state.deal);
- }).join('')}</div>`,'Sales · '+fmt(metrics.capacity)+' compute available');
+ return action('deal',`<b>${name} · ${i===state.deal?'Signed':'Sign now'}</b><span>${line} Buys up to ${d}. Base rate $${+(price*(locations[state.location].rate||1)).toFixed(3)}M per unit.</span><span>Can deliver ${fmt(a.regular)} · Minimum ${pledge}</span><strong class="${a.penalty?'bad':''}">${money(a.profit)}/mo profit ${a.penalty?'including '+money(a.penalty)+' penalty':''}</strong>`,i,'item',i===state.deal);
+ }).join('')}</div>`,'Sales · '+fmt(metrics.capacity*metrics.reliability/100)+' compute before temporary jobs');
 }
 function rows(items){return items.map(([k,v])=>`<div class="row"><span>${k}</span><b>${v}</b></div>`).join('')}
+// Describe where work is lost before a player spends money on another hall.
+function salesExplanation(a){
+ if(offline(state))return 'This site needs zoning approval before it can serve customers.';
+ if(!a.units)return 'Open a server hall to give customers computers to rent.';
+ const why={power:'the electricity supply',water:'water for cooling',cooling:'heat removal',fibre:'the internet connection'};
+ const possible=a.capacity*a.reliability/100;
+ const limit=a.lack.length?'Check '+a.lack.map(k=>why[k]).join(' and ')+'. You can run '+fmt(a.capacity)+' of '+fmt(a.units)+' units. ':'';
+ const buyer=a.sold+.05<possible?' You have spare capacity. Compare customers before buying more servers.':'';
+ return limit+'At '+fmt(a.reliability)+'% reliability, up to '+fmt(possible)+' units can reach customers.'+buyer;
+}
 function metric(k){
  const a=metrics;
  const [title,desc,fields]={
- money:['Monthly budget','M means millions and k means thousands. Property tax applies to owned land and completed buildings after zoning.',[['Sales incl. temporary work',money(a.revenue)],['Of which temporary',money(a.extraSales)],['Power & water',money(a.bill)],['Building upkeep',money(a.upkeep)],['Property tax'+(a.tax.discount?' · −'+a.tax.discount+'%':''),taxMoney(a.tax.due)],['Penalties',money(a.penalty)],['This site’s profit',money(a.profit)],['Company profit',money(companyProfit(state))]]],
- power:['Keep the lights on','Power feeds both servers and cooling. Add a substation to draw more from the grid. Solar output falls in winter.',[['Grid connection',a.grid+' MW'],['Solar + gas',fmt(a.power-a.grid)+' MW'],['Servers using',fmt(a.load)+' MW'],['Cooling + overhead',fmt(a.draw-a.load)+' MW'],['Needed at full load',fmt(a.it*(1+a.overhead))+' MW']]],
- water:['Where the heat goes','Cooling towers use water to remove heat. Dry coolers save water but need more power and struggle on hot days.',[['Water used each day',fmt(a.used*1000)+' L'],['Water available',a.supply*1000+' L'],['Heat at full load',a.it],['Cooling available',fmt(a.cool)],['From dry coolers',fmt(a.dry)]]],
- compute:['Selling the cloud','One compute is a bundle of processing work. This made-up unit keeps the arithmetic simple. Power, cooling, fibre and downtime all limit sales.',[['Available racks',fmt(a.units)],['Fibre limit',fmt(a.link)],['Can run',fmt(a.capacity)],['Reliability',fmt(a.reliability)+'%'],[a.client+' wants',a.demand],['Main contract',fmt(a.regular)],['Temporary job',fmt(a.task)],['Total sold',fmt(a.sold)]]],
- happy:['Meet your neighbours',locations[state.location].city+' · '+cityFor(state).priority,[['Happiness',a.happy+'%'],['Local preferences',signed(a.reaction)],['Ongoing jobs',a.jobs],['Trust from decisions',signed(state.trust)],['Expansion support',a.votes+' / 7'],['Expansion permit',state.permit?'Granted':'Pending']]]
+ money:['Where did the money go?', 'Cash is what you have now. Profit is what’s left each month after expenses. Building is a one-time expense. Upkeep and property tax continue even on Easy, where construction is free. M means million and k means thousand.',[
+  ['Sales including temporary work',money(a.revenue)],['Of that, temporary work',money(a.extraSales)],['Power & water',money(a.bill)],['Building upkeep',money(a.upkeep)],['Property tax'+(a.tax.discount?' · −'+a.tax.discount+'%':''),taxMoney(a.tax.due)],['Penalties',money(a.penalty)],['This site’s profit',money(a.profit)],['Company profit',money(companyProfit(state))]]],
+ power:['Why does the cloud need power?', 'A megawatt (MW) measures how fast electricity is used. Running at 1 MW for an hour uses 1,000 kilowatt-hours, the unit on a home electricity bill. Fans and pumps need power too.',[
+  ['Grid connection',fmt(a.grid)+' MW'],['Solar + gas',fmt(a.power-a.grid)+' MW'],['Servers using',fmt(a.load)+' MW'],['Cooling and other equipment',fmt(a.draw-a.load)+' MW'],['Total in use',fmt(a.draw)+' MW'],['Needed at full speed',fmt(a.it*(1+a.overhead))+' MW']]],
+ water:['Why does the cloud need water?', 'Warm servers need cooling. Some systems let water evaporate to carry heat away. Dry coolers save water here but use more electricity. Each kL on the map is 1,000 litres.',[
+  ['Water used each day',Math.round(a.used*1000).toLocaleString('en-CA')+' L'],['Daily supply',Math.round(a.supply*1000).toLocaleString('en-CA')+' L'],['Heat at full speed',fmt(a.it)+' MW'],['Heat we can remove',fmt(a.cool)+' MW'],['Of that, dry cooling',fmt(a.dry)+' MW']]],
+ compute:['How much can you sell?', 'Compute is our game unit for computer work, like preparing video for streaming. '+salesExplanation(a),[
+  ['Server capacity',fmt(a.units)],['Internet connection limit',fmt(a.link)],['Can run',fmt(a.capacity)],['Reliability',fmt(a.reliability)+'%'],[a.client+' buys up to',a.demand],['Delivered to main customer',fmt(a.regular)],['Temporary job',fmt(a.task)],['Total sold',fmt(a.sold)]]],
+ happy:['Who benefits from this site?', 'Jobs and parks can win support. Fan noise near homes and heavy water use can cost it. The score is a game estimate. Click a home to hear one resident’s view. '+cityFor(state).priority,[
+  ['Public support',a.happy+'%'],['Local preferences',signed(a.reaction)],['Ongoing jobs',a.jobs],['Trust from decisions',signed(state.trust)],['Expansion votes',a.votes+' / 7'],['Expansion permit',state.permit?'Granted':'Pending']]]
  }[k];
- show(title,'<p>'+desc+'</p>'+rows(fields)+`<div class="choices">${k==='money'?action('taxes','Property tax & tax breaks',25,'primary'):''}${action('crew','Operations & people')+action('board','Meet the council')+action('sites','Manage sites')+action('report','Town report')+action('cut','Explore a server hall')+action('contracts','Compare contracts')}</div>`,'Operations · '+dateOf(state.month));
+ const links={money:action('taxes','Property tax & tax breaks',25,'primary'),happy:action('voices','Hear a local opinion','','primary')};
+ show(title,'<p>'+desc+'</p>'+rows(fields)+'<div class="choices">'+(links[k]||action('example','Try a change without spending money','','primary'))+
+ action('crew','Operations & people')+action('board','Meet the council')+action('sites','Manage sites')+action('report','Town report')+action('cut','Explore a server hall')+action('contracts','Compare contracts')+'</div>','Operations · '+dateOf(state.month));
 }
 const parts=[
- ['Power','Electricity comes through a substation. Batteries can bridge a brief interruption while the next supply takes over.'],
- ['Servers','Rows of computers process jobs. A busy rack draws electricity and releases nearly all of it as heat.'],
- ['Cooling','Fans move heat away from the racks. A cooling plant rejects it outside or routes some to nearby buildings.'],
- ['Fibre','Fibre links carry requests in and results out. More racks won’t help when this link is full.']
+ ['Power','When you press Play on a movie, computers somewhere need electricity. A substation changes the voltage from the grid. Backup batteries can bridge a brief power cut.'],
+ ['Servers','A rack is a cabinet full of computers called servers. When you press Play, a server finds the video and sends it to you in small pieces. Even a server waiting for the next viewer uses power.'],
+ ['Cooling','Like a warm laptop, busy servers give off heat. Fans carry it away from the racks. Outside, a cooling system can release that heat into the air or send it to a nearby building.'],
+ ['Fibre','Your request travels to the server. Video travels back. Fibre cables carry data as pulses of light. A busy link can leave your movie buffering even when the servers have room.']
 ];
 function cut(i=1){
  const colors=['#ffd052','#6be9b4','#53ceff','#cdabff'],c=n=>n===i?colors[n]:'#7790a0';
@@ -175,7 +192,7 @@ function cut(i=1){
  <g transform="translate(42 74)"><rect width="46" height="66" rx="5" fill="${c(0)}"/><path d="M28 9 9 36H21L17 56 38 27H24Z" fill="#1c3344"/></g>
  ${racks}
  ${[0,1].map(j=>`<g transform="translate(${350+j*40} ${43+j*18})"><rect width="48" height="75" rx="9" fill="#233847"/><circle cx="24" cy="26" r="19" stroke="${c(2)}" fill="none" stroke-width="3"/><path d="M24 10V42M8 26H40M6 57H42M6 65H42" stroke="${c(2)}" stroke-width="5"/></g>`).join('')}
- <path d="M345 106Q313 177 222 184M211 176 222 184 214 193" stroke="${c(2)}" fill="none" stroke-width="5"/>`,470,230)}</div><div class="tabs">${parts.map(([label],n)=>action('cut',label,n,i===n?'primary':'')).join('')}</div><p>${parts[i][1]}</p>`,'Field guide · Select a system');
+ <path d="M345 106Q313 177 222 184M211 176 222 184 214 193" stroke="${c(2)}" fill="none" stroke-width="5"/>`,470,230)}</div><div class="tabs">${parts.map(([label],n)=>action('cut',label,n,i===n?'primary':'')).join('')}</div><p>${parts[i][1]}</p><div class="choices">${action('example','See what a new customer changes')+action('book','Field guide')}</div>`,'Field guide · Select a system');
 }
 function report(title='Campus goals'){
  const s=state;
@@ -215,17 +232,46 @@ function advance(){
  dispatchMonth(result);
  if(!locked)save();
 }
+function example(i=0){
+ const before=exampleSite(i),after=exampleSite(i+1);
+ const lessons=[
+  ['Add a hall','Will more servers earn more?', 'The library buys up to 12 units. A second hall doubles capacity, but most of the extra servers sit idle. You still pay for electricity, upkeep and tax.'],
+  ['Stream video','What happens when you press Play?', 'Maple Streaming can sell to more viewers. It rents the same two halls the library used. Busier servers earn more money and give off more heat, so cooling uses more water.'],
+  ['Cool with air','Can we save water?', 'Adding a dry cooler lets fans handle all the heat on this mild day. They use more power and make noise near homes. On a hot day the water system may need to help again.']
+ ];
+ const [,question,answer]=lessons[i];
+ const line=(label,format)=>`<tr><th scope="row">${label}</th><td>${format(before)}</td><td>${format(after)}</td></tr>`;
+ const price=i===1?0:catalog[i===0?'hall':'dry'][1];
+ show(question,`<div class="tabs compareTabs">${lessons.map(([name],n)=>action('example',name,n,n===i?'primary':'')).join('')}</div>
+ <p>${answer}</p>
+ <table class="compare"><thead><tr><th>Same month</th><th>Before</th><th>After</th></tr></thead><tbody>
+ ${line('Compute sold',a=>fmt(a.sold))}${line('Power (MW)',a=>fmt(a.draw))}
+ ${line('Litres/day on site',a=>Math.round(a.used*1000).toLocaleString('en-CA'))}
+ ${line('Ongoing jobs',a=>a.jobs)}${line('Public support',a=>a.happy+'%')}
+ ${line('Profit/month',a=>'$'+a.profit.toFixed(2)+'M')}</tbody></table>
+ <p>${price?'Building costs $'+price+'M once, separate from monthly profit.':'Switching customers costs nothing in this game.'}</p>
+ <small>Standard mode · Maplewick in March. These are game estimates. Your company and saves stay untouched.</small>
+ <div class="choices">${action('book','Back to field guide')+action('close','Back to town','','primary')}</div>`,'Try a change · Example only');
+}
 function guide(){
- show('Too Big to Cool',`${person(0)}<div class="choices">${action('tutorial','Replay the crash course · Practice mode','','primary')}</div><p>Grow a small cloud business in Maplewick. The library already rents your first servers. Build a hall, let it open, then sign a bigger customer.</p>
- <p><b>Follow the advisor.</b> ${goalText(state.mode)} A third server level triggers the expansion vote. Get the permit and resolve council and zoning promises. Select Goals on the map to track your progress.</p>
- <p><b>Operations & people.</b> Click a building for its condition and service log. Routine work and hiring are automatic. After three operating months you can retrofit core equipment. Use the crew button under your advisor to train staff, see faults and review other campuses.</p>
- <p><b>Inbox.</b> One new request at a time across all sites. Ignore it without penalty. A gold border means one month left. Priority jobs reserve compute before your main contract. Off-peak work uses spare capacity. News and council bulletins take effect automatically. The advisor flags promises due within two months, even at another site. Click the envelope to review effects.</p>
- <p><b>Buy land.</b> Open Sites to compare campuses or click a sale sign for a single parcel. Each city has its own zoning rules and residents’ priorities. Click Happiness for local feedback. Click a pedestrian or home with no tool selected to read a neighbour’s thoughts. Local voices also works on small screens. Money and time are shared. Open Cash or Company to see property taxes and request a tax break from council.</p>
- ${cityNote(state)}
- <p><b>Explore the town.</b> Select a building to upgrade or pause it. Tap a top number to see what affects it. Use the stacked layers to see power, water, compute, happiness or equipment condition. Lot labels show direct contributions. Power draw includes cooling. Happiness also depends on town-wide conditions. Press Esc to close the overlay.</p>
- <p>Drag to pan · Scroll to zoom · R to rotate · Space to pause or resume · Esc to cancel. You can inspect and build while paused. Press play when you’re ready.</p>
- <div class="choices">${action('cut','Look inside a server hall','','primary')+action('report','View goals')+action('more','Browse buildings')}</div>
- <small>All cities, laws and characters are fictional. Construction takes one month. Costs, jobs and resource use are illustrative.</small>`,'Field guide');
+ show('Too Big to Cool',`${person(0)}<p>When you stream a movie, a computer somewhere sends it to your screen. A data centre can house thousands of these computers. In this game you rent out their work, measured in units called compute.</p>
+ <div class="choices">${action('tutorial','Replay the crash course · Practice mode','','primary')+action('cut','Look inside a server hall')+action('example','Try a change without spending money')}</div>
+ <details open><summary>What should I do first?</summary><p>The library already rents your servers. Build a second hall, wait one month, then compare customers in Contracts. Tap any number along the top to see what affects it.</p>
+ <p>${goalText(state.mode)} Three server levels trigger an expansion vote. Two halls with one upgraded to level two also count. Select Goals to check progress and promises.</p></details>
+ <details><summary>How does a site get built?</summary><p>First, check whether the city allows a data centre on that land. That’s zoning. Ask the electricity and water providers what they can supply and arrange a fibre internet connection.</p>
+ <p>Next, build the hall, wire in power and backup batteries, and install cooling and racks of servers. Before serving customers, teams test what happens when equipment fails. Here, your starter site has those connections and the crew handles testing.</p></details>
+ <details><summary>What keeps customers online?</summary><p>When a part fails, a spare can keep work moving. Click a building to see its condition and service history. Crews handle upkeep and repairs automatically. After three operating months you can retrofit equipment by improving it in place.</p>
+ <p>Open Operations & people below the advisor to train staff. Use the Condition overlay to find equipment under repair.</p></details>
+ <details><summary>Should I accept another job?</summary><p>Compare the forecast with the amount you promised your main customer. Priority jobs go first. Off-peak jobs use spare capacity and pay less. Unanswered offers expire without a penalty.</p>
+ <p>The envelope covers every site. A gold border means one month left. News takes effect automatically. Review active effects in the inbox.</p></details>
+ <details><summary>What does the town get?</summary><p>Construction brings temporary work. The job counter shows ongoing roles. Property tax can pay for services. A tax break saves you money and leaves the city less to spend.</p>
+ <p>Fans can disturb sleep and cooling can compete with other water users. Click a home or pedestrian, or open Local voices. Even neighbours on the same street can disagree.</p>
+ <p>Before a vote, ask how many jobs stay after construction, who pays for new power lines and how much water the site needs in summer. Click councillors’ faces to hear their priorities.</p>
+ <p>Open Sites to compare land and councils. Money and time are shared. The advisor flags promises due within two months across all sites.</p>${cityNote(state)}</details>
+ <details><summary>What does the game simplify?</summary><p>One month stands in for construction and testing. Real projects can take years. Here, a single reliability percentage reduces sales. Actual outages vary in length and who they affect.</p>
+ <p>The water meter counts water used on site. Electricity generation and chip manufacturing can use water elsewhere. The profit figure leaves out costs such as financing. Prices, city rules, votes and jobs are fictional.</p></details>
+ <details><summary>Map and controls</summary><p>Drag to pan · Scroll to zoom · R to rotate · Space to pause or resume · Esc to cancel. You can build while paused. Select the stacked layers for power, water, compute, happiness or equipment condition.</p></details>
+ <div class="choices">${action('report','View goals')+action('more','Browse buildings')}</div>`,'Field guide');
 }
 function save(slot='auto'){
  if(practice)return false;
@@ -313,6 +359,7 @@ document.addEventListener('click',e=>{
  case 'fold':mini=!mini;hud();break;
  case 'settings':settings();break;
  case 'book':guide();break;
+ case 'example':example(i);break;
  case 'cut':cut(k===''?1:i);break;
  case 'report':report();break;
  case 'metric':metric(k);break;

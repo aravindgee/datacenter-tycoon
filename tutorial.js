@@ -2,19 +2,19 @@
 let tourStep=0,practice=null;
 const lessons=[
  null,
- ['Pick a server hall','Click Server hall in the bottom bar. Each hall adds 10 units of computing power to rent out.','#tools [data-n="hall"]',()=>chooseTool('hall')],
+ ['Pick a server hall','Servers are computers that do work for customers. We call that work “compute”. Click Server hall below to add 10 units.','#tools [data-n="hall"]',()=>chooseTool('hall')],
  ['Place the hall','Click the yellow arrow. You already own this lot, so there’s no land charge.','#plotMarker',()=>selectLot(tutorialLot)],
- ['Open for business','Construction takes one month. Click Next month to open the hall. The clock stays paused.','#task [data-do="skip"]',()=>advance()],
- ['Find a bigger customer','You have 20 compute. The library only buys 12. Click Contracts in the bottom bar.','#tools [data-do="contracts"]',()=>contracts()],
- ['Sign a contract','Choose Maple Streaming. You can deliver its minimum of 18 compute.','#inside [data-do="deal"][data-n="1"]',()=>sign(1)],
- ['Scout the next site','You’re selling 19.4 compute. Click Sites under the date to see what land costs. Looking is free.','#siteButton',()=>siteHub()],
- ['Ready to play','Sites share cash and time. Each has its own zoning vote and taxes. Check Goals for targets. Your advisor flags promises due within two months.','#inside [data-do="tourNext"]',()=>{closePanel();advance()},'Try inbox & crew · +1 month'],
+ ['Open for business','Servers need power, cooling and internet. This site has all three. Click Next month to open the hall.','#task [data-do="skip"]',()=>advance()],
+ ['Find a bigger customer','You built 20 units. The library buys up to 12. Idle computers still cost money. Click Contracts below.','#tools [data-do="contracts"]',()=>contracts()],
+ ['Sign a contract','Choose Maple Streaming. At 97% reliability you can deliver 19.4 of your 20 units. That covers the 18 you must deliver to avoid a fee.','#inside [data-do="deal"][data-n="1"]',()=>sign(1)],
+ ['Scout the next site','Maple pays you to help stream videos. Click Sites under the date to compare land prices. Looking is free.','#siteButton',()=>siteHub()],
+ ['Ready to play','Sites share cash and time. Zoning is council’s permission to use land for a data centre. Each city sets its own taxes. Check Goals for targets. Your advisor flags promises due within two months.','#inside [data-do="tourNext"]',()=>{closePanel();advance()},'Try inbox & crew · +1 month'],
  ['Check the envelope','Open Inbox. It covers every site. News takes effect automatically. Requests are your choice.','#mailButton',()=>inbox()],
- ['Read the offer','Open the training request. It’s safe to look. A gold inbox border means one month left to reply.','#inside [data-do="letter"]',b=>openLetter(b.dataset.n)],
+ ['Read the offer','A customer wants your computers to teach an AI from examples. Open the request to see the trade-off. A gold inbox border means one month left to reply.','#inside [data-do="letter"]',b=>openLetter(b.dataset.n)],
  ['Protect the main contract','Priority leaves Maple just 13.4 of the 18 compute you promised. Off-peak uses spare servers, and yours are full. You can let the offer expire for free.','#inside [data-do="tourNext"]',()=>closePanel(),'Leave unanswered'],
  ['Meet the crew','Click Operations & people. Hiring and upkeep are automatic. Crews fix faults for free next month.','#task [data-do="crew"]',()=>crewPage()],
  ['Check the team','Drills build skills and relief shifts lift morale. Both are optional. Open your new hall’s record to check its condition.','#inside [data-do="tourNext"]',()=>assetPage(tutorialLot),'Inspect server hall · Lot '+(tutorialLot+1)],
- ['Keep it running','After three operating months, a retrofit adds capacity and protects against minor faults. Click any building to inspect it again, or use the Condition overlay.','#inside [data-do="endTour"]',()=>endTour()]
+ ['Keep it running','After three working months, you can improve this hall in place. This retrofit adds capacity and protects against minor faults. Click any building to inspect it again, or use the Condition overlay.','#inside [data-do="endTour"]',()=>endTour()]
 ];
 function updateMarker(){
  const mark=document.querySelector('#plotMarker');

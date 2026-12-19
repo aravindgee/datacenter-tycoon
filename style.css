@@ -197,6 +197,17 @@ summary{font-weight:bold;cursor:pointer;color:#097560}details{font-size:14px}
  .mapping #tools strong{font-size:25px}
 }
 
+/* Field guide */
+#inside:has([data-do="tutorial"]) details{border-top:1px solid #d9e3df;padding:10px 0}
+.compareTabs{grid-template-columns:repeat(3,1fr)}
+.compare{width:100%;border-collapse:collapse;font-size:14px;text-align:right;font-variant-numeric:tabular-nums}
+.compare th,.compare td{padding:7px 4px;border-bottom:1px solid #d9e3df}
+.compare th:first-child{text-align:left}
+.compare thead,.compare tr:last-child{background:#e2ecea}
+.compare tbody th{font-weight:normal}
+.compare td:last-child{font-weight:bold;color:#086351}
+@media(max-width:380px){.compare{font-size:12px}.compare th,.compare td{padding:6px 2px}}
+
 /* New companies and campus goals */
 .difficulty{display:grid;grid-template-columns:repeat(3,1fr);gap:5px}
 .difficulty button{border-radius:12px;background:#e2ecea;padding:12px 3px;font-size:14px}

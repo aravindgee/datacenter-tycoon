@@ -64,7 +64,7 @@ function openLetter(ref){
   const warning=firm.task+.0001<r.units?'Too little capacity to finish each batch.':firm.regular<metrics.pledge?
    'Priority would miss '+metrics.client+'’s minimum of '+metrics.pledge+'.':firm.regular<metrics.regular?
    'Priority would divert '+fmt(metrics.regular-firm.regular)+' compute from '+metrics.client+'.':'Spare capacity covers this job.';
-  terms=rows([['Requested',r.units+' compute × '+r.months+' months'],['Full value',money(r.units*r.rate*r.months)],['Missed batch fee',s.mode?money(r.fine)+'/month':'Waived on Easy']])+
+  terms=rows([['Requested',r.units+' compute × '+r.months+' months'],['Total pay at full delivery',money(r.units*r.rate*r.months)],['Fee for missing the job target',s.mode?money(r.fine)+'/month':'Waived on Easy']])+
    (s.desk.job?jobSummary(s)+'<p>Only one temporary job per campus. Check back after it ends.</p>':
     '<p class="note">'+warning+(spare.task?'':' No spare capacity for off-peak work.')+'</p>');
   buttons=[firm,spare].map((a,k)=>option(k?'flex':'accept',
@@ -72,7 +72,7 @@ function openLetter(ref){
  }
  show(r.title,person(r.person,r.from)+'<blockquote>“'+r.pitch+'”</blockquote>'+terms+due+
   '<div class="choices">'+buttons+'<div class="mailFoot">'+option('decline','Decline politely')+back+'</div>'+'</div>'+
-  (r.cost?'':'<small>Forecast based on current capacity. Off-peak work only uses idle servers. You earn revenue on delivered compute.</small>'),label);
+  (r.cost?'':'<small>Priority puts this job ahead of your main customer. Off-peak uses only spare servers. Total pay covers the whole job. The profit change shown is per month at current capacity.</small>'),label);
 }
 function answer(ref){
  const [index,key]=ref.split('-'),m=state.desk.mail[index];

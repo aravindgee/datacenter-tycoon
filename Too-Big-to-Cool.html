@@ -1,4 +1,4 @@
-<!doctype html><html lang="en"><head><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; base-uri 'none'; form-action 'none'; connect-src 'none'; img-src data:; script-src 'sha256-YObGe92ZTVPgnds7ataSq4ojUh8Ur5HCxtgou9Une30='; style-src 'sha256-gR02ZscN1xInsnX9nf1I+v17UWKQ2F7uOXJ1n5mQPxI='"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Data Center Tycoon • Too Big to Cool</title><style>*{box-sizing:border-box}
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; base-uri 'none'; form-action 'none'; connect-src 'none'; img-src data:; script-src 'sha256-IcSqLpETwayYAG047g+B8YAi5TviFafW2xHmmI2m4Vc='; style-src 'sha256-zXlFDO8nJ9aVxtWlM7Ok/7MlgGTfTzFkvGYvakz/JX8='"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Data Center Tycoon • Too Big to Cool</title><style>*{box-sizing:border-box}
 :root{--navy:#12273a;--soft:#294257;--mint:#67edbd;--yellow:#ffcf61;--paper:#fffdf3;--shadow:0 5px 0 #13283c35,0 10px 25px #13283c36;--top:80px;--dock:106px}
 body{margin:0;overflow:hidden;background:#baded8;color:var(--navy);font:15px/1.38 "Trebuchet MS",Arial,sans-serif;user-select:none}
 button{cursor:pointer;color:inherit;background:transparent;font:inherit;font-weight:bold;border:none;padding:0;transition:background .15s,transform .15s}
@@ -202,7 +202,14 @@ summary{font-weight:bold;cursor:pointer;color:#097560}details{font-size:14px}
 .difficulty button{border-radius:12px;background:#e2ecea;padding:12px 3px;font-size:14px}
 .difficulty small{font-weight:normal}
 .difficulty button[aria-pressed=true]{background:var(--mint);box-shadow:inset 0 0 0 2px #16886c}
-.modeCost{text-align:center;font-size:14px}
+.cardBudget{display:none}
+.modeCost{text-align:center;font-size:13px}
+@media(max-width:540px){
+ .difficulty button{display:grid;grid-row:span 3;grid-template-rows:subgrid;align-items:center;row-gap:3px;padding:9px 3px}
+ .cardBudget{display:block;align-self:start;text-wrap:balance}
+ .startBudget{display:none}
+ .modeCost{font-size:12px}
+}
 .mission{border-radius:16px;padding:16px 18px;background:var(--navy);color:white}
 .mission>b,.goalHead strong{color:var(--mint)}
 .mission p{font-size:14px;color:#f1f6fe;margin:8px 0 0}
@@ -223,7 +230,7 @@ summary{font-weight:bold;cursor:pointer;color:#097560}details{font-size:14px}
  .mission{padding:13px}.mission p,.goalRow{font-size:13px}
  .mission small,.goalRow small{font-size:12px}
  .goalRow{gap:6px}.goalRow span{width:18px;height:18px}
- .goalHead{font-size:13px}.modeCost{font-size:13px}
+ .goalHead{font-size:13px}
 }
 
 .taxSaving{display:inline;color:#08745c}
@@ -80747,11 +80754,13 @@ function welcome(){
 function companySetup(mode,launch=false){
  const back=launch&&(loadSave('auto')||loadSave('manual'));
  const g=targets[mode];
+ const budgets=['$200M','$90M','$70M'];
+ const costs=['Free builds, no job fees','Standard costs','+23% upkeep'];
  const cards=modes.map((name,i)=>`<button data-do="difficulty" data-n="${i}" aria-pressed="${mode===i}">
-  <small>${['Easy','Standard','Hard'][i]}</small>${name}</button>`).join('');
+  <small>${['Easy','Standard','Hard'][i]}</small><span>${name}</span><small class="cardBudget">${budgets[i]} start<br>${costs[i]}</small></button>`).join('');
  const figures=[['compute',g.sold,'Compute sold'],['money','$'+g.profit+'M','Profit / month'],['happy',g.happy+'%','Happiness']];
  show('Build a data centre empire',`<div class="difficulty" role="group" aria-label="Difficulty">${cards}</div>
- <p class="modeCost">${['$200M to start · Free builds and no temporary job fees','$90M to start · Standard costs','$70M to start · 23% higher upkeep'][mode]} · Up to ${12/requestInterval[mode]} requests/year · ${5-mode} months to reply</p>
+ <p class="modeCost"><span class="startBudget">${budgets[mode]} start · ${costs[mode]} · </span>Up to ${12/requestInterval[mode]} requests/yr · ${5-mode} months to reply</p>
  <div class="mission"><b>Your goal · ${modes[mode]}</b>
  <p>Run one campus for at least <b>${g.months} months</b>. Meet all three targets together at month end.</p>
  <div>${figures.map(([symbol,n,label])=>'<div>'+icon(symbol)+'<strong>'+n+'</strong><small>'+label+'</small></div>').join('')}</div>

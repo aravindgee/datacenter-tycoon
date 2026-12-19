@@ -14,11 +14,13 @@ function welcome(){
 function companySetup(mode,launch=false){
  const back=launch&&(loadSave('auto')||loadSave('manual'));
  const g=targets[mode];
+ const budgets=['$200M','$90M','$70M'];
+ const costs=['Free builds, no job fees','Standard costs','+23% upkeep'];
  const cards=modes.map((name,i)=>`<button data-do="difficulty" data-n="${i}" aria-pressed="${mode===i}">
-  <small>${['Easy','Standard','Hard'][i]}</small>${name}</button>`).join('');
+  <small>${['Easy','Standard','Hard'][i]}</small><span>${name}</span><small class="cardBudget">${budgets[i]} start<br>${costs[i]}</small></button>`).join('');
  const figures=[['compute',g.sold,'Compute sold'],['money','$'+g.profit+'M','Profit / month'],['happy',g.happy+'%','Happiness']];
  show('Build a data centre empire',`<div class="difficulty" role="group" aria-label="Difficulty">${cards}</div>
- <p class="modeCost">${['$200M to start · Free builds and no temporary job fees','$90M to start · Standard costs','$70M to start · 23% higher upkeep'][mode]} · Up to ${12/requestInterval[mode]} requests/year · ${5-mode} months to reply</p>
+ <p class="modeCost"><span class="startBudget">${budgets[mode]} start · ${costs[mode]} · </span>Up to ${12/requestInterval[mode]} requests/yr · ${5-mode} months to reply</p>
  <div class="mission"><b>Your goal · ${modes[mode]}</b>
  <p>Run one campus for at least <b>${g.months} months</b>. Meet all three targets together at month end.</p>
  <div>${figures.map(([symbol,n,label])=>'<div>'+icon(symbol)+'<strong>'+n+'</strong><small>'+label+'</small></div>').join('')}</div>

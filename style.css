@@ -202,7 +202,14 @@ summary{font-weight:bold;cursor:pointer;color:#097560}details{font-size:14px}
 .difficulty button{border-radius:12px;background:#e2ecea;padding:12px 3px;font-size:14px}
 .difficulty small{font-weight:normal}
 .difficulty button[aria-pressed=true]{background:var(--mint);box-shadow:inset 0 0 0 2px #16886c}
-.modeCost{text-align:center;font-size:14px}
+.cardBudget{display:none}
+.modeCost{text-align:center;font-size:13px}
+@media(max-width:540px){
+ .difficulty button{display:grid;grid-row:span 3;grid-template-rows:subgrid;align-items:center;row-gap:3px;padding:9px 3px}
+ .cardBudget{display:block;align-self:start;text-wrap:balance}
+ .startBudget{display:none}
+ .modeCost{font-size:12px}
+}
 .mission{border-radius:16px;padding:16px 18px;background:var(--navy);color:white}
 .mission>b,.goalHead strong{color:var(--mint)}
 .mission p{font-size:14px;color:#f1f6fe;margin:8px 0 0}
@@ -223,7 +230,7 @@ summary{font-weight:bold;cursor:pointer;color:#097560}details{font-size:14px}
  .mission{padding:13px}.mission p,.goalRow{font-size:13px}
  .mission small,.goalRow small{font-size:12px}
  .goalRow{gap:6px}.goalRow span{width:18px;height:18px}
- .goalHead{font-size:13px}.modeCost{font-size:13px}
+ .goalHead{font-size:13px}
 }
 
 .taxSaving{display:inline;color:#08745c}

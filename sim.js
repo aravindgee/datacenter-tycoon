@@ -326,7 +326,6 @@ function monthEnd(s){
   return {location:c.location,result:settle(c,a,s.crew)};
  });
  runOperations(s,reports);
- distributeMail(s);
  if(s.cash<0&&s.mode)return 'broke';
  // Resolve hearings even when construction finished on a different map.
  const remote=results.find(r=>r.result==='zoning')||results.find(r=>r.result==='council')||results.find(r=>r.result==='win');
@@ -334,5 +333,6 @@ function monthEnd(s){
   if(remote.location!==s.location)visit(s,remote.location);
   return remote.result;
  }
+ distributeMail(s);
  return results[0].result;
 }

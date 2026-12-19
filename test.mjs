@@ -27,7 +27,7 @@ assert(compute(s).votes>=4);
 assert(compute(s).lack.includes('fibre'));
 s.permit=true;s.promise={k:'school',due:8};
 for(const [i,k] of [[3,'fiber'],[6,'grid'],[9,'school'],[12,'wet'],[15,'water']])assert(place(s,i,k));
-monthEnd(s);assert(s.desk.mail.some(m=>m.kind==='story'));
+monthEnd(s);assert.equal(s.desk.mail.length,0,'The council hearing took priority over the first offer');
 assert.equal(compute(s).capacity,30);
 while(s.cash<42)monthEnd(s);
 assert(place(s,16,'hall')&&place(s,18,'hall'));
@@ -495,9 +495,11 @@ for(const mode of [0,1,2]){
  assert(during.profit>before.profit);
  while(t.month<6)monthEnd(t);
  assert(!t.desk.job&&t.effects.some(f=>f.key==='price'));
+ const placementMonth=[14,10,8][mode];
+ while(t.month<placementMonth)monthEnd(t);
  const college=t.desk.mail.find(e=>e.id==='apprentices');
  assert(takeRequest(t,college,'accept'));
- while(t.month<10)monthEnd(t);
+ while(t.month<placementMonth+4)monthEnd(t);
  assert(t.effects.some(f=>f.key==='uptime'));
  assert(t.desk.mail.every(e=>e.due>t.month));
 }
@@ -546,7 +548,7 @@ for(const mode of [0,1,2]){
  for(let n=0;n<100;n++){
   monthEnd(idle);
   assert(idle.cash>0&&compute(idle).profit>0);
-  assert(idle.desk.mail.length<=3);
+  assert(idle.desk.mail.length<=1);
  }
  const outage=fresh(mode);monthEnd(outage);monthEnd(outage);
  assert(takeRequest(outage,outage.desk.mail[0],'accept'));
@@ -554,26 +556,85 @@ for(const mode of [0,1,2]){
  assert.equal(compute(outage).shortfall,mode?requests.model.fine:0);
 }
 console.log('All three starting campuses stay profitable through 100 ignored months. Easy protects missed batches.');
-const portfolio=fresh(0);
-for(let i=1;i<locations.length;i++){
- assert(acquire(portfolio,i));portfolio.zone.approved=true;
-}
-const recipients=new Set();
-for(let year=0;year<3;year++){
- let letters=0;
- for(let m=0;m<12;m++){
-  visit(portfolio,m%5);
-  monthEnd(portfolio);
-  for(const c of [portfolio,...portfolio.other]){
-   for(const item of c.desk.mail)if(item.at===portfolio.month){
-    recipients.add(c.location);letters++;
-   }
+// Run the real dispatcher without a browser. Leave every optional request alone.
+const pacing=new Function('const fmt=n=>+n.toFixed(1);'+source+'\n'+readFileSync(new URL('inbox.js',import.meta.url),'utf8')+`
+ let state,channel;
+ const modal={open:false},tourStep=0;
+ hideBanner=()=>{};
+ announce=(kind,line,link='inbox')=>channel=link;
+ return {urgentPromise,dispatch(s,result){
+  state=s;channel=null;dispatchMonth(result);return channel;
+ }};
+`)();
+for(const mode of [0,1,2])for(const multi of [false,true]){
+ const portfolio=fresh(mode);
+ if(multi){
+  portfolio.cash=500;
+  for(let i=1;i<locations.length;i++){
+   assert(acquire(portfolio,i));portfolio.zone.approved=true;
   }
  }
- assert.equal(letters,6);
+ const recipients=new Set();
+ let last=false,banners=0,stories=0;
+ for(let year=0;year<3;year++){
+  let letters=0,skipped=0;
+  for(let m=0;m<12;m++){
+   if(multi)visit(portfolio,m%5);
+   const result=monthEnd(portfolio),channel=pacing.dispatch(portfolio,result);
+   if(channel){
+    assert(!last||channel==='crew');
+    banners++;
+   }
+   last=!!channel;
+   const all=[portfolio,...portfolio.other];
+   const mail=all.flatMap(c=>c.desk.mail);
+   assert(mail.length<=1);
+   if(portfolio.crew.bulletin?.held===false){
+    assert.equal(channel,'crew');
+    assert(!mail.some(m=>m.at===portfolio.month));
+    if((portfolio.month-2)%[6,4,3][mode]===0)skipped++;
+   }
+   for(const c of all)for(const item of c.desk.mail)if(item.at===portfolio.month){
+    recipients.add(c.location);letters++;
+    if(item.kind==='story')stories++;
+   }
+  }
+  assert.equal(letters+skipped,mode+2);
+ }
+ assert.equal(recipients.size,multi?locations.length:1);
+ assert(stories>=3&&banners>0&&banners<=15);
+ console.log('36 months, mode',mode,'sites',recipients.size,'banner months',banners);
 }
-assert.equal(recipients.size,locations.length);
-console.log('Six requests per company year, covering all five operating campuses.');
+const hearingMonth=fresh();
+assert(place(hearingMonth,14,'hall'));monthEnd(hearingMonth);
+assert(place(hearingMonth,13,'hall'));
+assert.equal(monthEnd(hearingMonth),'council');
+assert.equal(hearingMonth.desk.mail.length,0);
+assert.equal(pacing.dispatch(hearingMonth,'council'),null);
+const busy=fresh(2);
+for(let i=0;i<4;i++)monthEnd(busy);
+assert(takeRequest(busy,busy.desk.mail[0],'accept'));
+monthEnd(busy);
+assert(busy.desk.job&&!busy.desk.mail.length,'No new requests while a job is active');
+const overdue=fresh();
+assert(acquire(overdue,1));overdue.zone.approved=true;
+overdue.zone.due=4;overdue.zone.baseline=20;
+assert(visit(overdue,0));
+monthEnd(overdue);monthEnd(overdue);
+assert.equal(pacing.urgentPromise(overdue).site.location,1);
+assert.equal(overdue.desk.mail.length,0);
+overdue.promise={k:'school',due:3};
+assert.equal(pacing.urgentPromise(overdue).site,overdue);
+assert(place(overdue,tutorialLot,'school'));
+assert.equal(pacing.urgentPromise(overdue).site.location,1);
+const oldMail=fresh();
+oldMail.desk.mail.push(...['school','clinic'].map(id=>({kind:'offer',id,due:5,at:0,read:false})));
+monthEnd(oldMail);monthEnd(oldMail);
+assert.deepEqual(oldMail.desk.mail.map(m=>m.id),['school','clinic']);
+while(oldMail.month<6)monthEnd(oldMail);
+assert.equal(oldMail.desk.mail.length,1);
+assert.equal(oldMail.desk.mail[0].kind,'story');
+console.log('Passed company-wide pacing, busy periods, remote promises and overlapping legacy requests.');
 
 // A service ticket is local. Its outcome and the people who respond are shared.
 const ops=new Function('const fmt=n=>+n.toFixed(1);'+source+
@@ -593,9 +654,11 @@ assert.equal(layerMark(drill,compute(drill),7,'care').kind,2);
 ops.startIncident(drill,drill,7,false);
 assert.equal(drill.sites[7].care.fault,null);
 assert(drill.crew.bulletin.held);
+assert.equal(pacing.dispatch(drill,''),null);
 const serviceTown=fresh();
 ops.startIncident(serviceTown,serviceTown,7,false);
 assert.equal(compute(serviceTown).units,9);
+assert.equal(pacing.dispatch(serviceTown,''),'crew');
 assert.equal(layerMark(serviceTown,compute(serviceTown),7,'care').kind,1);
 monthEnd(serviceTown);
 assert.equal(compute(serviceTown).units,10);
@@ -641,11 +704,11 @@ assert(skilled.sites[4].care.fault);
 assert(Object.keys(ops.staffEffects).every(label=>cases.some(c=>c.slice(3,6).some(a=>a[0]===label))));
 const graduate=fresh();
 place(graduate,14,'school');
-while(graduate.month<6)monthEnd(graduate);
+while(graduate.month<10)monthEnd(graduate);
 assert(graduate.crew.skills>40);
 const beforeClass=graduate.crew.skills;
 assert(takeRequest(graduate,graduate.desk.mail.find(m=>m.id==='apprentices'),'accept'));
-while(graduate.month<10)monthEnd(graduate);
+while(graduate.month<14)monthEnd(graduate);
 assert(graduate.crew.skills>=beforeClass+10);
 const rep=fresh();rep.crew.reputation=70;
 while(rep.month<11)monthEnd(rep);

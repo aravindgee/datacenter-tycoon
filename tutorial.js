@@ -2,12 +2,19 @@
 let tourStep=0,practice=null;
 const lessons=[
  null,
- ['Pick a server hall','Click Server hall in the bottom bar. Each hall adds 10 units of computing power to rent out.','#tools [data-n="hall"]'],
- ['Place the hall','Click the yellow arrow on the map. This lot is already yours, so you only pay for the building.','#plotMarker'],
- ['Open for business','Construction takes one month. Click Next month to finish the hall. Time stays paused while you learn.','#task [data-do="skip"]'],
- ['Find a bigger customer','You have 20 compute. The library only buys 12. Click Contracts in the bottom bar.','#tools [data-do="contracts"]'],
- ['Sign a contract','Choose Maple Streaming. You can deliver its minimum of 18 compute.','#inside [data-do="deal"][data-n="1"]'],
- ['Scout the next site','You’re selling 19.4 compute. Click Sites under the date to see what land costs. Looking is free.','#siteButton']
+ ['Pick a server hall','Click Server hall in the bottom bar. Each hall adds 10 units of computing power to rent out.','#tools [data-n="hall"]',()=>chooseTool('hall')],
+ ['Place the hall','Click the yellow arrow. You already own this lot, so there’s no land charge.','#plotMarker',()=>selectLot(tutorialLot)],
+ ['Open for business','Construction takes one month. Click Next month to open the hall. The clock stays paused.','#task [data-do="skip"]',()=>advance()],
+ ['Find a bigger customer','You have 20 compute. The library only buys 12. Click Contracts in the bottom bar.','#tools [data-do="contracts"]',()=>contracts()],
+ ['Sign a contract','Choose Maple Streaming. You can deliver its minimum of 18 compute.','#inside [data-do="deal"][data-n="1"]',()=>sign(1)],
+ ['Scout the next site','You’re selling 19.4 compute. Click Sites under the date to see what land costs. Looking is free.','#siteButton',()=>siteHub()],
+ ['Ready to play','Sites share cash and time. Each has its own zoning vote and taxes. Check Goals for targets. Your advisor flags promises due within two months.','#inside [data-do="tourNext"]',()=>{closePanel();advance()},'Try inbox & crew · +1 month'],
+ ['Check the envelope','Open Inbox. It covers every site. News takes effect automatically. Requests are your choice.','#mailButton',()=>inbox()],
+ ['Read the offer','Open the training request. It’s safe to look. A gold inbox border means one month left to reply.','#inside [data-do="letter"]',b=>openLetter(b.dataset.n)],
+ ['Protect the main contract','Priority leaves Maple just 13.4 of the 18 compute you promised. Off-peak uses spare servers, and yours are full. You can let the offer expire for free.','#inside [data-do="tourNext"]',()=>closePanel(),'Leave unanswered'],
+ ['Meet the crew','Click Operations & people. Hiring and upkeep are automatic. Crews fix faults for free next month.','#task [data-do="crew"]',()=>crewPage()],
+ ['Check the team','Drills build skills and relief shifts lift morale. Both are optional. Open your new hall’s record to check its condition.','#inside [data-do="tourNext"]',()=>assetPage(tutorialLot),'Inspect server hall · Lot '+(tutorialLot+1)],
+ ['Keep it running','After three operating months, a retrofit adds capacity and protects against minor faults. Click any building to inspect it again, or use the Condition overlay.','#inside [data-do="endTour"]',()=>endTour()]
 ];
 function updateMarker(){
  const mark=document.querySelector('#plotMarker');
@@ -22,23 +29,33 @@ function lesson(n){
  $('#plotMarker').hidden=n!==2;
  document.body.classList.toggle('learning',!!n);
  if(!n)return;
- const [title,line,selector]=lessons[n];
- $('#task').innerHTML=person(0,(practice?'Practice':'Crash course')+' · '+n+' / 6')+
- '<h3>'+title+'</h3><p>'+line+'</p>'+(n===3?action('skip','Next month →','','primary'):'')+
- action('endTour',practice?'Return to my company':'Skip tutorial','','skipTour');
+ const [title,line,selector,,nextLabel]=lessons[n];
+ const finish=n===7||n===lessons.length-1;
+ const exit=action('endTour',practice?'Return to my company':finish?'Finish crash course':'Skip tutorial','',n===lessons.length-1?'primary':'skipTour');
+ const stage=n<=7?(practice?'Practice':'Crash course')+' · '+Math.min(n,6)+' / 6':'Inbox & crew · '+(n-7)+' / '+(lessons.length-8);
+ if(modal.open){
+  const next=nextLabel?action('tourNext',nextLabel,'','primary'):'';
+  inside.querySelector('h2').insertAdjacentHTML('afterend','<div class="lesson"><small>'+stage+'</small><b>'+title+'</b>'+line+'<div>'+next+exit+'</div></div>');
+  // Show real forecasts and records without letting a tour click spend money.
+  for(const b of inside.querySelectorAll('button'))if(!b.matches(selector+', [data-do="endTour"], [data-do="close"]'))b.disabled=true;
+ }else{
+  $('#task').innerHTML=person(0,stage)+'<h3>'+title+'</h3><p>'+line+'</p>'+
+   (n===3?action('skip','Next month →','','primary'):n===11?action('crew',crewShortcut(),'','crewShortcut'):'')+exit;
+ }
  if(n===2){resetView();updateMarker()}
- const target=$(selector);target.classList.add('highlight');
- if(n===5)target.scrollIntoView({block:'nearest'});
+ const target=$(selector);
+ target.classList.add('highlight');
+ if(modal.open)target.scrollIntoView({block:'nearest'});
 }
 function beginTour(replay=false){
  if(replay){
   practice={state,pace,elapsed,mini,welcome:!!inside.querySelector('[data-do="load"]')&&modal.open};
   state=fresh(state.mode);
  }
- pace=0;elapsed=0;mini=false;chooseTool(null);resetView();refresh(true);lesson(1);
+ hideBanner();pace=0;elapsed=0;mini=false;chooseTool(null);resetView();refresh(true);lesson(1);
 }
 function endTour(){
- const done=tourStep===6&&modal.open;
+ const done=tourStep>=7;
  lesson(0);chooseTool(null);
  if(practice){
   const fromWelcome=practice.welcome;
@@ -55,20 +72,12 @@ function tutorialClick(b){
  if(b.dataset.do==='endTour'){endTour();return true}
  if(b.dataset.do==='sound'||b.id==='goalsButton'||(b.dataset.do==='close'&&inside.querySelector('.goalsList')))return false;
  if(b.dataset.do==='close'){if(tourStep===5){closePanel();lesson(4)}else endTour();return true}
- if(b.dataset.do==='sites'&&tourStep===6){siteHub();return true}
- if(tourStep===6&&modal.open){
-  if(practice){endTour();return true}
-  lesson(0);
-  hud();save();return false;
- }
- if(!b.matches(lessons[tourStep][2])){
+ const step=tourStep,[,,selector,run]=lessons[step];
+ if(!b.matches(selector)){
   if(['book','settings'].includes(b.dataset.do)){endTour();return false}
   notice('Follow the gold outline, or skip the tutorial.');return true;
  }
- if(tourStep===1){chooseTool('hall');lesson(2)}
- else if(tourStep===2){selectLot(tutorialLot)}
- else if(tourStep===3){advance();lesson(4)}
- else if(tourStep===4){contracts();lesson(5)}
- else if(tourStep===5){sign(1);lesson(6)}
+ run(b);
+ if(tourStep===step)lesson(step+1);
  return true;
 }

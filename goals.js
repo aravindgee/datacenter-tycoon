@@ -18,7 +18,7 @@ function companySetup(mode,launch=false){
   <small>${['Easy','Standard','Hard'][i]}</small>${name}</button>`).join('');
  const figures=[['compute',g.sold,'Compute sold'],['money','$'+g.profit+'M','Profit / month'],['happy',g.happy+'%','Happiness']];
  show('Build a data centre empire',`<div class="difficulty" role="group" aria-label="Difficulty">${cards}</div>
- <p class="modeCost">${['$200M to start · Free builds and no temporary job fees','$90M to start · Standard costs','$70M to start · 23% higher upkeep'][mode]} · ${5-mode} months to answer requests</p>
+ <p class="modeCost">${['$200M to start · Free builds and no temporary job fees','$90M to start · Standard costs','$70M to start · 23% higher upkeep'][mode]} · Up to ${12/requestInterval[mode]} requests/year · ${5-mode} months to reply</p>
  <div class="mission"><b>Your goal · ${modes[mode]}</b>
  <p>Run one campus for at least <b>${g.months} months</b>. Meet all three targets together at month end.</p>
  <div>${figures.map(([symbol,n,label])=>'<div>'+icon(symbol)+'<strong>'+n+'</strong><small>'+label+'</small></div>').join('')}</div>

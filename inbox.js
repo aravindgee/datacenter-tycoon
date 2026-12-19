@@ -116,55 +116,47 @@ function renewalCard(){
   '<p>Government decision · No action required. The 5,000 m² cap stays until the next vote in '+dateOf((year+1)*12)+'. '+(quay?.desk.exempt?'Your exemption stands.':'Zoned campuses can buy a permanent exemption.')+'</p>'+
   '<div class="choices">'+(state.location===4?action('city','Review exemption'):'')+action('close','Continue','','primary')+'</div>','Glassport council · '+dateOf(year*12));
 }
-let bannerTimer,pendingDispatch;
-function resumeDispatch(){
- if(!pendingDispatch||modal.open)return;
- const {company,month,result}=pendingDispatch;
- pendingDispatch=null;
- if(state===company&&state.month===month)dispatchMonth(result);
-}
+let bannerTimer;
+const lastDispatch=new WeakMap();
 function hideBanner(){clearTimeout(bannerTimer);$('#dispatch').hidden=true}
 function announce(kind,line,link='inbox',style='mail'){
  hideBanner();
  const b=$('#dispatch');
  b.className=style;b.dataset.do=link;b.innerHTML='<small>'+kind+'</small><b>'+line+' ›</b>';b.hidden=false;
- const tones={mail:[660,990],news:[330,440,660],gov:[392,294,392],watch:[440,523],community:[523,659,784],ops:[494,370]};
+ const tones={mail:[660,990],news:[330,440,660],gov:[392,294,392],community:[523,659,784],ops:[494,370]};
  tones[style].forEach((hz,i)=>tone(hz,.16,.035,i*.115));
  bannerTimer=setTimeout(hideBanner,5200);
 }
 function dispatchMonth(result){
  hideBanner();
- pendingDispatch=null;
  if(tourStep)return;
- if(modal.open){
-  pendingDispatch={company:state,month:state.month,result};
+ const t=state.month;
+ // Leave the player a quiet month after a decision or bulletin. A delivery
+ // loss still deserves immediate attention while an early repair can help.
+ if(modal.open||(result&&result!=='report')||urgentPromise(state)){
+  lastDispatch.set(state,t);
   return;
  }
- const all=campuses(state),t=state.month;
- const bulletin=state.crew.bulletin;
- if(bulletin){
-  const c=all.find(v=>v.location===bulletin.location),lot=c.sites[bulletin.i];
-  if(systems[lot.type])return announce((bulletin.major?'Major incident':'Operations')+' · '+locations[c.location].name,
-   systems[lot.type][+bulletin.major]+' · '+bulletin.detail,'crew','ops');
+ const all=campuses(state),b=state.crew.bulletin;
+ const send=(...args)=>{lastDispatch.set(state,t);announce(...args)};
+ if(b&&!b.held){
+  const c=all.find(v=>v.location===b.location),lot=c.sites[b.i];
+  if(lot.care?.fault)return send((b.major?'Major incident':'Operations')+' · '+locations[c.location].name,
+   systems[lot.type][+b.major]+' · '+b.detail,'crew','ops');
  }
- if(t%12===0){
-  const quay=all.find(c=>c.location===4);
-  if(quay)return announce('Government bulletin · No action required','Glassport extends the cap another year','renewal','gov');
-  if(result==='report')return announce('Annual report · Year '+t/12,'Review goals and monthly profit','report','ops');
- }
- if(wireAt(t)&&all.some(c=>c.effects.some(e=>e.wire===t))){
-  return announce('Breaking news · No action required',wireAt(t)[1]+' · '+wireImpact(t),'broadcast','news');
- }
- if(wireAt(t+1))return announce('Developing · Next month',wireAt(t+1)[1]+' · '+wireImpact(t+1),'inbox','watch');
+ if(lastDispatch.get(state)>=t-1)return;
  const invite=launchInvite(state);
- if(invite?.at===t&&!invite.found)return announce('Visitor pass · '+locations[invite.location].name,'A supplier just booked your loading dock for a keynote','entry','community');
- const pending=all.flatMap(c=>c.desk.mail.map(m=>({c,m})));
- const fresh=pending.find(({m})=>m.at===t);
- if(fresh){
-  const {kind,title}=mailInfo(fresh.m);
+ if(invite?.at===t&&!invite.found)return send('Visitor pass · '+locations[invite.location].name,'A supplier just booked your loading dock for a keynote','entry','community');
+ const wire=wireAt(t);
+ const badNews=wire&&(wire[3]==='bill'?wire[4]>0:wire[4]<0);
+ const site=all.find(c=>c.desk.mail.some(m=>m.at===t));
+ if(site&&!badNews){
+  const {kind,title}=mailInfo(site.desk.mail.find(m=>m.at===t));
   const style={'Community request':'community','Internal operations':'ops','Government bulletin':'gov'}[kind]||'mail';
-  return announce(kind+' · Optional · '+locations[fresh.c.location].name,title,'inbox',style);
+  return send(kind+' · Optional · '+locations[site.location].name,title,'inbox',style);
  }
- const last=pending.find(({m})=>m.due===t+1);
- if(last)return announce('Last month to reply · Optional',mailInfo(last.m).title,'inbox','watch');
+ if(wire&&(state.mode||badNews)&&all.some(c=>c.effects.some(e=>e.wire===t)))
+  return send('Breaking news · No action required',wire[1]+' · '+wireImpact(t),'broadcast','news');
+ if(t%12===0&&all.some(c=>c.location===4&&!c.desk.exempt))
+  send('Government bulletin · No action required','Glassport extends the cap another year','renewal','gov');
 }

@@ -67,7 +67,9 @@ Expansion pledges differ by city. Maplewick wants a trade school, Reedhaven asks
 
 ## Your first year
 
-Choose **Start with the crash course** for a six-click tutorial. Follow the gold outline to select a server hall, place it, advance a month, compare customers, sign Maple Streaming and open **Sites**. These actions count toward your company. You can skip at any point. Select **? → Replay the crash course** for a practice run that leaves your company and saves intact.
+Choose **Start with the crash course** for a six-click tutorial. Follow the gold outline to select a server hall, place it, advance a month, compare customers, sign Maple Streaming and open **Sites**. Finish here or choose **Try inbox & crew** to advance one more month. Check why an AI training run would put the Maple contract at risk, leave it unanswered, meet the crew and inspect your new hall. The walkthrough leaves the offer open and makes no staffing or maintenance purchases.
+
+The first tutorial counts toward your company. You can skip at any point. Select **? → Replay the crash course** for a practice run that leaves your company and saves intact.
 
 1. Follow Wattson’s prompt and place a server hall on a light green parcel. A construction crew finishes it at the start of the next month. Select **Skip to next month** to speed things up.
 2. Compare **Contracts**. Each site serves one main customer and can take one temporary compute job alongside it. The library buys up to 12 compute. Once your second hall opens, check whether you can deliver Maple Streaming’s minimum of 18. Missing a minimum costs you money.
@@ -141,11 +143,23 @@ After zoning, open Signal Quay and choose **Sites → City rules → Permanent e
 | --- | --- |
 | [![Sam Alden requests spare capacity and the forecast shows how much the library will lose.](screenshots/training.jpg)](screenshots/training.jpg) | [![Livia Chao and Glassport council renew the temporary restriction by six votes to one.](screenshots/renewal.jpg)](screenshots/renewal.jpg) |
 
-The envelope opens **Inbox** for the entire company. Up to six new requests arrive per game year, rotating among eligible campuses. The badge counts unread requests and a gold border marks the last month to respond. Open requests stay available for five months on Easy, four on Standard and three on Hard. Ignore or decline them without penalty. Reading mail pauses time.
+The envelope opens **Inbox** for the entire company. The badge counts unread requests. A gold border means one month left to respond. Reading mail pauses time. Ignore or decline requests without penalty.
 
-- **Business and community requests** arrive in company month two and every four months thereafter. A priority job reserves compute ahead of your main customer. Compare the projected change in profit, including fees for missed deliveries. Easy waives temporary batch fees. Off-peak work earns 70% of the quoted rate and only uses idle capacity. Successful work and sponsorships can lead to follow-up benefits.
-- **Local stories** arrive in company month three and every four months thereafter. Each campus has a deck of 32 stories. One story slot a year favours workplace decisions when available. Local priorities give relevant voices triple weight. Each story offers three responses.
-- **Developing stories** give one month of warning. **Breaking news** affects operating sites automatically. Select the bulletin to hear from the speaker, or review active effects and time remaining in the inbox. The newspaper keeps the local history.
+| Difficulty | Most new requests per year across all sites | Months to reply |
+| --- | --- | --- |
+| Easy | 2 | 5 |
+| Standard | 3 | 4 |
+| Hard | 4 | 3 |
+
+Only one optional request opens at a time. Starting in month two, scheduled offers alternate with local stories and rotate among operating sites. A busy month skips its slot. No new mail arrives during another request, an active temporary job, a delivery loss from equipment trouble, a mandatory decision or an urgent promise. Existing saves keep any earlier requests and their original deadlines.
+
+The advisor points to the earliest unfulfilled promise due within two months, including promises at other sites. Scheduled construction counts if it will finish in time. Use **Goals** for all promises at the selected site.
+
+Ordinary banners leave at least one quiet month between them. Repairs that affect deliveries can break that spacing. Repairs covered by spare capacity stay in the newspaper and **Operations & people**. On Easy, favourable external news goes straight to the newspaper and inbox.
+
+- **Business and community requests** can have lasting benefits. A priority job reserves compute ahead of your main customer. Compare the projected change in profit, including fees for missed deliveries. Easy waives temporary batch fees. Off-peak work earns 70% of the quoted rate and only uses idle capacity. Successful work and sponsorships can lead to follow-up benefits.
+- **Local stories** come from a deck of 32 per campus. Every third story slot favours workplace decisions when available. Local priorities give relevant voices triple weight. Each story offers three responses.
+- **Developing stories** appear in the inbox a month ahead. **Breaking news** affects operating sites automatically. Replay the bulletin from the inbox when it arrives, or check active effects and time remaining there later. The newspaper keeps the local history.
 
 All owned sites advance on the same clock, including construction, utility changes, public meetings, zoning decisions and promise deadlines. Time stops in dialogs and hidden tabs. Closing the game stops the simulation.
 
@@ -197,7 +211,7 @@ node test.mjs
 node build.mjs
 ```
 
-The tests cover the simulation, win conditions, map geometry, council votes, taxes, the newspaper, inbox, training jobs, save migration, equipment faults, crew programmes and ten-year difficulty checks. The builder verifies the SHA-256 digest of the bundled Three.js 0.180.0 library and embeds it with its [MIT licence](vendor/Three-LICENSE.txt). The game generates the maps, portraits and audio locally.
+The tests cover the simulation, win conditions, map geometry, council votes, taxes, the newspaper, inbox, training jobs, save migration, equipment faults, crew programmes, 36-month comparisons of requests and banners at one and five sites, and ten-year difficulty checks. The builder verifies the SHA-256 digest of the bundled Three.js 0.180.0 library and embeds it with its [MIT licence](vendor/Three-LICENSE.txt). The game generates the maps, portraits and audio locally.
 
 To verify an unchanged checkout against the recorded file hashes, run `sha256sum -c SHA256SUMS` from the repository root.
 

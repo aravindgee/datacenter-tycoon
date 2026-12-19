@@ -27,7 +27,6 @@ function show(title,body,label=siteName(state),force=false){
  if(!modal.open)modal.showModal();modal.scrollTop=0;modal.focus();
 }
 function closePanel(){locked=false;modal.close()}
-modal.addEventListener('close',resumeDispatch);
 modal.oncancel=e=>{if(inside.querySelector('.goalsList'))return;if(locked||tourStep)e.preventDefault();if(tourStep)endTour()};
 modal.onclick=e=>{if(e.target===modal&&!locked){if(tourStep&&!inside.querySelector('.goalsList'))endTour();else closePanel()}};
 const quick=['hall','grid','wet','water','park'];
@@ -40,12 +39,17 @@ function toolbar(){
  $('#buildTip').innerHTML=tool?`<b>${catalog[tool][0]} · ${fee(catalog[tool][1])}</b> ${space||catalog[tool][3]} ${state.mode?'New land +$4M.':''} ${action('cancel','×')}`:
  '';
 }
-function nextStep(){
+function nextStep(urgent){
  const a=metrics,s=state;
  const g=targets[s.mode];
+ if(urgent){
+  const {site,k,due,zoning}=urgent,name=catalog[k][0];
+  const line=locations[site.location].name+' needs a '+(zoning?'new or upgraded ':'')+name.toLowerCase()+' by '+dateOf(due)+'.';
+  return [6,'Promise due soon',line,...(site===s?['Build '+name,'build',k]:['Visit site','visit',site.location])];
+ }
  const advice=zoneAdvice();if(advice)return advice;
  const fault=s.sites.findIndex(t=>t.care?.fault&&!t.off);
- if(fault>=0)return [13,'Crew on site',catalog[s.sites[fault].type][0]+' · Lot '+(fault+1)+'. Repairs finish next month. Review the impact or restore output now.','Review repair','asset',fault];
+ if(fault>=0&&!s.crew.bulletin?.held)return [13,'Crew on site',catalog[s.sites[fault].type][0]+' · Lot '+(fault+1)+'. Repairs finish next month. Review the impact or restore output now.','Review repair','asset',fault];
  if(a.shortfall&&s.desk.job)return [3,'Batch running short','Your temporary job needs '+requests[s.desk.job.id].units+' compute. You’re delivering '+fmt(a.task)+'. Check power, cooling and servers.','Review work','inbox'];
  if(s.deal>0&&a.penalty>0&&a.profit<0&&s.mode)return [3,'Stop the losses','Switch to a smaller contract or pause a costly building.','Check contracts','contracts'];
  if(a.building)return [0,'Under construction','Your crew opens '+a.building+' site'+(a.building>1?'s':'')+' next month. '+(pace?'Time is running.':'Press play to continue.'),'Skip to next month','skip'];
@@ -72,10 +76,13 @@ function hud(){
  $('#siteButton').innerHTML='<span>Sites · '+campuses(s).length+'</span><b>'+loc.name+' ▾</b>';
  $('.calendar small').textContent=loc.city;
  surface.setAttribute('aria-label',siteName(s)+'. Drag to pan and scroll to zoom.');
- let [who,title,desc,btn,act,k]=nextStep();
- if(act==='build'&&s.mode&&catalog[k][1]>s.cash&&net>0){who=3;title='Save for '+catalog[k][0].toLowerCase();desc='We need '+money(catalog[k][1])+' and earn '+money(net)+' per month. Let’s save up.';btn='Next month';act='skip'}
- $('#task').innerHTML=action('fold',mini?'+':'−','','fold')+person(who)+(mini?'':`<h3>${title}</h3><p>${desc}</p>${action(act,btn,k,'primary')}`);
- $('#task').insertAdjacentHTML('beforeend',action('crew',crewShortcut(),'','crewShortcut'));
+ if(!tourStep){
+  const urgent=urgentPromise(s);
+  let [who,title,desc,btn,act,k]=nextStep(urgent);
+  if(act==='build'&&!urgent&&s.mode&&catalog[k][1]>s.cash&&net>0){who=3;title='Save for '+catalog[k][0].toLowerCase();desc='We need '+money(catalog[k][1])+' and earn '+money(net)+' per month. Let’s save up.';btn='Next month';act='skip'}
+  $('#task').innerHTML=action('fold',mini?'+':'−','','fold')+person(who)+(mini?'':`<h3>${title}</h3><p>${desc}</p>${action(act,btn,k,'primary')}`);
+  $('#task').insertAdjacentHTML('beforeend',action('crew',crewShortcut(),'','crewShortcut'));
+ }
  $('#date').textContent=dateOf(s.month);
  updatePaper();
  $('#audio').innerHTML=icon(quiet?'quiet':'sound');
@@ -90,7 +97,6 @@ function hud(){
  ['happy','Happiness',a.happy+'%',a.jobs+' local jobs',a.happy<targets[s.mode].happy]
  ].map(([key,name,v,sub,bad])=>action('metric',icon(key)+`<div><small>${name}</small><b>${v}</b><span>${sub}</span></div>`,key,bad?'warn':'')).join('');
  document.querySelectorAll('#pace button').forEach(b=>b.classList.toggle('active',+b.dataset.n===pace));
- if(tourStep)lesson(tourStep);
 }
 function refresh(rebuildAll=false){
  metrics=compute(state);if(rebuildAll)rebuild();overlay();hud();toolbar();
@@ -137,7 +143,7 @@ function sign(i){
 }
 function contracts(){
  if(offline(state))return zoning();
- show('Who gets the cloud?',`${tourStep?'<div class="lesson"><b>5 / 6 · Choose Maple Streaming</b>You can meet its minimum of 18 compute. Click the highlighted contract to start selling more.</div>'+action('endTour','Skip tutorial','','skipTour'):jobSummary(state)+'<p>Pick one main customer. You get paid for work delivered. Miss a minimum and you pay a penalty.</p>'}<div class="choices">${deals.map(([name,d,price,pledge,line],i)=>{
+ show('Who gets the cloud?',`${tourStep?'':jobSummary(state)+'<p>Pick one main customer. You get paid for work delivered. Miss a minimum and you pay a penalty.</p>'}<div class="choices">${deals.map(([name,d,price,pledge,line],i)=>{
  const a=compute({...state,deal:i});
  return action('deal',`<b>${name} · ${i===state.deal?'Signed':'Sign now'}</b><span>${line} Buys up to ${d} at $${+(price*(locations[state.location].rate||1)).toFixed(3)}M each.</span><strong class="${a.penalty?'bad':''}">${money(a.profit)}/mo profit ${a.penalty?'including '+money(a.penalty)+' penalty':''}</strong>`,i,'item',i===state.deal);
  }).join('')}</div>`,'Sales · '+fmt(metrics.capacity)+' compute available');
@@ -213,10 +219,10 @@ function guide(){
  show('Too Big to Cool',`${person(0)}<div class="choices">${action('tutorial','Replay the crash course · Practice mode','','primary')}</div><p>Grow a small cloud business in Maplewick. The library already rents your first servers. Build a hall, let it open, then sign a bigger customer.</p>
  <p><b>Follow the advisor.</b> ${goalText(state.mode)} A third server level triggers the expansion vote. Get the permit and resolve council and zoning promises. Select Goals on the map to track your progress.</p>
  <p><b>Operations & people.</b> Click a building for its condition and service log. Routine work and hiring are automatic. After three operating months you can retrofit core equipment. Use the crew button under your advisor to train staff, see faults and review other campuses.</p>
- <p><b>Inbox.</b> Optional offers expire without a penalty. Priority jobs reserve compute before your main contract. Off-peak work uses spare capacity. News and council bulletins describe changes already applied. Click the envelope to review effects.</p>
+ <p><b>Inbox.</b> One new request at a time across all sites. Ignore it without penalty. A gold border means one month left. Priority jobs reserve compute before your main contract. Off-peak work uses spare capacity. News and council bulletins take effect automatically. The advisor flags promises due within two months, even at another site. Click the envelope to review effects.</p>
  <p><b>Buy land.</b> Open Sites to compare campuses or click a sale sign for a single parcel. Each city has its own zoning rules and residents’ priorities. Click Happiness for local feedback. Click a pedestrian or home with no tool selected to read a neighbour’s thoughts. Local voices also works on small screens. Money and time are shared. Open Cash or Company to see property taxes and request a tax break from council.</p>
  ${cityNote(state)}
- <p><b>Explore the town.</b> Select a building to upgrade or pause it. Tap a top number to see what affects it. Use the stacked layers to see power, water, compute or happiness. Lot labels show direct contributions. Power draw includes cooling. Happiness also depends on town-wide conditions. Press Esc to close the overlay.</p>
+ <p><b>Explore the town.</b> Select a building to upgrade or pause it. Tap a top number to see what affects it. Use the stacked layers to see power, water, compute, happiness or equipment condition. Lot labels show direct contributions. Power draw includes cooling. Happiness also depends on town-wide conditions. Press Esc to close the overlay.</p>
  <p>Drag to pan · Scroll to zoom · R to rotate · Space to pause or resume · Esc to cancel. You can inspect and build while paused. Press play when you’re ready.</p>
  <div class="choices">${action('cut','Look inside a server hall','','primary')+action('report','View goals')+action('more','Browse buildings')}</div>
  <small>All cities, laws and characters are fictional. Construction takes one month. Costs, jobs and resource use are illustrative.</small>`,'Field guide');

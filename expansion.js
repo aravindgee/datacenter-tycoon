@@ -33,8 +33,7 @@ function siteHub(){
  }).join('');
  const sale=locations.map((d,id)=>campuses(s).some(c=>c.location===id)?'':action('offer',
  `<b>${d.name} · ${d.city} · ${fee(d.price)}</b><span>${d.pitch}</span><span>${cityLaw({location:id,month:s.month,mode:s.mode})}</span><strong>${cities[d.city].mood}% support · ${hearings[id][1]} of ${cities[d.city].votes} votes secured · Review →</strong>`,id,'item')).join('');
- const intro=tourStep?`<div class="lesson"><b>6 / 6 · You’re ready!</b>Sites share money and time. Each has its own customers and council. Buying land opens a zoning case. You can look around for free.</div>${action('endTour',practice?'Return to my company':'Finish crash course','','primary')}`:'';
- show('Your sites',intro+`<p>${money(s.cash)} cash · ${signedCash(profit)}/month across all sites. Every campus keeps running while you’re away.</p>
+ show('Your sites',`<p>${money(s.cash)} cash · ${signedCash(profit)}/month across all sites. Every campus keeps running while you’re away.</p>
  <div class="choices">${owned}${action('city','City rules · '+locations[s.location].city)+action('board','Meet the council')+action('taxes','Property tax & tax breaks',25)}${s.zone?action('zone','Zoning · '+zoneStatus(s),'','primary'):''}</div>
  ${sale?'<h4>Land for sale</h4><div class="choices">'+sale+'</div>':''}
  <small>For a smaller expansion, select a lot with a sale sign on the map. Prices and voting rules are fictional.</small>`,'Company · '+campuses(s).length+' of '+locations.length+' sites');

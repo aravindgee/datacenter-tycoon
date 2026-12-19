@@ -11,7 +11,7 @@ function crewIcon(){
 }
 function crewShortcut(){
  const b=state.crew.bulletin;
- return crewIcon()+'Operations & people'+(b&&campuses(state).some(c=>c.sites.some(t=>t.care?.fault))?'<b>!</b>':'<span>›</span>');
+ return crewIcon()+'Operations & people'+(b&&!b.held&&campuses(state).some(c=>c.sites.some(t=>t.care?.fault))?'<b>!</b>':'<span>›</span>');
 }
 function entryLink(unreadOnly=false){
  const d=launchInvite(state);

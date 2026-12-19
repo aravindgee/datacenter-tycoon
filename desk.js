@@ -72,13 +72,13 @@ function deliver(s,kind,id){
  const info=mailInfo(m);
  headline(s,info.kind+' · '+info.title+'. Reply before '+dateOf(m.due)+'.');
 }
-function queueStory(s){
+function queueStory(s,preferWorkplace){
  const voices=cityFor(s).voices;
  if(s.seen.length>=cases.length)s.seen=[];
  const bag=cases.flatMap(([p],i)=>s.seen.includes(i)?[]:voices.includes(p)?[i,i,i]:[i]);
- // Reserve a regular story slot for a workplace question once a year.
+ // Every third story slot favours a workplace question.
  const workplace=bag.filter(i=>cases[i].slice(3,6).some(([label])=>staffEffects[label]));
- const deck=s.month%12===7&&workplace.length?workplace:bag;
+ const deck=preferWorkplace&&workplace.length?workplace:bag;
  const id=deck[Math.floor(Math.random()*deck.length)];
  s.seen.push(id);deliver(s,'story',id);
 }
@@ -98,18 +98,31 @@ function takeRequest(s,m,choice){
  }
  d.mail.splice(d.mail.indexOf(m),1);return true;
 }
-// One company calendar keeps a five-site company as quiet as a one-site start.
-// Sort by stable location so opening another map cannot change the recipient.
+// Only flag promises still short after buildings already in progress open.
+function urgentPromise(company){
+ const pending=[];
+ for(const c of campuses(company)){
+  const by=c.month+2;
+  if(c.promise&&c.promise.due<=by&&!c.sites.some(t=>t.type===c.promise.k&&!t.off&&!(t.finish>c.promise.due)))
+   pending.push({site:c,...c.promise});
+  if(c.zone?.due&&c.zone.due<=by&&!agreementMet(c,c.zone.due))
+   pending.push({site:c,k:hearings[c.location][2],due:c.zone.due,zoning:true});
+ }
+ return pending.sort((a,b)=>a.due-b.due)[0];
+}
+// Use one company calendar. Busy slots lapse instead of building a backlog.
+const requestInterval=[6,4,3];
 function distributeMail(company){
- const t=company.month,slot=t%4;
- if(slot<2)return;
- const eligible=campuses(company).filter(c=>!offline(c)&&t-c.opened>=slot)
-  .sort((a,b)=>a.location-b.location);
+ const t=company.month,slot=(t-2)/requestInterval[company.mode];
+ if(slot<0||!Number.isInteger(slot))return;
+ const all=campuses(company);
+ if(company.crew.bulletin?.held===false||urgentPromise(company))return;
+ if(all.some(c=>c.desk.mail.length||c.desk.job))return;
+ const eligible=all.filter(c=>!offline(c)&&t-c.opened>=2).sort((a,b)=>a.location-b.location);
  if(!eligible.length)return;
- const cycle=Math.floor(t/4);
- const site=eligible[(cycle+slot-2)%eligible.length];
- if(slot===2)deliver(site,'offer',offerOrder[cycle%offerOrder.length]);
- else queueStory(site);
+ const site=eligible[slot%eligible.length];
+ if(slot%2)queueStory(site,slot%6===3);
+ else deliver(site,'offer',offerOrder[(slot/2)%offerOrder.length]);
 }
 function updateDesk(s,a,crew){
  const d=s.desk,t=s.month;
@@ -136,10 +149,6 @@ function updateDesk(s,a,crew){
   headline(s,requests[f.id].result+' '+(key==='trust'?'+3 happiness.':effectText(key,n,6)));
  }
  d.follow=d.follow.filter(f=>f.at>t);
- for(const m of d.mail){
-  if(m.due===t+1)headline(s,'Last month to reply · '+mailInfo(m).title+'. Check the inbox.');
-  if(m.due===t)headline(s,mailInfo(m).title+' closed without a reply. No penalty.');
- }
  d.mail=d.mail.filter(m=>m.due>t);
  const w=wireAt(t);
  if(w){

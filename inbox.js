@@ -2,10 +2,11 @@
 function inboxBadge(){
  const mail=campuses(state).flatMap(c=>c.desk.mail);
  const last=mail.filter(m=>m.due===state.month+1).length;
- const unread=mail.filter(m=>!m.read).length,button=$('#mailButton');
+ const invite=launchInvite(state),extra=invite&&!invite.found?1:0;
+ const unread=mail.filter(m=>!m.read).length+extra,button=$('#mailButton');
  button.innerHTML=svg('<rect x="3" y="8" width="42" height="32" rx="5" fill="none" stroke="currentColor" stroke-width="4"/><path d="M5 12L24 26 43 12" fill="none" stroke="currentColor" stroke-width="4"/>')+
  '<span>Inbox</span>'+(unread?'<b>'+unread+'</b>':'')+(campuses(state).some(c=>c.effects.length)?'<i title="Active effects">●</i>':'');
- button.title='Inbox · '+unread+' unread · '+mail.length+' open'+(last?' · '+last+' expiring this month':'');
+ button.title='Inbox · '+unread+' unread · '+(mail.length+extra)+' open'+(last?' · '+last+' expiring this month':'');
  button.classList.toggle('expiring',!!last);
  button.setAttribute('aria-label',button.title);
 }
@@ -29,7 +30,7 @@ function inbox(){
    c.desk.follow.map(f=>'<p>'+requests[f.id].from+' · Follow-up in '+dateOf(f.at)+'</p>').join('');
   return details?'<h4>'+siteName(c)+'</h4>'+details:'';
  }).join('');
- show('Company inbox',action('crew','Operations & people','','teamLink')+'<p>Requests are optional. Unanswered offers expire without a penalty.</p>'+
+ show('Company inbox',action('crew','Operations & people','','teamLink')+entryLink(true)+'<p>Requests are optional. Unanswered offers expire without a penalty.</p>'+
   (wireAt(t+1)?'<div class="note">Developing · '+wireAt(t+1)[1]+' next month. '+wireImpact(t+1)+'</div>':'')+
   '<div class="choices">'+(list||'<p>No open requests. Your inbox is enjoying the quiet.</p>')+'</div>'+
   (active?'<h3>In progress</h3>'+active:'')+
@@ -155,6 +156,8 @@ function dispatchMonth(result){
   return announce('Breaking news · No action required',wireAt(t)[1]+' · '+wireImpact(t),'broadcast','news');
  }
  if(wireAt(t+1))return announce('Developing · Next month',wireAt(t+1)[1]+' · '+wireImpact(t+1),'inbox','watch');
+ const invite=launchInvite(state);
+ if(invite?.at===t&&!invite.found)return announce('Visitor pass · '+locations[invite.location].name,'A supplier just booked your loading dock for a keynote','entry','community');
  const pending=all.flatMap(c=>c.desk.mail.map(m=>({c,m})));
  const fresh=pending.find(({m})=>m.at===t);
  if(fresh){

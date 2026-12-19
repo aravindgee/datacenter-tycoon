@@ -153,11 +153,15 @@ function runOperations(s,reports){
  if(s.month%12===0&&team.reputation>=70){
   s.cash+=3;headline(s,'Customer referrals earn $3M. The sales team takes credit for the repair crew.');
  }
- if(!team.discovery&&s.month%12===8){
-  const site=all.find(c=>c.sites.some(t=>t.type==='grid'&&staffed(c,t))&&
-   c.sites.some(t=>t.type==='hall'&&staffed(c,t)&&t.care.age>=3)&&
-   c.sites.reduce((n,t)=>n+(staffed(c,t)&&floorSpace[t.type]?t.lv:0),0)>=2);
-  if(site)team.discovery={location:site.location,at:s.month,found:false};
+ // Commissioned accelerator levels count across the whole company. An older
+ // save may have earned the morale bonus from the previous hidden encounter.
+ if(team.discovery?.kind!=='jacket'){
+  const fleet=all.flatMap(site=>site.sites.filter(t=>t.type==='ai'&&staffed(site,t))
+   .map(t=>({site,levels:t.lv})));
+  if(fleet.reduce((sum,row)=>sum+row.levels,0)>=2){
+   const host=fleet.find(row=>row.site===s)||fleet[0];
+   team.discovery={kind:'jacket',location:host.site.location,at:s.month,found:false,credited:!!team.discovery?.found};
+  }
  }
  const cycle=incidentCalendar(s.month,s.mode);
  if(!cycle)return;
@@ -170,11 +174,17 @@ function runOperations(s,reports){
  const {site,i}=targets[0];
  startIncident(s,site,i,cycle.major);
 }
-function claimDiscovery(s){
+function launchInvite(s){
  const d=s.crew.discovery;
- if(!d||d.found||d.location!==s.location)return false;
- d.found=true;crewChange(s.crew,s.month,'Night shift mascot',3);
- headline(s,'Night shift hires a tiny debugger. Compensation includes a light bulb and unlimited access to the break room.');
+ return d?.kind==='jacket'?d:null;
+}
+function claimDiscovery(s){
+ const d=launchInvite(s);
+ if(!d||d.found)return false;
+ d.found=true;
+ if(!d.credited)crewChange(s.crew,s.month,'Surprise chip keynote',3);
+ const host=campuses(s).find(c=>c.location===d.location);
+ headline(host,'Jenson Hsu unveils a chip twice as efficient. Sales immediately triples the workload. Local utility sends flowers.');
  return true;
 }
 
@@ -185,6 +195,7 @@ function validOperations(s){
  const owned=id=>campuses(s).find(c=>c.location===id);
  if(![u.skills,u.morale,u.reputation].every(score)||!time(u.next)||!u.log.every(v=>typeof v==='string'))return false;
  if(d&&(!owned(d.location)||!time(d.at)||d.at>s.month||typeof d.found!=='boolean'))return false;
+ if(d?.kind!==undefined&&(d.kind!=='jacket'||typeof d.credited!=='boolean'))return false;
  if(b&&(!owned(b.location)?.sites[b.i]||b.at!==s.month||typeof b.detail!=='string'||typeof b.major!=='boolean'))return false;
  return campuses(s).every(c=>c.sites.every(t=>{
   if(!t.type)return !t.care;

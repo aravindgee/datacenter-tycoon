@@ -13,10 +13,10 @@ function crewShortcut(){
  const b=state.crew.bulletin;
  return crewIcon()+'Operations & people'+(b&&campuses(state).some(c=>c.sites.some(t=>t.care?.fault))?'<b>!</b>':'<span>›</span>');
 }
-function entryLink(){
- const d=state.crew.discovery;
- if(!d||!d.found&&d.location!==state.location)return '';
- return action('entry',d.found?'Night shift · Meet Dot again':'✧  A loose page in the service log  ›','','entryTab');
+function entryLink(unreadOnly=false){
+ const d=launchInvite(state);
+ if(!d||unreadOnly&&d.found)return '';
+ return action('entry',d.found?'The Leather Jacket · Replay keynote ›':'✧  Visitor pass · A supplier has taken over the loading dock  ›','','entryTab');
 }
 function crewPage(){
  const u=state.crew,all=campuses(state),b=u.bulletin;
@@ -89,45 +89,84 @@ function assetPage(i){
   action('switch',t.off?'Restart':'Pause operations',i));
  show(name+' · Level '+t.lv,board+care+
   '<div class="choices workButtons">'+controls+'</div>'+
-  (['grid','hall'].includes(t.type)?entryLink():'')+record+
+  (t.type==='ai'&&live?entryLink():'')+record+
   '<details class="opsHelp"><summary>What it does · '+money(design.cost*t.lv*(s.mode===2?1.23:1))+'/mo when running</summary><p>Per level · '+desc+' '+why+'</p></details>'+
   '<div class="choices assetLinks">'+(design.units?action('cut','Look inside a server hall'):'')+
   action('crew','Operations & people')+action('remove','Demolish…',i,'danger')+'</div>',
   locations[s.location].name+' · Lot '+(i+1)+(homeSide(s,i)?' · Near homes':'')+' · '+money(s.cash));
 }
-// A hand-drawn visitor on a page of the shift book.
-function nightVisitor(){
- const wing=side=>`<g transform="translate(190 85) scale(${side} 1)">
- <path d="M2 3Q112 -91 130 -49Q135 -14 104 8Q141 47 53 64Q14 56 2 3" fill="#e8ae59" stroke="#202f41" stroke-width="5"/>
- <path d="M8 4Q42 -24 100 -46Q99 -11 75 11Q98 37 59 57Q28 47 8 4" fill="#b35238"/>
- <path d="M3 1Q54 27 99 7M13 14Q62 38 68 58M32 -12Q74 -5 103 6" fill="none" stroke="#20374b" stroke-width="4"/>
- <path d="M100 -50Q99 -17 81 -3M91 19Q102 41 72 54" stroke="#fae9b2" stroke-width="6" fill="none"/>
- <g fill="#1d3748" stroke="#ffe3a1" stroke-width="5"><circle cx="65" cy="-13" r="14"/><circle cx="51" cy="34" r="10"/></g>
- <circle cx="62" cy="-16" r="5" fill="#87dfca"/>
- <path d="M9 -10Q12 -45 34 -53" fill="none" stroke="#152e40" stroke-width="4"/>
- <circle cx="33" cy="-53" r="5" fill="#15485b"/></g>`;
- return svg(`<rect width="380" height="170" rx="8" fill="#203748"/>
- <g stroke="#617f86" stroke-width="1.3">${Array.from({length:7},(_,n)=>'<path d="M0 '+(15+n*23)+'h380"/>').join('')}</g>
- <g fill="#ffe5a2"><path d="M30 45l3 9 9 3-9 3-3 9-3-9-9-3 9-3Z"/><path d="M342 96l3 9 9 3-9 3-3 9-3-9-9-3 9-3Z"/><circle cx="136" cy="12" r="3"/><circle cx="92" cy="143" r="3"/><circle cx="268" cy="18" r="3"/></g>
- ${wing(1)}${wing(-1)}
- <ellipse cx="190" cy="104" rx="16" ry="42" fill="#223c46" stroke="#f5d67e" stroke-width="4"/>
- <path d="M178 116h24M180 128h20" stroke="#f5d67e" stroke-width="5"/>
- <circle cx="190" cy="76" r="28" fill="#fae3ad" stroke="#1a3443" stroke-width="4"/>
- <g stroke="#1e3245" fill="#75c7b2" stroke-width="4"><circle cx="177" cy="74" r="11"/><circle cx="203" cy="74" r="11"/><path d="M188 73h4M183 90q7 7 14 0" fill="none"/></g>
- <path d="M170 75l7-7M196 75l7-7" stroke="#fff" stroke-width="3"/>`,380,170);
+
+// The supplier's stage and chip are original artwork for this hidden keynote.
+function launchStage(){
+ const pins=Array.from({length:6},(_,i)=>'<path d="M'+(6+i*6)+' 0v-5m0 45v5M0 '+(6+i*6)+'h-5m45 0h5"/>').join('');
+ return svg(`<defs>
+  <linearGradient id="launchSky" x2="1" y2=".4"><stop stop-color="#224451"/><stop offset="1" stop-color="#0c1627"/></linearGradient>
+  <linearGradient id="lapel" x2=".6" y2="1"><stop stop-color="#667587"/><stop offset=".4" stop-color="#2c3441"/><stop offset="1" stop-color="#10121d"/></linearGradient>
+ </defs>
+ <rect width="440" height="168" rx="14" fill="url(#launchSky)"/>
+ <g fill="none" stroke="#80ffce" stroke-opacity=".15" stroke-width="2">
+  <path d="M0 112H40L87 65H214L270 9H396M0 126H46L95 77H203L268 12M218 168L288 98H440M232 168L287 113H440"/>
+  <circle cx="105" cy="90" r="77"/><circle cx="105" cy="90" r="70"/>
+ </g>
+ <g font-family="Arial,sans-serif">
+  <text x="235" y="42" fill="#a0f7d3" font-size="12" font-weight="bold" letter-spacing="3">WORLD PREMIERE</text>
+  <text x="232" y="83" font-size="33" font-weight="900" fill="#fff8e4">Encore <tspan fill="#a0f7d3">X2</tspan></text>
+  <text x="236" y="109" font-size="15" fill="#d6e7ee">Twice the work per watt.</text>
+  <text x="236" y="130" font-size="15" fill="#d6e7ee">Same jacket.</text>
+ </g>
+ <g stroke-linejoin="round" stroke-linecap="round">
+  <path d="M24 168L33 128Q38 111 86 102H123Q166 109 174 140L184 168" fill="#101723" stroke="#617282" stroke-width="3"/>
+  <path d="M74 106L103 168L131 105" fill="#414554"/><path d="M85 93V112Q104 130 123 112V88" fill="#bc7954"/>
+  <path d="M81 99L52 116L73 120L59 132L101 168ZM128 99L153 116L134 120L147 131L109 168Z" fill="url(#lapel)" stroke="#a4b2be" stroke-width="2"/>
+  <path d="M43 139L61 150M121 154L142 139M104 146V168" stroke="#adb4c1" stroke-width="2.5"/>
+  <path d="M57 61Q38 54 47 74L60 81M149 61Q169 54 162 74L149 81" fill="#dc986b"/>
+  <path d="M55 58Q54 17 103 17Q151 17 152 57L147 82Q143 100 117 111Q101 117 80 106Q55 96 55 58" fill="#e2a271"/>
+  <path d="M56 66Q34 41 57 29L48 25Q57 17 81 20L78 12Q111 5 130 16Q162 20 150 63L140 44L133 38Q104 50 73 39L64 45Z" fill="#acb8c4"/>
+  <path d="M67 32Q96 20 132 29M60 39L72 36M144 35L148 43" fill="none" stroke="#e4edf0" stroke-width="5"/>
+  <path d="M49 61L62 63M99 63Q104 59 109 63M147 63L159 60" stroke="#101c2b" stroke-width="5" fill="none"/>
+  <g fill="#f6d2ad" stroke="#142033" stroke-width="4.5"><rect x="60" y="54" width="39" height="22" rx="8"/><rect x="109" y="54" width="39" height="22" rx="8"/></g>
+  <path d="M74 66Q79 61 85 66M122 66Q128 61 133 66" stroke="#182332" stroke-width="3.5" fill="none"/>
+  <path d="M101 75L99 80H106" stroke="#b46b4b" stroke-width="3" fill="none"/>
+  <path d="M88 88Q107 91 121 85Q109 106 88 88" fill="#fff9e2" stroke="#974d38" stroke-width="2"/>
+  <path d="M155 168L163 115L196 112L199 168" fill="url(#lapel)" stroke="#8996a6" stroke-width="2"/>
+  <path d="M167 117Q151 107 154 88Q156 81 164 90L187 88Q209 78 206 94Q205 109 193 116Z" fill="#e2a271"/>
+  <g transform="translate(158 56) rotate(-7 20 20)">
+   <g fill="none" stroke="#ffc962" stroke-width="3">${pins}</g>
+   <rect width="40" height="40" fill="#166655" stroke="#9bf3bd" stroke-width="2" rx="4"/>
+   <rect width="26" height="26" x="7" y="7" fill="#101d2b" rx="4"/>
+   <path fill="#99fbca" d="M22 9L12 22H19L17 31L29 17H22Z"/>
+  </g>
+  <path d="M161 106L171 95M197 107L201 97" stroke="#e2a271" stroke-width="11"/>
+ </g>`,440,168);
+}
+function setDemoLoad(factor){
+ const demo=$('#launchDemo');
+ if(!demo||![1,2,3].includes(factor))return;
+ demo.querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',Number(b.dataset.n)===factor));
+ demo.querySelector('meter').value=factor*50;
+ const result=demo.querySelector('output');
+ result.innerHTML='<b>'+factor*50+'% of the original server energy</b>'+
+  ['Same jobs, half the electricity.','Twice the jobs and the savings are gone.','Sales tripled the orders. Your utility just sent a thank-you card.'][factor-1];
 }
 function openEntry(){
- const s=state,d=s.crew.discovery;
- if(!d||!d.found&&d.location!==s.location)return;
+ const s=state,d=launchInvite(s);
+ if(!d)return;
  const before=s.crew.morale;
  if(claimDiscovery(s)){
-  refresh();save();
-  [392,494,587,784].forEach((n,i)=>tone(n,.2,.04,i*.09));
+  refresh();if(!save())notice('Browser storage unavailable. Keep this tab open.');
+  [330,494,659,988].forEach((n,i)=>tone(n,.23,.04,i*.1));
  }
- show('A bug in the system',`<div class="nightBook">${nightVisitor()}
- <div><b>Dot · Night shift debugger</b><small>${locations[d.location].name} · ${dateOf(d.at)}</small></div></div>
- <blockquote>“Your incident report says I’m a single point of failure. I prefer essential personnel.”</blockquote>
- <p>On September 9, 1947, engineers found a moth caught in a relay of the Harvard Mark II computer. They taped it into the logbook. Engineers already called faults “bugs”. This one had wings.</p>
- <p class="note">Your crew released Dot outside. She came back for the desk lamp. ${s.crew.morale>before?'+'+(s.crew.morale-before)+' morale.':''}</p>
- ${action('crew','Back to the shift log','','primary')}`,'Service log · September insert');
+ show('The Leather Jacket',`<section class="launch">
+  ${launchStage()}
+  <blockquote>“To everyone who bought our flagship yesterday, congratulations. You now own a classic.”<small>— ${people[10][0]} · ${locations[d.location].name} · ${dateOf(d.at)}</small></blockquote>
+  <div id="launchDemo">
+   <b>What if demand grows?</b>
+   <div role="group" aria-label="Jobs to run with the new chip">${[1,2,3].map(n=>action('demoLoad',n===1?'Same jobs':n+'× jobs',n)).join('')}</div>
+   <meter aria-label="Energy relative to original server use, percent" min="0" max="150" value="50"></meter>
+   <output aria-live="polite"></output>
+   <small>Demo only · Half the electricity per job, excluding cooling. Your actual equipment and bills stay the same.</small>
+  </div>
+  <div class="passStub"><strong>${s.crew.morale>before?'+'+(s.crew.morale-before)+' crew morale':'Keynote saved'}</strong>${action('crew','Back to the crew','','primary')}</div>
+ </section>`,'Secret keynote · Supplier visit');
+ setDemoLoad(1);
 }

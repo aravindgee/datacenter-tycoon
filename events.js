@@ -31,7 +31,7 @@ const cases=[
  [7,'A slice of the action','Your night shift bought every pizza in town. Can we make this official?',
  ['Buy local for a year',3,6],['License the data calzone',-2,0],['Open a staff cafeteria',1,-2,'uptime',2,6],
  'Local purchases can support businesses beyond the construction phase.'],
- [10,'One more thing, again','The jacket is the same. Everything you bought last quarter is now vintage.',
+ [10,'One more thing, again','Last quarter’s flagship now comes in a smaller box marked “heritage edition”.',
  ['Rent the new chips',6,0,'price',.22,7],['Wait for a discount',0,0],['Sell a few spare units',-4,0,'uptime',-4,6],
  'Hardware can lose market value long before it stops working.'],
  [4,'The 3 AM hum','I can identify every cooling fan by pitch. The tenor is struggling.',

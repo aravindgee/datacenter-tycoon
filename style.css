@@ -312,9 +312,6 @@ summary{font-weight:bold;cursor:pointer;color:#097560}details{font-size:14px}
 .refit button{background:#fffdf3}
 .refit button:first-child{background:var(--mint);color:#14354a}
 .entryTab{margin-top:10px;border:1px dashed #996626;background:#fff0c9;color:#754310}
-.nightBook{position:relative;padding:10px;background:#f7edce;border:1px solid #e8d9b1;box-shadow:0 3px 0 #dfd4bc;transform:rotate(-1deg)}
-.nightBook div{text-align:center;margin-top:8px}
-.nightBook:before{content:"";position:absolute;top:-9px;width:23%;height:20px;left:38%;background:#f2ce83b8;transform:rotate(3deg)}
 @media(max-width:740px),(max-height:680px){
  .crewShortcut{font-size:11px;padding:6px 4px;margin-top:6px;gap:4px}
  .crewShortcut svg{width:16px}
@@ -323,3 +320,18 @@ summary{font-weight:bold;cursor:pointer;color:#097560}details{font-size:14px}
  .crewBoard{padding:11px}.shift{font-size:13px}
 }
 @media(max-height:520px){#task{max-height:calc(100dvh - var(--top) - var(--dock) - 56px);overflow:auto}}
+.launch blockquote{background:none;margin:12px 0;padding:0 0 0 12px;border-left:4px solid #ecb443;border-radius:0;font-size:17px}
+.launch blockquote small{margin-top:5px;color:#506477}
+#launchDemo{padding:13px 15px;background:#e3f0eb;border-radius:12px}
+#launchDemo div,.passStub{display:flex;gap:6px;align-items:center}
+#launchDemo div{margin:9px 0}
+#launchDemo button{flex:1;transition:none;background:#fffdf3;color:#244956;padding:8px 3px;font-size:13px;border-radius:8px}
+#launchDemo button[aria-pressed=true]{background:#15394b;color:var(--mint)}
+#launchDemo output{display:block;font-size:14px}
+#launchDemo small{margin-top:6px;color:#40616a}
+.passStub{margin-top:12px;justify-content:space-between;color:#156451;font-size:14px}
+@media(max-width:480px){.launch blockquote{font-size:15px}#launchDemo button{font-size:12px}.passStub .primary{padding:10px}}
+#launchDemo meter{display:block;width:100%;height:12px;margin:0 0 6px}
+#launchDemo meter::-webkit-meter-bar{border:0;background:#c3d7d2}
+#launchDemo meter::-webkit-meter-optimum-value{background:#158568}
+#launchDemo meter[value="150"]::-webkit-meter-optimum-value{background:#d46636}

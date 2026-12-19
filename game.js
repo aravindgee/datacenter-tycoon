@@ -288,7 +288,8 @@ document.addEventListener('click',e=>{
   if(service(state,i,a)){refresh();save();assetPage(i)}break;
  case 'programme':
   if(supportCrew(state,k)){refresh();save();crewPage()}break;
- case 'entry':openEntry();break;
+ case 'entry':hideBanner();openEntry();break;
+ case 'demoLoad':setDemoLoad(i);break;
  case 'tutorial':beginTour(true);break;
  case 'sites':siteHub();break;
  case 'city':cityBrief();break;

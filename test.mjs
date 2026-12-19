@@ -577,7 +577,7 @@ console.log('Six requests per company year, covering all five operating campuses
 
 // A service ticket is local. Its outcome and the people who respond are shared.
 const ops=new Function('const fmt=n=>+n.toFixed(1);'+source+
- '\nreturn {service,startIncident,supportCrew,claimDiscovery,validOperations,systems,production,staffEffects,crewChange}')();
+ '\nreturn {service,startIncident,supportCrew,launchInvite,claimDiscovery,validOperations,systems,production,staffEffects,crewChange}')();
 const drill=fresh();
 assert(!ops.service(drill,7,'refit'));
 assert(ops.supportCrew(drill,'train'));
@@ -653,21 +653,58 @@ const balance=rep.cash+compute(rep).profit;monthEnd(rep);
 assert.equal(rep.cash,balance+3);
 console.log('Passed all equipment retrofits, staffing, training, redundancy, fees, reputation and repairs.');
 
+// The visitor counts working accelerator levels, regardless of the selected site.
 const visitor=fresh();
 assert(!ops.claimDiscovery(visitor));
-place(visitor,14,'hall');
-for(let m=1;m<=7;m++){monthEnd(visitor);assert(!visitor.crew.discovery)}
-visitor.sites[14].off=true;
-monthEnd(visitor);assert(!visitor.crew.discovery);
-visitor.sites[14].off=false;
-while(visitor.month<20)monthEnd(visitor);
-assert(visitor.crew.discovery&&!visitor.crew.discovery.found);
+assert(place(visitor,14,'hall'));
+for(let m=1;m<=8;m++)monthEnd(visitor);
+assert(!ops.launchInvite(visitor));
+assert(place(visitor,13,'ai'));
+monthEnd(visitor);
+assert(!ops.launchInvite(visitor));
+visitor.permit=true; // Three levels already in operation after adding the second hall.
+assert(upgrade(visitor,13));
+visitor.sites[13].off=true;
+monthEnd(visitor);assert(!ops.launchInvite(visitor));
+visitor.sites[13].off=false;
+monthEnd(visitor);
+assert(ops.launchInvite(visitor)&&!visitor.crew.discovery.found);
 const morale=visitor.crew.morale;
+const archive=new Function('localStorage','state','practice',source+'\n'+saveSource+'\nreturn {save,loadSave}')(localStorage,visitor,false);
+assert(archive.save('invited'));
+assert(!ops.launchInvite(archive.loadSave('invited')).found);
 assert(ops.claimDiscovery(visitor));assert(!ops.claimDiscovery(visitor));
 assert.equal(visitor.crew.morale,morale+3);
-const archive=new Function('localStorage','state','practice',source+'\n'+saveSource+'\nreturn {save,loadSave}')(localStorage,visitor,false);
-assert(archive.save('night'));
-assert(archive.loadSave('night').crew.discovery.found);
+assert(archive.save('keynote'));
+const replay=archive.loadSave('keynote');
+assert(ops.launchInvite(replay).found);
+assert(!ops.claimDiscovery(replay));
+assert.equal(replay.crew.morale,morale+3);
+const remote=fresh(0);
+assert(place(remote,14,'ai'));monthEnd(remote);
+assert(acquire(remote,1));
+remote.zone.approved=true;
+assert(place(remote,remote.sites.findIndex(t=>t.own&&!t.type),'ai'));
+remote.zone.approved=false;
+monthEnd(remote);
+assert(!ops.launchInvite(remote));
+remote.zone.approved=true;
+assert(visit(remote,0));monthEnd(remote);
+assert(ops.launchInvite(remote));
+assert(visit(remote,1));
+assert(ops.claimDiscovery(remote));
+assert(!ops.claimDiscovery(remote));
+for(const found of [false,true]){
+ const past=JSON.parse(storage.get('tycoon.districts.v4.invited'));
+ past.company.crew.discovery={location:0,at:8,found};
+ storage.set('tycoon.districts.v4.older',JSON.stringify(past));
+ const migrated=archive.loadSave('older');
+ assert(!ops.launchInvite(migrated)&&!ops.claimDiscovery(migrated));
+ monthEnd(migrated);
+ const start=migrated.crew.morale;
+ assert(ops.claimDiscovery(migrated));
+ assert.equal(migrated.crew.morale,start+(found?0:3));
+}
 const v3=fresh();assert(acquire(v3,4));v3.zone.approved=true;
 while(v3.month<5)monthEnd(v3);
 delete v3.crew;

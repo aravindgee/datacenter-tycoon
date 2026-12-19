@@ -1,6 +1,6 @@
 'use strict';
 const min=Math.min,max=Math.max,clamp=(x,a,b)=>min(b,max(a,x));
-const modes=['Dad Owns the Grid','Just Add AI','Oops, All Overhead'];
+const modes=['Dad Owns the Grid','Just Add AI','Cash Bonfire'];
 // All targets apply to one operating campus at the same month end.
 const targets=[
  {months:12,sold:25,profit:3,happy:55},

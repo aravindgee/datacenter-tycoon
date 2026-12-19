@@ -3,16 +3,21 @@ const mapModes={
  power:['Power','Available MW','Draw incl. cooling','Backup','#ffdc4c','#ff865d','#b0ecff'],
  water:['Water','Supply in kL/day','Use in kL/day','Water savers','#5ae6ff','#a8a0ff','#7afac2'],
  compute:['Compute','Server units','Extra fibre capacity','','#d5a1ff','#55dcff'],
+ care:['Condition','Routine service','Repair underway','Serviced or retrofitted','#87cffa','#ff846c','#76ebbd'],
  happy:['Happiness','Local benefit','Noise penalty','','#68ffba','#ff807e']
 };
 function layerMark(s,a,i,key){
  const t=s.sites[i];
  if(!t.type)return null;
- const v=catalog[t.type][5],n=t.lv,b=a.b;
+ const v=production(t),n=t.lv,b=a.b;
  const status=offline(s)?'Zoning':t.off?'Paused':t.finish>s.month?'Building':'';
  const mark=(kind,label)=>status?{kind:3,label:status}:{kind,label};
  const share=(value,k)=>b[k]?value*v[k]*n/b[k]:0;
  const amount=(kind,x)=>mark(kind,(fmt(x)>0?(kind?'−':'+'):'')+fmt(x));
+ if(key==='care'){
+  const c=t.care;
+  return mark(c.fault?1:c.refit||c.shield>s.month?2:0,c.condition+'%');
+ }
  if(key==='power'){
   if(v.grid)return amount(0,share(a.grid,'grid'));
   if(v.solar)return amount(0,share(a.solar,'solar'));
@@ -27,8 +32,8 @@ function layerMark(s,a,i,key){
   if(v.reuse||v.dry)return mark(2,v.dry?'Dry':'Reuse');
  }
  if(key==='compute'){
-  if(v.units)return mark(0,v.units*n+'');
-  if(v.link)return mark(1,'+'+v.link*n);
+  if(v.units)return mark(0,fmt(v.units*n)+'');
+  if(v.link)return mark(1,'+'+fmt(v.link*n));
  }
  if(key==='happy'&&(v.love||v.noise))return amount(v.noise?1:0,((v.love||v.noise)+(homeSide(s,i)?2:0))*n);
  return null;
@@ -49,7 +54,8 @@ function updateLayer(){
  const total={
   power:fmt(a.draw)+' of '+fmt(a.power)+' MW used',
   water:fmt(a.used)+' of '+fmt(a.supply)+' kL/day used',
-  compute:fmt(a.sold)+' of '+a.units+' units sold',
+  compute:fmt(a.sold)+' of '+fmt(a.units)+' units sold',
+  care:state.sites.filter(t=>t.care?.fault).length+' under repair',
   happy:a.happy+'% happiness'
  }[layer];
  const keys=mode.slice(1,4).map((label,i)=>label&&(i!==2||layerMarks.some(m=>m?.kind===2))?

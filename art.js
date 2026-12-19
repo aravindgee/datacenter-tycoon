@@ -4,6 +4,7 @@ function icon(k){
  const circle=(x,y,r,f)=>'<circle cx="'+x+'" cy="'+y+'" r="'+r+'" fill="'+f+'"/>';
  const colors={power:'#ffcb4f',water:'#58d4fb',compute:'#b9a1ff',happy:'#ffce5d',money:'#65e7ab'};
  const c=colors[k],navy='#192f3c';
+ if(k==='care')return svg(path('M41 15A13 13 0 0 1 25 30L12 43A5 5 0 0 1 5 36L18 23A13 13 0 0 1 34 6L25 15L33 23Z','#75e7ca')+circle(9,39,2,navy));
  if(k==='power')return svg(path('M28 2 7 28H21L17 46 42 18H27Z',c));
  if(k==='water')return svg(path('M24 2 Q7 23 7 30 A17 16 0 1 0 41 30 Q41 23 24 2',c)+path('M15 28Q13 34 20 37','none','white',3));
  if(k==='happy')return svg(circle(24,24,20,c)+circle(17,20,2.4,navy)+circle(31,20,2.4,navy)+path('M15 28Q24 39 33 28','none',navy,3));

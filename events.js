@@ -111,7 +111,13 @@ const cases=[
  'A tax incentive can attract investment but reduces funds for other public services.'],
  [6,'Local jobs audit','Council wants to know whether the robots you hired actually live here.',
  ['Publish payroll numbers',0,3],['Start another training round',4,8,'uptime',3,6],['Count the printers',-3,-7],
- 'Count temporary construction jobs and ongoing operating roles separately.']
+ 'Count temporary construction jobs and ongoing operating roles separately.'],
+ [13,'A recruiter found our staff directory','The campus across town has offered our senior technician a raise and a chair with all five wheels.',
+ ['Match their offer',3,0],['Promote an apprentice',2,2],['Wish them well',0,0],
+ 'Internal promotions keep site knowledge on the team. New hires need time to learn the equipment.'],
+ [12,'The night shift has a motion','The crew has voted to organize. Their first demand is a weekend they can identify in advance.',
+ ['Agree to a rota',2,3],['Invite a mediator',1,1],['Keep the old schedule',0,-2],
+ 'Predictable shifts make it easier to hand over maintenance work without losing information.']
 ];
 const modNames={supply:'water',grid:'grid MW',price:'sale price',uptime:'reliability',bill:'energy rate',heat:'heat stress',sun:'cloudy skies'};
 function effectText(key,n,months){

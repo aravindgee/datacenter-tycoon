@@ -76,7 +76,10 @@ function queueStory(s){
  const voices=cityFor(s).voices;
  if(s.seen.length>=cases.length)s.seen=[];
  const bag=cases.flatMap(([p],i)=>s.seen.includes(i)?[]:voices.includes(p)?[i,i,i]:[i]);
- const id=bag[Math.floor(Math.random()*bag.length)];
+ // Reserve a regular story slot for a workplace question once a year.
+ const workplace=bag.filter(i=>cases[i].slice(3,6).some(([label])=>staffEffects[label]));
+ const deck=s.month%12===7&&workplace.length?workplace:bag;
+ const id=deck[Math.floor(Math.random()*deck.length)];
  s.seen.push(id);deliver(s,'story',id);
 }
 function takeRequest(s,m,choice){
@@ -108,7 +111,7 @@ function distributeMail(company){
  if(slot===2)deliver(site,'offer',offerOrder[cycle%offerOrder.length]);
  else queueStory(site);
 }
-function updateDesk(s,a){
+function updateDesk(s,a,crew){
  const d=s.desk,t=s.month;
  if(cityFor(s).cap&&t%12===0){
   const {votes,reason}=renewal(s);
@@ -119,12 +122,14 @@ function updateDesk(s,a){
   const j=d.job,r=requests[j.id];
   if(a.task+.0001<r.units)j.met=false;
   if(t>=j.end){
+   if(j.met||!j.flex)crewChange(crew,t,r.from+' delivery',0,0,j.met?4:-2);
    if(j.met)d.follow.push({id:j.id,at:t+1});
    headline(s,r.from+' contract ended. '+(j.met?'Every batch delivered.':j.flex?'Only spare cycles were billed.':'Missed batches incurred penalties.'));
    d.job=null;
   }
  }
  for(const f of d.follow)if(f.at===t){
+  if(f.id==='apprentices')crewChange(crew,t,'Apprentices graduate',4,10,3);
   const [key,n]=f.id==='apprentices'?['uptime',3]:f.id==='weather'?['bill',-.1]:['model','games'].includes(f.id)?['price',.06]:['trust',3];
   if(key==='trust')s.trust+=n;
   else s.effects.push({key,n,end:t+6});

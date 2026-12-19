@@ -29,7 +29,7 @@ function inbox(){
    c.desk.follow.map(f=>'<p>'+requests[f.id].from+' · Follow-up in '+dateOf(f.at)+'</p>').join('');
   return details?'<h4>'+siteName(c)+'</h4>'+details:'';
  }).join('');
- show('Company inbox','<p>Requests are optional. Unanswered offers expire without a penalty.</p>'+
+ show('Company inbox',action('crew','Operations & people','','teamLink')+'<p>Requests are optional. Unanswered offers expire without a penalty.</p>'+
   (wireAt(t+1)?'<div class="note">Developing · '+wireAt(t+1)[1]+' next month. '+wireImpact(t+1)+'</div>':'')+
   '<div class="choices">'+(list||'<p>No open requests. Your inbox is enjoying the quiet.</p>')+'</div>'+
   (active?'<h3>In progress</h3>'+active:'')+
@@ -48,7 +48,7 @@ function openLetter(ref){
  if(m.kind==='story'){
   const [p,,line,...options]=cases[m.id];
   show(info.title,person(p)+'<blockquote>“'+line+'”</blockquote>'+due+'<div class="choices">'+options.slice(0,3).map(([text,c,t,k,n,months],choice)=>
-   action('respond','<b>'+text+'</b><span>'+[c<0?'+'+money(-c):fee(c),t?signed(t)+' happiness':'',effectText(k,n,months)].filter(Boolean).join(' · ')+'</span>',i+'-'+choice,'item',!!state.mode&&c>state.cash)).join('')+back+'</div><details><summary>Why it matters</summary>'+options[3]+'</details>',label);
+   action('respond','<b>'+text+'</b><span>'+[c<0?'+'+money(-c):fee(c),t?signed(t)+' happiness':'',effectText(k,n,months),staffImpact(text)].filter(Boolean).join(' · ')+'</span>',i+'-'+choice,'item',!!state.mode&&c>state.cash)).join('')+back+'</div><details><summary>Why it matters</summary>'+options[3]+'</details>',label);
   return;
  }
  const r=requests[m.id],s=state;
@@ -83,6 +83,7 @@ function answer(ref){
   const e=cases[m.id],choice=Number(key),[label,c,t,mod,n,months]=e[3+choice];
   if(state.mode&&c>state.cash)return;
   spend(state,c);state.trust+=t;
+  if(staffEffects[label])crewChange(state.crew,state.month,label,...staffEffects[label]);
   if(mod)state.effects.push({key:mod,n,end:state.month+months});
   headline(state,e[1]+' — '+label+'. '+e[6]);
   state.desk.mail.splice(index,1);
@@ -139,6 +140,12 @@ function dispatchMonth(result){
   return;
  }
  const all=campuses(state),t=state.month;
+ const bulletin=state.crew.bulletin;
+ if(bulletin){
+  const c=all.find(v=>v.location===bulletin.location),lot=c.sites[bulletin.i];
+  if(systems[lot.type])return announce((bulletin.major?'Major incident':'Operations')+' · '+locations[c.location].name,
+   systems[lot.type][+bulletin.major]+' · '+bulletin.detail,'crew','ops');
+ }
  if(t%12===0){
   const quay=all.find(c=>c.location===4);
   if(quay)return announce('Government bulletin · No action required','Glassport extends the cap another year','renewal','gov');

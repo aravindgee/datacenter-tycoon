@@ -50,7 +50,7 @@ function localStories(s,a){
   power:`Grid squeeze. Full load needs ${fmt(a.it*(1+a.overhead))} MW and the campus has ${fmt(a.power)} MW.`,
   water:`Water limits cooling. Dry coolers or reuse could ease pressure on the town supply.`,
   cooling:`Only ${fmt(a.cool)} of ${a.it} MW of server heat can be removed. The cloud is sweating.`,
-  fibre:`${a.units} compute, room for ${a.link} on the wire. Fibre crews take the fast lane.`
+  fibre:`${fmt(a.units)} compute, room for ${fmt(a.link)} on the wire. Fibre crews take the fast lane.`
  };
  for(const key of a.lack)alerts.push(shortages[key]);
  if(a.profit<0)alerts.push(`${name} losing ${newsCash(a.profit)} a month. Finance director switches to single-sided spreadsheets.`);

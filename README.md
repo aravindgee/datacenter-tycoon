@@ -6,7 +6,7 @@ Build a data centre business across **five sites in four fictional cities**. Cho
 
 ![Maplewick’s Town Centre with its first server hall, cooling plant and substation](preview.jpg)
 
-[How to win](#how-to-win) · [Your first year](#your-first-year) · [Controls](#controls) · [Saves](#saves) · [Hosting](#hosting) · [Build and verify](#build-and-verify)
+[How to win](#how-to-win) · [Your first year](#your-first-year) · [Operations and people](#operations-and-people) · [Controls](#controls) · [Saves](#saves) · [Hosting](#hosting) · [Build and verify](#build-and-verify)
 
 ## Two decisions from a day on the job
 
@@ -47,6 +47,7 @@ Select the stacked layers on the right, then switch views in the bottom bar. Sel
 
 - **Power** labels available megawatts and each hall’s share of demand including cooling.
 - **Water** shows daily supply and use in thousands of litres, plus dry coolers and reuse plants.
+- **Condition** shows each building’s maintenance score. Orange marks a repair, green marks preventive protection or a permanent retrofit, and blue marks routine service.
 - **Compute** shows server units and extra network capacity. Each campus also starts with a base fibre capacity of 24.
 - **Happiness** shows each building’s direct benefit or noise penalty, including proximity to homes. The town total also reflects trust, local priorities and water use.
 
@@ -73,6 +74,32 @@ Choose **Start with the crash course** for a six-click tutorial. Follow the gold
 3. A third server hall or equivalent upgrade triggers a hearing. Four of seven votes win a permit. Keep any promise you make.
 4. Select a building to pause, upgrade or demolish it. Use **More** to find the fibre hub, alternative cooling systems and community buildings. Selecting a top statistic explains it.
 5. Open **Goals** for your current targets and the next steps to reach them.
+
+## Operations and people
+
+Select any building to check its condition, operating age, staffing and last six service entries. **Operations & people** under the advisor shows the team across all campuses. Open a site under **Building records** to inspect a particular lot. A building under construction, paused or waiting for zoning does not wear out.
+
+| Inspect a server hall | Find a fault on the map |
+| --- | --- |
+| [![Server hall with staffing, condition, retrofit and service details](screenshots/service.jpg)](screenshots/service.jpg) | [![Condition overlay showing a substation under repair with spare server capacity nearby](screenshots/condition.jpg)](screenshots/condition.jpg) |
+
+**Upkeep includes routine service.** Crews automatically service assets at 86% condition or lower. A fault can temporarily cut one building’s output. Your crew restores it next month for free. If lost sales outweigh the cost of waiting, check the estimated profit change and pay to restore it immediately. Spare capacity can keep customers online even during a fault.
+
+Eleven building types unlock permanent retrofits after three operating months. A substation can add sectional switches, a server hall can isolate rack bays and a fibre hub can add a separate route. A retrofit improves output at each level and protects against minor outages. Preventive service protects the next three months. Spare parts at the affected campus, a UPS during a grid incident or an experienced crew can also prevent lost output. Major incidents can still cut output by 5% with protection.
+
+| Difficulty | First equipment incident, earliest month | Typical spacing | Restore now, minor / major |
+| --- | --- | --- | --- |
+| Easy | 20 | 12 months | Free / Free |
+| Standard | 14 | 6 months | $0.5M / $1.5M |
+| Hard | 8 | 4 months | $0.8M / $2.4M |
+
+The incident calendar covers the whole company. January incidents wait until February. The crew handles one equipment incident at a time, and no fault permanently destroys a building. Routine hiring and repairs require no clicks.
+
+**Your team** can hire relief staff or run a repair drill once every three months. The trade school and apprenticeship requests also build skills. Workplace decisions in the inbox show their effects up front.
+
+- **Morale** below 50 increases wear. Relief shifts help staff recover.
+- **Skills** of 55 reduce damage. With 70 skills and at least 60 morale, crews prevent minor outages.
+- **Reputation** reflects delivery performance, community promises and incidents handled without disruption. At 70 or higher, customer referrals earn $3M each January.
 
 ## Inside a server hall
 
@@ -117,7 +144,7 @@ After zoning, open Signal Quay and choose **Sites → City rules → Permanent e
 The envelope opens **Inbox** for the entire company. Up to six new requests arrive per game year, rotating among eligible campuses. The badge counts unread requests and a gold border marks the last month to respond. Open requests stay available for five months on Easy, four on Standard and three on Hard. Ignore or decline them without penalty. Reading mail pauses time.
 
 - **Business and community requests** arrive in company month two and every four months thereafter. A priority job reserves compute ahead of your main customer. Compare the projected change in profit, including fees for missed deliveries. Easy waives temporary batch fees. Off-peak work earns 70% of the quoted rate and only uses idle capacity. Successful work and sponsorships can lead to follow-up benefits.
-- **Local stories** arrive in company month three and every four months thereafter. Each campus has a deck of 30 stories. Voices connected to city priorities are three times as likely to appear. Each story offers three responses.
+- **Local stories** arrive in company month three and every four months thereafter. Each campus has a deck of 32 stories. One story slot a year favours workplace decisions when available. Local priorities give relevant voices triple weight. Each story offers three responses.
 - **Developing stories** give one month of warning. **Breaking news** affects operating sites automatically. Select the bulletin to hear from the speaker, or review active effects and time remaining in the inbox. The newspaper keeps the local history.
 
 All owned sites advance on the same clock, including construction, utility changes, public meetings, zoning decisions and promise deadlines. Time stops in dialogs and hidden tabs. Closing the game stops the simulation.
@@ -139,7 +166,7 @@ Pausing freezes the clock, traffic, pedestrians, turbines, steam and news ticker
 
 Each browser profile has one autosave and one manual save for the whole company. The game autosaves after construction, contract changes, inbox decisions and most month boundaries. Use **☰ → Save all sites** to keep a manual checkpoint. Starting a new company replaces the autosave and preserves your manual save.
 
-Saves use browser `localStorage`. They stay on that device and browser profile. For a hosted game, the scheme, hostname and port identify the storage area. Changing just the page path keeps both slots. Switching domains or moving from a local file to a website starts with separate storage. Clearing site data can erase saves, and private browsing can limit persistence. The game reads earlier district saves (v2) when the corresponding v3 slot is empty. It writes new progress to v3 and leaves both v2 slots untouched as backups for the previous build. Signal Quay owners whose old cap has expired keep a permanent exemption. Earlier square-grid saves still require the earlier build.
+Saves use browser `localStorage`. They stay on that device and browser profile. For a hosted game, the scheme, hostname and port identify the storage area. Changing just the page path keeps both slots. Switching domains or moving from a local file to a website starts with separate storage. Clearing site data can erase saves, and private browsing can limit persistence. The game writes progress to v4 slots. When a slot is empty, it checks the corresponding v3 and then v2 slot, preserving those originals as backups. Existing buildings start at full condition. The game estimates their operating age from their opening dates because old saves did not track pauses. Signal Quay owners whose v2 cap had expired keep a permanent exemption. Earlier square-grid saves still require the earlier build.
 
 ## Hosting
 
@@ -170,12 +197,13 @@ node test.mjs
 node build.mjs
 ```
 
-The tests cover the simulation, win conditions, map geometry, council votes, taxes, the newspaper, inbox, training jobs, save migration and difficulty balance. The builder verifies the SHA-256 digest of the bundled Three.js 0.180.0 library and embeds it with its [MIT licence](vendor/Three-LICENSE.txt). The game generates the maps, portraits and audio locally.
+The tests cover the simulation, win conditions, map geometry, council votes, taxes, the newspaper, inbox, training jobs, save migration, equipment faults, crew programmes and ten-year difficulty checks. The builder verifies the SHA-256 digest of the bundled Three.js 0.180.0 library and embeds it with its [MIT licence](vendor/Three-LICENSE.txt). The game generates the maps, portraits and audio locally.
 
 To verify an unchanged checkout against the recorded file hashes, run `sha256sum -c SHA256SUMS` from the repository root.
 
 | Source | What it controls |
 | --- | --- |
+| `operations.js`, `service-ui.js` | Equipment, maintenance, incidents and staff programmes |
 | `desk.js`, `inbox.js` | Temporary jobs, correspondence, follow-ups and news bulletins |
 | `sim.js`, `events.js`, `goals.js` | Economics, monthly decisions and win conditions |
 | `districts.js`, `parcels.js`, `world.js`, `overlays.js` | Town layouts, picking, 3D scenery and map layers |

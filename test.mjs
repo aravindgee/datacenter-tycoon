@@ -1,9 +1,9 @@
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
-const source=['parcels.js','sim.js','events.js','desk.js','news.js','art.js','residents.js','overlays.js'].map(f=>readFileSync(new URL(f,import.meta.url),'utf8')).join('\n');
+const source=['parcels.js','sim.js','operations.js','events.js','desk.js','news.js','art.js','residents.js','overlays.js'].map(f=>readFileSync(new URL(f,import.meta.url),'utf8')).join('\n');
 const {fresh,compute,buyExemption,takeRequest,requests,monthEnd,place,invalid,cases,catalog,people,modNames,buyLot,acquire,visit,companyProfit,petition,zoneVotes,offline,cityFor,builtArea,pauseLeft,upgrade,locations,parcels,parcelAt,parcelPosition,tutorialLot,council,residents,portrait,localView,expansionRequest,appearances,avatar,targets,goalProgress,layerMark,mapModes,propertyTax,taxProposal,voteOnTax,localStories,openingLines,headline}=new Function('const pi=Math.PI,fmt=n=>Number(n.toFixed(1));'+source+'\nreturn {fresh,compute,buyExemption,takeRequest,requests,monthEnd,place,invalid,cases,catalog,people,modNames,buyLot,acquire,visit,companyProfit,petition,zoneVotes,offline,cityFor,builtArea,pauseLeft,upgrade,locations,parcels,parcelAt,parcelPosition,tutorialLot,council,residents,portrait,localView,expansionRequest,appearances,avatar,targets,goalProgress,layerMark,mapModes,propertyTax,taxProposal,voteOnTax,localStories,openingLines,headline}')();
 assert.equal(Object.keys(catalog).length,20);
-assert.equal(cases.length,30);
+assert.equal(cases.length,32);
 assert.equal(people.length,18);
 for(const [id,title,line,a,b,c,info] of cases){
  assert(people[id]&&title&&line&&info);
@@ -281,7 +281,7 @@ for(const mode of [0,2]){
 
 // Build the same scenery with the local Three.js geometry engine, without a GPU.
 const THREE=await import('./vendor/three.cjs').then(m=>m.default);
-const worldSource=['parcels','sim','desk','residents','districts','world'].map(name=>readFileSync(new URL(name+'.js',import.meta.url),'utf8')).join('\n');
+const worldSource=['parcels','sim','operations','desk','residents','districts','world'].map(name=>readFileSync(new URL(name+'.js',import.meta.url),'utf8')).join('\n');
 class TestRenderer{shadowMap={};setClearColor(){}setPixelRatio(){}setSize(){}}
 const townMap=new Function('THREE','$','addEventListener','document',
  'const innerWidth=1200,innerHeight=760,devicePixelRatio=1;'+worldSource+';return {buildTown,housing,strips}')(
@@ -525,7 +525,8 @@ const storage=new Map();
 const localStorage={getItem:k=>storage.get(k)??null,setItem:(k,v)=>storage.set(k,v)};
 const saves=new Function('localStorage','state','practice',source+'\n'+saveSource+'\nreturn {save,loadSave}')(localStorage,flex,false);
 const old=fresh(1);assert(acquire(old,4));
-for(const c of [old,...old.other]){delete c.desk;c.month=19}
+delete old.crew;
+for(const c of [old,...old.other]){delete c.desk;c.month=19;for(const t of c.sites)delete t.care}
 const raw=JSON.stringify(old);
 storage.set('tycoon.districts.v2.auto',raw);
 const migrated=saves.loadSave('auto');
@@ -536,7 +537,7 @@ assert(saves.save());
 assert.deepEqual(saves.loadSave('auto'),JSON.parse(JSON.stringify(flex)));
 assert.equal(storage.get('tycoon.districts.v2.auto'),raw);
 assert(saves.save('manual'));
-storage.set('tycoon.districts.v3.auto','{"version":99}');
+storage.set('tycoon.districts.v4.auto','{"version":99}');
 assert.equal(saves.loadSave('auto'),null);
 assert(saves.loadSave('manual'));
 console.log('Passed migration, original backups, independent slots and active job restore.');
@@ -573,3 +574,134 @@ for(let year=0;year<3;year++){
 }
 assert.equal(recipients.size,locations.length);
 console.log('Six requests per company year, covering all five operating campuses.');
+
+// A service ticket is local. Its outcome and the people who respond are shared.
+const ops=new Function('const fmt=n=>+n.toFixed(1);'+source+
+ '\nreturn {service,startIncident,supportCrew,claimDiscovery,validOperations,systems,production,staffEffects,crewChange}')();
+const drill=fresh();
+assert(!ops.service(drill,7,'refit'));
+assert(ops.supportCrew(drill,'train'));
+assert(!ops.supportCrew(drill,'recruit'));
+assert.equal(drill.cash,87);
+for(let i=0;i<3;i++)monthEnd(drill);
+assert(ops.supportCrew(drill,'recruit'));
+assert(ops.service(drill,7,'refit'));
+assert(!ops.service(drill,7,'refit'));
+assert.equal(compute(drill).units,11);
+assert.equal(builtArea(drill),2000);
+assert.equal(layerMark(drill,compute(drill),7,'care').kind,2);
+ops.startIncident(drill,drill,7,false);
+assert.equal(drill.sites[7].care.fault,null);
+assert(drill.crew.bulletin.held);
+const serviceTown=fresh();
+ops.startIncident(serviceTown,serviceTown,7,false);
+assert.equal(compute(serviceTown).units,9);
+assert.equal(layerMark(serviceTown,compute(serviceTown),7,'care').kind,1);
+monthEnd(serviceTown);
+assert.equal(compute(serviceTown).units,10);
+assert.equal(serviceTown.sites[7].care.fault,null);
+serviceTown.sites[7].off=true;
+const priorAge=serviceTown.sites[7].care.age;
+monthEnd(serviceTown);
+assert.equal(serviceTown.sites[7].care.age,priorAge);
+assert(!ops.service(serviceTown,7,'tune'));
+serviceTown.sites[7].off=false;
+assert(ops.service(serviceTown,4,'tune'));assert(!ops.service(serviceTown,4,'tune'));
+ops.startIncident(serviceTown,serviceTown,4,true);
+assert.equal(serviceTown.sites[4].care.fault.loss,5);
+assert.equal(compute(serviceTown).grid,14*.95);
+const wallet=serviceTown.cash;
+assert(ops.service(serviceTown,4,'repair'));
+assert.equal(serviceTown.cash,wallet-1.5);
+assert.equal(compute(serviceTown).grid,14);
+assert(!ops.service(serviceTown,4,'repair'));
+assert.equal(compute(drill).jobs,9);
+for(const k of Object.keys(ops.systems)){
+ const site=fresh();assert(place(site,14,k));monthEnd(site);
+ const lot=site.sites[14],component=ops.systems[k][3];
+ const full=ops.production(lot)[component];
+ ops.startIncident(site,site,14,false);
+ assert(ops.production(lot)[component]<full,k);
+ for(let i=0;i<3;i++)monthEnd(site);
+ assert(ops.service(site,14,'refit'));
+ assert(ops.production(lot)[component]>full,k);
+}
+for(const key of ['store','battery']){
+ const site=fresh();place(site,14,key);monthEnd(site);
+ ops.startIncident(site,site,4,false);
+ assert(!site.sites[4].care.fault);
+}
+const skilled=fresh();
+skilled.crew.skills=70;
+ops.startIncident(skilled,skilled,4,false);
+assert(!skilled.sites[4].care.fault);
+skilled.crew.morale=42;
+ops.startIncident(skilled,skilled,4,false);
+assert(skilled.sites[4].care.fault);
+assert(Object.keys(ops.staffEffects).every(label=>cases.some(c=>c.slice(3,6).some(a=>a[0]===label))));
+const graduate=fresh();
+place(graduate,14,'school');
+while(graduate.month<6)monthEnd(graduate);
+assert(graduate.crew.skills>40);
+const beforeClass=graduate.crew.skills;
+assert(takeRequest(graduate,graduate.desk.mail.find(m=>m.id==='apprentices'),'accept'));
+while(graduate.month<10)monthEnd(graduate);
+assert(graduate.crew.skills>=beforeClass+10);
+const rep=fresh();rep.crew.reputation=70;
+while(rep.month<11)monthEnd(rep);
+const balance=rep.cash+compute(rep).profit;monthEnd(rep);
+assert.equal(rep.cash,balance+3);
+console.log('Passed all equipment retrofits, staffing, training, redundancy, fees, reputation and repairs.');
+
+const visitor=fresh();
+assert(!ops.claimDiscovery(visitor));
+place(visitor,14,'hall');
+for(let m=1;m<=7;m++){monthEnd(visitor);assert(!visitor.crew.discovery)}
+visitor.sites[14].off=true;
+monthEnd(visitor);assert(!visitor.crew.discovery);
+visitor.sites[14].off=false;
+while(visitor.month<20)monthEnd(visitor);
+assert(visitor.crew.discovery&&!visitor.crew.discovery.found);
+const morale=visitor.crew.morale;
+assert(ops.claimDiscovery(visitor));assert(!ops.claimDiscovery(visitor));
+assert.equal(visitor.crew.morale,morale+3);
+const archive=new Function('localStorage','state','practice',source+'\n'+saveSource+'\nreturn {save,loadSave}')(localStorage,visitor,false);
+assert(archive.save('night'));
+assert(archive.loadSave('night').crew.discovery.found);
+const v3=fresh();assert(acquire(v3,4));v3.zone.approved=true;
+while(v3.month<5)monthEnd(v3);
+delete v3.crew;
+for(const c of [v3,...v3.other])for(const t of c.sites)delete t.care;
+const legacyEnvelope=JSON.stringify({version:3,company:v3});
+storage.set('tycoon.districts.v3.legacyEnvelope',legacyEnvelope);
+const restored=archive.loadSave('legacyEnvelope');
+assert(restored.crew&&restored.sites[12].care&&restored.other[0].sites[7].care);
+assert.deepEqual(restored.other[0].desk,v3.other[0].desk);
+assert.equal(restored.cash,v3.cash);assert.equal(restored.month,5);
+assert(archive.save('legacyEnvelope'));assert.equal(storage.get('tycoon.districts.v3.legacyEnvelope'),legacyEnvelope);
+console.log('Passed discovery conditions, one-time reward, reload and multi-site v3 migration.');
+
+for(const mode of [0,1,2]){
+ const company=fresh(mode);
+ // Long-run portfolio stress test. Turn off the acquisition budget only for setup.
+ company.cash=500;
+ for(let n=1;n<5;n++){assert(acquire(company,n));company.zone.approved=true}
+ const shared=company.crew;
+ let incidents=0,major=0;
+ for(let n=1;n<=120;n++){
+  visit(company,n%5);
+  monthEnd(company);
+  assert(ops.validOperations(company)&&shared===company.crew);
+  assert(company.other.every(c=>!c.crew));
+  const faults=[company,...company.other].flatMap(c=>c.sites.filter(t=>t.care?.fault));
+  assert(faults.length<=1);
+  if(shared.bulletin){
+   incidents++;major+=Number(shared.bulletin.major);
+   assert(n>[18,12,6][mode]);
+  }
+  assert(Number.isFinite(companyProfit(company)));
+ }
+ assert.equal(incidents,[9,18,28][mode]);
+ assert.equal(major,[0,2,4][mode]);
+ console.log('10 years, five sites, mode',mode,'incidents',incidents,'including major',major);
+}

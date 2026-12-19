@@ -147,15 +147,15 @@ function resolveZone(s){
 const noRelief={taxUntil:0,taxDiscount:0,taxRetry:0};
 function fresh(mode=1,location=0,month=0){
  const sites=parcels[location].map(({own})=>({own}));
- for(const [id,type] of locations[location].kit)Object.assign(sites[id],{type,lv:1});
+ for(const [id,type] of locations[location].kit)Object.assign(sites[id],{type,lv:1,care:newCare()});
  return {...noRelief,mode,location,other:[],zone:location?newZone():null,opened:month,sites,cash:[200,90,70][mode],month,trust:0,deal:0,permit:false,hearing:0,
-  desk:newDesk(),effects:[],seen:[],news:[dateOf(month)+' · '+(location?locations[location].name+' joins your company. The ribbon budget doubles.':'Mayor cuts ribbon on a building with no windows. Sunlight files an appeal.')],
+  crew:newCrew(),desk:newDesk(),effects:[],seen:[],news:[dateOf(month)+' · '+(location?locations[location].name+' joins your company. The ribbon budget doubles.':'Mayor cuts ribbon on a building with no windows. Sunlight files an appeal.')],
   promise:null,goal:false,stats:[],bailouts:0,hasAdded:false};
 }
 function campuses(s){return [s,...s.other]}
 function companyProfit(s){return campuses(s).reduce((total,c)=>total+compute(c).profit,0)}
 // Only the active campus holds the company treasury and list of other campuses.
-function parkCampus({cash,other,bailouts,...local}){return local}
+function parkCampus({cash,other,bailouts,crew,...local}){return local}
 function visit(s,id){
  const target=s.other.find(c=>c.location===id);
  if(!target)return false;
@@ -215,7 +215,7 @@ function compute(s){
  for(const [i,t] of s.sites.entries()){
   if(!t.type||t.off||offline(s))continue;
   if(t.finish>s.month){building++;continue}
-  const v=catalog[t.type][5],n=t.lv;
+  const v=production(t),n=t.lv;
   for(const key in v)b[key]=(b[key]||0)+v[key]*n;
   if(homeSide(s,i))locals+=((v.love?2:0)-(v.noise?2:0))*n;
   if(homeSide(s,i)&&v.noise)nearby+=n;
@@ -278,7 +278,7 @@ function upgrade(s,id){
  if(!lot?.type||lot.lv>=3||lot.finish>s.month||needsZone(s,id)||growthBlock(s,lot.type))return false;
  const price=Math.ceil(catalog[lot.type][1]*.75);
  if(s.mode&&s.cash<price)return false;
- spend(s,price);lot.lv++;
+ spend(s,price);lot.lv++;logService(lot,s.month,'upgrade');
  headline(s,catalog[lot.type][0]+' on lot '+(id+1)+' reaches level '+lot.lv+'. The tax assessor noticed.');
  if(catalog[lot.type][5].units)s.hasAdded=true;
  return true;
@@ -286,25 +286,31 @@ function upgrade(s,id){
 function place(s,id,k){
  if(invalid(s,id,k))return false;
  const fee=cost(s,id,k);
- spend(s,fee);s.sites[id]={own:true,type:k,lv:1,finish:s.month+1};
+ spend(s,fee);s.sites[id]={own:true,type:k,lv:1,finish:s.month+1,care:newCare()};
  headline(s,catalog[k][0]+' breaks ground on lot '+(id+1)+'. Opening scheduled for '+dateOf(s.month+1)+'.');
  if(catalog[k][5].units)s.hasAdded=true;
  return true;
 }
-function settle(s,a){
+function settle(s,a,crew){
  monthlyNews(s,a);
  s.stats.push({profit:a.profit,happy:a.happy,sold:a.sold,rel:a.reliability});
  if(s.stats.length>12)s.stats.shift();
  s.month++;
+ if(!offline(s))ageAssets(s,crew);
  if(s.taxUntil===s.month)headline(s,'Property tax break expired. The library can afford the second half of the alphabet again.');
  s.effects=s.effects.filter(f=>f.end>s.month);
  for(const [i,t] of s.sites.entries())if(t.finish===s.month)headline(s,catalog[t.type][0]+' · Lot '+(i+1)+' — '+openingLines[t.type]);
  if(s.promise&&s.promise.due<=s.month){
   const ok=s.sites.some(t=>t.type===s.promise.k&&!t.off&&!(t.finish>s.month));
+  crewChange(crew,s.month,ok?'Kept council pledge':'Missed council pledge',0,0,ok?4:-4);
   s.trust+=ok?8:-12;headline(s,ok?'Promise kept. Residents mildly stunned. +8 happiness.':'Missed your council promise. The minutes have receipts. −12 happiness.');s.promise=null;
  }
- updateDesk(s,a);
- if(resolveZone(s))return 'zoning';
+ updateDesk(s,a,crew);
+ const inspection=s.zone?.due===s.month;
+ if(resolveZone(s)){
+  if(inspection)crewChange(crew,s.month,'Zoning inspection',0,0,agreementMet(s)?4:-4);
+  return 'zoning';
+ }
  if(offline(s))return '';
  if(!s.goal&&goalProgress(s,a).ready){s.goal=true;headline(s,locations[s.location].name+' hits all six goals. Mayor names a pothole after the founder.');return 'win'}
  if(!s.permit&&lotsOf(s)>=3&&s.month>=s.hearing)return 'council';
@@ -313,11 +319,13 @@ function settle(s,a){
  return '';
 }
 function monthEnd(s){
+ const reports=[];
  const results=campuses(s).map(c=>{
   const a=compute(c);
-  s.cash+=a.profit;
-  return {location:c.location,result:settle(c,a)};
+  s.cash+=a.profit;reports.push(a);
+  return {location:c.location,result:settle(c,a,s.crew)};
  });
+ runOperations(s,reports);
  distributeMail(s);
  if(s.cash<0&&s.mode)return 'broke';
  // Resolve hearings even when construction finished on a different map.

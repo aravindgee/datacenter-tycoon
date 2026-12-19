@@ -147,7 +147,9 @@ Open **Sites** below the date. All sites share cash and the clock. Each has inde
 | Pine Ridge, Frostpine | $42M | Grid power costs 20% less. New gas turbines are banned. Parks earn a bonus and cooling towers cost extra goodwill. |
 | Signal Quay, Glassport | $60M | Customers pay 15% more. Noise near homes hurts more, clinics help and council renews its expansion cap annually. |
 
-Buying land leaves equipment idle until you secure four zoning votes, or five in Glassport. Public meetings take a month and earn two votes in Glassport and one elsewhere. You can also promise a local benefit or lobby privately. A pledge buys support today and triggers an inspection six months after approval. Add a new facility or upgrade one and keep it operating. Broken promises cost 14 happiness. If the vote fails, you keep the land and can appeal. The later three-hall expansion vote is separate.
+Select **Buy land** to switch straight to the new map. Buying a single lot centres the camera on it. Choose **Review zoning** in the advisor or open **Sites → Zoning** when you’re ready.
+
+New sites stay idle until you secure four zoning votes, or five in Glassport. Public meetings take a month and earn two votes in Glassport and one elsewhere. You can also promise a local benefit or lobby privately. A pledge buys support today and triggers an inspection six months after approval. Add a new facility or upgrade one and keep it operating. Broken promises cost 14 happiness. If the vote fails, you keep the land and can appeal. The later three-hall expansion vote is separate.
 
 **Glassport’s temporary pause** lasts one year. Every January the fictional council finds a new reason to renew it. Check **Inbox → Glassport · Latest council vote** for the roll call. This recurring vote is satire. The 5,000 m² cap includes paused equipment and construction. Each server hall level uses 2,000 m² and each AI level uses 3,000 m².
 

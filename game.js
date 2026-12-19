@@ -351,9 +351,14 @@ document.addEventListener('click',e=>{
  case 'taxVote':taxDecision(i);break;
  case 'seat':inspectSeat(i);break;
  case 'offer':offer(i);break;
- case 'visit':if(visit(state,i)){changeMap();notice(siteName(state))}break;
- case 'buySite':if(acquire(state,i)){changeMap();zoning()}else siteHub();break;
- case 'parcel':if(buyLot(state,i)){chooseTool(null);refresh(true);save();if(needsZone(state,i))zoning();else notice('Land secured. Select a building.')}break;
+ case 'visit':if(visit(state,i))changeMap(siteName(state));break;
+ case 'buySite':
+  if(acquire(state,i))changeMap('Land acquired · '+siteName(state));
+  else siteHub();
+  break;
+ case 'parcel':
+  if(buyLot(state,i))changeMap('Lot '+(i+1)+' acquired · '+(needsZone(state,i)?'Zoning required':'Ready to build'),i);
+  break;
  case 'zone':zoning();break;
  case 'petition':if(petition(state,k)){refresh();save();zoning()}break;
  case 'fold':mini=!mini;hud();break;

@@ -50,9 +50,18 @@ function offer(id){
  <p>Buying land gives you ownership. Zoning gives you permission to run a data centre here. Equipment stays idle until council agrees. You start with ${support} ${support===1?'vote':'votes'}. ${people[personId][0]} wants a ${catalog[benefit][0].toLowerCase()}.</p>
  <div class="choices">${action('buySite',short?'Need '+money(price-state.cash)+' more':'Buy land · '+fee(d.price),id,'primary',short)+action('sites','Back to sites')}</div>`,'Land office · '+money(state.cash));
 }
-function changeMap(){
- chooseTool(null);mini=false;resetView();refresh(true);
+function changeMap(message='',lot=null){
+ hideBanner();chooseTool(null);mini=false;
+ if(lot===null)resetView();
+ else{
+  const [x,z]=lotPos(lot);
+  focus.set(x,0,z);position();
+ }
+ refresh(true);
+ // Draw this site even when a follow-up dialog would suspend the next frame.
+ animateWorld(0);
  if(!save())notice('Browser storage unavailable. Keep this tab open.');
+ else if(message)notice(message);
 }
 function lotSale(i){
  show('Buy lot '+(i+1)+'?',`<p>Secure this parcel for ${fee(4)}. You have ${money(state.cash)}.</p>
@@ -85,7 +94,7 @@ function zoning(){
 function zoneAdvice(){
  const s=state,z=s.zone;
  if(!z)return null;
- if(!z.approved)return [6,z.vote?'Vote scheduled':'Land is yours',z.vote?'Decision due '+dateOf(z.vote)+'. Your other sites keep running.':(s.location?'This site is idle. ':'Your annex lots are on hold. ')+'Win '+cityFor(s).votes+' of 7 zoning votes to build.',z.vote?'Next month':'Talk to residents',z.vote?'skip':'zone'];
+ if(!z.approved)return [6,z.vote?'Vote scheduled':'Land is yours',z.vote?'Decision due '+dateOf(z.vote)+'. Your other sites keep running.':(s.location?'This site is idle. ':'Your annex lots are on hold. ')+'Win '+cityFor(s).votes+' of 7 zoning votes to build.',z.vote?'Next month':'Review zoning',z.vote?'skip':'zone'];
  const k=hearings[s.location][2];
  if(z.due&&!agreementMet(s,s.month+1))return [6,'Keep your word','Build or upgrade a '+catalog[k][0].toLowerCase()+' by '+dateOf(z.due)+' to honour the zoning deal.','Build '+catalog[k][0],'build',k];
  return null;

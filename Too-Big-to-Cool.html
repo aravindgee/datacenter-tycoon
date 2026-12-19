@@ -1,4 +1,4 @@
-<!doctype html><html lang="en"><head><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; base-uri 'none'; form-action 'none'; connect-src 'none'; img-src data:; script-src 'sha256-anr3KYSCjotw07oyuEQZ0M58uIuxxNHIK/pPiTlzG8o='; style-src 'sha256-EqdTpa90HuiW4Gwpn8gq97pQKg6VCDvqGzMhd21LqhM='"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Data Center Tycoon • Too Big to Cool</title><style>*{box-sizing:border-box}
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; base-uri 'none'; form-action 'none'; connect-src 'none'; img-src data:; script-src 'sha256-en3+IKbpfb4+ycxfk/jgTwVp9hWibrn3+w4Ak7LDAjw='; style-src 'sha256-EqdTpa90HuiW4Gwpn8gq97pQKg6VCDvqGzMhd21LqhM='"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Data Center Tycoon • Too Big to Cool</title><style>*{box-sizing:border-box}
 :root{--navy:#12273a;--soft:#294257;--mint:#67edbd;--yellow:#ffcf61;--paper:#fffdf3;--shadow:0 5px 0 #13283c35,0 10px 25px #13283c36;--top:80px;--dock:106px}
 body{margin:0;overflow:hidden;background:#baded8;color:var(--navy);font:15px/1.38 "Trebuchet MS",Arial,sans-serif;user-select:none}
 button{cursor:pointer;color:inherit;background:transparent;font:inherit;font-weight:bold;border:none;padding:0;transition:background .15s,transform .15s}
@@ -80504,9 +80504,18 @@ function offer(id){
  <p>Buying land gives you ownership. Zoning gives you permission to run a data centre here. Equipment stays idle until council agrees. You start with ${support} ${support===1?'vote':'votes'}. ${people[personId][0]} wants a ${catalog[benefit][0].toLowerCase()}.</p>
  <div class="choices">${action('buySite',short?'Need '+money(price-state.cash)+' more':'Buy land · '+fee(d.price),id,'primary',short)+action('sites','Back to sites')}</div>`,'Land office · '+money(state.cash));
 }
-function changeMap(){
- chooseTool(null);mini=false;resetView();refresh(true);
+function changeMap(message='',lot=null){
+ hideBanner();chooseTool(null);mini=false;
+ if(lot===null)resetView();
+ else{
+  const [x,z]=lotPos(lot);
+  focus.set(x,0,z);position();
+ }
+ refresh(true);
+ // Draw this site even when a follow-up dialog would suspend the next frame.
+ animateWorld(0);
  if(!save())notice('Browser storage unavailable. Keep this tab open.');
+ else if(message)notice(message);
 }
 function lotSale(i){
  show('Buy lot '+(i+1)+'?',`<p>Secure this parcel for ${fee(4)}. You have ${money(state.cash)}.</p>
@@ -80539,7 +80548,7 @@ function zoning(){
 function zoneAdvice(){
  const s=state,z=s.zone;
  if(!z)return null;
- if(!z.approved)return [6,z.vote?'Vote scheduled':'Land is yours',z.vote?'Decision due '+dateOf(z.vote)+'. Your other sites keep running.':(s.location?'This site is idle. ':'Your annex lots are on hold. ')+'Win '+cityFor(s).votes+' of 7 zoning votes to build.',z.vote?'Next month':'Talk to residents',z.vote?'skip':'zone'];
+ if(!z.approved)return [6,z.vote?'Vote scheduled':'Land is yours',z.vote?'Decision due '+dateOf(z.vote)+'. Your other sites keep running.':(s.location?'This site is idle. ':'Your annex lots are on hold. ')+'Win '+cityFor(s).votes+' of 7 zoning votes to build.',z.vote?'Next month':'Review zoning',z.vote?'skip':'zone'];
  const k=hearings[s.location][2];
  if(z.due&&!agreementMet(s,s.month+1))return [6,'Keep your word','Build or upgrade a '+catalog[k][0].toLowerCase()+' by '+dateOf(z.due)+' to honour the zoning deal.','Build '+catalog[k][0],'build',k];
  return null;
@@ -81171,9 +81180,14 @@ document.addEventListener('click',e=>{
  case 'taxVote':taxDecision(i);break;
  case 'seat':inspectSeat(i);break;
  case 'offer':offer(i);break;
- case 'visit':if(visit(state,i)){changeMap();notice(siteName(state))}break;
- case 'buySite':if(acquire(state,i)){changeMap();zoning()}else siteHub();break;
- case 'parcel':if(buyLot(state,i)){chooseTool(null);refresh(true);save();if(needsZone(state,i))zoning();else notice('Land secured. Select a building.')}break;
+ case 'visit':if(visit(state,i))changeMap(siteName(state));break;
+ case 'buySite':
+  if(acquire(state,i))changeMap('Land acquired · '+siteName(state));
+  else siteHub();
+  break;
+ case 'parcel':
+  if(buyLot(state,i))changeMap('Lot '+(i+1)+' acquired · '+(needsZone(state,i)?'Zoning required':'Ready to build'),i);
+  break;
  case 'zone':zoning();break;
  case 'petition':if(petition(state,k)){refresh();save();zoning()}break;
  case 'fold':mini=!mini;hud();break;

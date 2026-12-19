@@ -18,7 +18,7 @@ function companySetup(mode,launch=false){
   <small>${['Easy','Standard','Hard'][i]}</small>${name}</button>`).join('');
  const figures=[['compute',g.sold,'Compute sold'],['money','$'+g.profit+'M','Profit / month'],['happy',g.happy+'%','Happiness']];
  show('Build a data centre empire',`<div class="difficulty" role="group" aria-label="Difficulty">${cards}</div>
- <p class="modeCost">${['$200M to start · Free construction and event choices','$90M to start · Standard costs','$70M to start · 23% higher upkeep'][mode]}</p>
+ <p class="modeCost">${['$200M to start · Free builds and no temporary job fees','$90M to start · Standard costs','$70M to start · 23% higher upkeep'][mode]} · ${5-mode} months to answer requests</p>
  <div class="mission"><b>Your goal · ${modes[mode]}</b>
  <p>Run one campus for at least <b>${g.months} months</b>. Meet all three targets together at month end.</p>
  <div>${figures.map(([symbol,n,label])=>'<div>'+icon(symbol)+'<strong>'+n+'</strong><small>'+label+'</small></div>').join('')}</div>
@@ -44,7 +44,7 @@ function goalChecklist(s,a){
  }
  const note=s.goal?'You won this campus. Current figures are shown below.':offline(s)?'Win zoning approval to start the operating clock.':ready?'Keep these results through month end to win.':'Meet all six conditions at the same month end. There’s no deadline.';
  const salesTip=a.lack.length?'Improve '+a.lack[0]+' capacity.':a.demand>=a.capacity&&a.units<=g.sold?'Add servers.':a.demand<g.sold?'Sign a larger contract.':'Improve reliability.';
- const permitTip=lotsOf(s)<3?'Build or upgrade to three server levels to trigger a vote.':'You need 4 votes. Council support is '+a.votes+' of 7.';
+ const permitTip=pauseLeft(s)?'Open Sites → City rules to get a permanent floor area exemption.':lotsOf(s)<3?'Build or upgrade to three server levels to trigger a vote.':'You need 4 votes. Council support is '+a.votes+' of 7.';
  return `<div class="goalsList"><div class="goalHead"><b>${modes[s.mode]}</b><strong>${s.goal?'✓ Won':count+' of '+total+' met'}</strong></div>
  <p>${note}</p>
  ${row('months','Months open',months+' / '+g.months,offline(s)?'Equipment is idle.':(g.months-months)+' more operating months.')}

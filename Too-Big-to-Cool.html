@@ -1,4 +1,4 @@
-<!doctype html><html lang="en"><head><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; base-uri 'none'; form-action 'none'; connect-src 'none'; img-src data:; script-src 'sha256-wumK1dW7fghd+o5P7bHYngRVZUadorMsTWlwGbQ4YFU='; style-src 'sha256-Mo6WxH+zJxZ1a3L+E4MnqypCn3KhrDbrR3Ni6HOpG8Q='"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Data Center Tycoon • Too Big to Cool</title><style>*{box-sizing:border-box}
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; base-uri 'none'; form-action 'none'; connect-src 'none'; img-src data:; script-src 'sha256-SPtO41HMveleGwetFZ+nk2c4Oj6UbnJMdBAvHxoEWuc='; style-src 'sha256-huR+aIr3U5J4ayfGtLj8FNW3Eel4aaErCNKP6/nNi6k='"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Data Center Tycoon • Too Big to Cool</title><style>*{box-sizing:border-box}
 :root{--navy:#12273a;--soft:#294257;--mint:#67edbd;--yellow:#ffcf61;--paper:#fffdf3;--shadow:0 5px 0 #13283c35,0 10px 25px #13283c36;--top:80px;--dock:106px}
 body{margin:0;overflow:hidden;background:#baded8;color:var(--navy);font:15px/1.38 "Trebuchet MS",Arial,sans-serif;user-select:none}
 button{cursor:pointer;color:inherit;background:transparent;font:inherit;font-weight:bold;border:none;padding:0;transition:background .15s,transform .15s}
@@ -229,6 +229,58 @@ summary{font-weight:bold;cursor:pointer;color:#097560}details{font-size:14px}
 .paper p{font-size:15px;margin:0;padding:10px 0;border-bottom:1px solid #12273a26}
 .paper details{margin-top:18px}.paper .sectionTitle{background:var(--yellow);padding:7px 10px;color:var(--navy)}
 @media(max-width:740px){#headline{white-space:normal;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;line-height:14px;font-size:11px}}
+/* Company correspondence and live announcements */
+#mailButton{display:flex;align-items:center;position:relative;gap:6px;background:var(--navy);box-shadow:var(--shadow);color:#fff;padding:6px 10px;border-radius:13px;font-size:13px}
+#mailButton:hover{background:#29526b}
+#mailButton svg{width:20px;color:var(--mint)}
+#mailButton b{background:#ffcd60;color:var(--navy);border-radius:12px;padding:1px 5px;font-size:12px}
+#mailButton i{position:absolute;right:1px;top:-7px;color:#88eacc;font-style:normal;text-shadow:0 0 3px #13293b}
+#dispatch{position:fixed;z-index:2;top:calc(var(--top) + 16px);left:50%;transform:translateX(-50%);text-align:left;background:var(--navy);color:white;border-left:5px solid var(--accent);border-radius:12px;width:min(390px,40vw);padding:12px 16px;box-shadow:var(--shadow);--accent:#93cbff}
+#dispatch small,.mailItem small{font-size:10px;letter-spacing:1.15px;text-transform:uppercase;line-height:1.5}
+#dispatch small{color:var(--accent);margin-bottom:4px}
+#dispatch.gov,#dispatch.watch{--accent:var(--yellow)}
+#dispatch.news{--accent:#ff9783}
+#dispatch.community{--accent:var(--mint)}
+#dispatch.ops{--accent:#d9bbff}
+#dispatch:hover{background:#26475e}
+.mailItem{border-left:4px solid #2681aa}
+.mailItem.read{border-color:#adc2bf}
+.mailItem small{color:#126254;margin-bottom:3px}
+.ballot{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;margin:10px 0}
+.ballot div{text-align:center;font-size:12px;color:#14634e;background:#cdf1e3;padding:6px 2px;border-radius:9px;min-width:0}
+.ballot .nay{background:#f4e1d8;color:#803f35}
+.ballot small{font-size:clamp(8px,2.45vw,12px)}
+@media(prefers-reduced-motion:no-preference){
+ #dispatch{animation:dispatch-in .18s ease-out}
+ .ballot div{animation:vote-in .3s backwards}
+ .ballot div:nth-child(2){animation-delay:.12s}.ballot div:nth-child(3){animation-delay:.24s}.ballot div:nth-child(4){animation-delay:.36s}.ballot div:nth-child(5){animation-delay:.48s}.ballot div:nth-child(6){animation-delay:.6s}.ballot div:nth-child(7){animation-delay:.72s}
+}
+@keyframes dispatch-in{from{opacity:0;transform:translate(-50%,-10px)}}
+@keyframes vote-in{from{opacity:0;transform:translateY(5px)}}
+@media(max-width:1000px),(max-height:680px){
+ #dispatch{top:auto;bottom:calc(var(--dock) + 64px);width:min(93vw,420px);font-size:13px}
+ #mailButton span{display:none}
+}
+@media(max-width:740px){
+ #dispatch{bottom:calc(var(--dock) + 38px)}
+ #mailButton{gap:3px;padding:4px 6px}
+ #mailButton svg{width:17px}
+ #voices{font-size:0;gap:0;padding:5px 7px}
+}
+@media(max-width:390px){
+ #mailButton b{position:absolute;top:-7px;right:-3px}
+ #townLinks{gap:3px}
+ #goalsButton{gap:3px;padding:4px 6px}
+}
+#mailButton.expiring{box-shadow:inset 0 0 0 2px var(--yellow),var(--shadow)}
+.mailFoot{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+.mailFoot .item{text-align:center}
+#inside:has(.mailFoot) h2{font-size:24px;margin-bottom:10px}
+#inside:has(.mailFoot) blockquote{font-size:15px;padding:10px 12px;margin:9px 0}
+#inside:has(.mailFoot) .row{font-size:14px;padding:4px 0}
+#inside:has(.mailFoot) .note{font-size:14px;padding:8px 12px;margin:8px 0}
+#inside:has(.mailFoot) .choices{margin:8px 0}
+#inside:has(.mailFoot) .choices button{padding:9px 12px}
 </style></head>
 <body>
 <canvas id="city" aria-label="Isometric town of Maplewick. Drag to pan and scroll to zoom."></canvas>
@@ -241,6 +293,7 @@ summary{font-weight:bold;cursor:pointer;color:#097560}details{font-size:14px}
  <div class="topButtons"><button data-do="book" title="Field guide" aria-label="Field guide">?</button><button data-do="sound" title="Sound and music" id="audio" aria-label="Toggle audio"></button><button data-do="settings" aria-label="Game menu" title="Save, load and settings">☰</button></div>
 </header>
 <div id="townLinks">
+<button id="mailButton" data-do="inbox" title="Inbox and active events"></button>
 <button id="goalsButton" data-do="report" title="Goals and progress for this campus"></button>
 <button id="voices" aria-label="Local voices" data-do="voices" class="panel" title="Click pedestrians or homes to hear local opinions">Local voices</button>
 </div>
@@ -251,6 +304,7 @@ summary{font-weight:bold;cursor:pointer;color:#097560}details{font-size:14px}
 <div class="calendar panel"><progress id="clockBar" value="0" max="16" aria-label="Time to next month"></progress><div><strong id="date"></strong><small>Maplewick</small></div><div id="pace"><button title="Pause (Space)" data-do="speed" data-n="0">Ⅱ</button><button title="Normal" data-do="speed" data-n="1">▶</button><button title="Double speed" data-do="speed" data-n="2">▶▶</button><button title="Fast forward" data-do="speed" data-n="4">▶▶▶</button></div></div>
 <div class="rail"><button data-do="in" title="Zoom in">+</button><button data-do="out" title="Zoom out">−</button><button data-do="rotate" title="Rotate (R)">↻</button><button data-do="home" title="Centre map">⌖</button><button data-do="layers" title="Map overlays" id="layers"></button></div>
 <section id="tools"></section>
+<button hidden id="dispatch" aria-live="polite"></button>
 <div id="notice" role="status"></div>
 <div id="buildTip"></div>
 <footer><button data-do="news"><b>THE DAILY MEGAWATT</b></button><button id="headline" data-do="news"></button><button data-do="news" title="Read news">›</button></footer>
@@ -77824,7 +77878,7 @@ const catalog={
 const deals=[
  ['Town library',12,.37,0,'Flexible little contract. No penalties. The librarians will remember you.'],
  ['Maple Streaming',30,.43,18,'Promise 18 compute. Subscribers hate buffering.'],
- ['Alwaysmore AI',64,.49,42,'Promise 42 compute. An investor has already announced it.'],
+ ['Alden AI',64,.49,42,'Promise 42 compute. An investor has already announced it.'],
  ['National cloud',125,.54,80,'Promise 80 compute. Big penalties, big expectations.']
 ];
 // All cities, politics and project sizes are fictional. Parcel layouts are defined in parcels.js.
@@ -77835,7 +77889,7 @@ const cities={
   reaction:(b,used)=>(b.reuse?5:0)-(used>20?8:0)},
  Frostpine:{taxRate:.9,votes:4,mood:68,gasBan:true,rule:'New gas turbines are prohibited. Use the grid or solar.',priority:'Residents defend green space. A park adds 6 extra happiness. Each cooling plant level costs 2 extra.',voices:[11,4,2],
   reaction:b=>(b.parks?6:0)-2*(b.wet||0)/12},
- Glassport:{taxRate:2.4,votes:5,mood:56,meetingVotes:2,cap:5000,until:12,priority:'Neighbours value quiet streets. Each noisy level near homes costs 3 extra happiness. A clinic adds 6 extra.',voices:[4,8,6],
+ Glassport:{taxRate:2.4,votes:5,mood:56,meetingVotes:2,cap:5000,priority:'Neighbours value quiet streets. Each noisy level near homes costs 3 extra happiness. A clinic adds 6 extra.',voices:[4,8,6],
   reaction:(b,used,nearby)=>(b.clinics?6:0)-3*nearby}
 };
 const locations=[
@@ -77848,7 +77902,14 @@ const locations=[
 const cityFor=s=>cities[locations[s.location].city];
 const floorSpace={hall:2000,ai:3000};
 const builtArea=s=>s.sites.reduce((n,t)=>n+(floorSpace[t.type]||0)*(t.lv||0),0);
-const pauseLeft=s=>max(0,(cityFor(s).until||0)-s.month);
+const pauseLeft=s=>cityFor(s).cap&&!s.desk?.exempt?12-s.month%12:0;
+const exemptionCost=12;
+function buyExemption(s){
+ if(!pauseLeft(s)||offline(s)||(s.mode&&s.cash<exemptionCost))return false;
+ spend(s,exemptionCost);s.desk.exempt=true;
+ headline(s,'Signal Quay secures a permanent floor area exemption. The permit comes with its own filing cabinet.');
+ return true;
+}
 const meetingNeeded=s=>cityFor(s).meetingRequired&&(!s.zone.meeting||s.zone.meeting>s.month);
 function cityRestriction(s,k){
  const c=cityFor(s);
@@ -77926,7 +77987,7 @@ function fresh(mode=1,location=0,month=0){
  const sites=parcels[location].map(({own})=>({own}));
  for(const [id,type] of locations[location].kit)Object.assign(sites[id],{type,lv:1});
  return {...noRelief,mode,location,other:[],zone:location?newZone():null,opened:month,sites,cash:[200,90,70][mode],month,trust:0,deal:0,permit:false,hearing:0,
-  effects:[],seen:[],news:[dateOf(month)+' · '+(location?locations[location].name+' joins your company. The ribbon budget doubles.':'Mayor cuts ribbon on a building with no windows. Sunlight files an appeal.')],
+  desk:newDesk(),effects:[],seen:[],news:[dateOf(month)+' · '+(location?locations[location].name+' joins your company. The ribbon budget doubles.':'Mayor cuts ribbon on a building with no windows. Sunlight files an appeal.')],
   promise:null,goal:false,stats:[],bailouts:0,hasAdded:false};
 }
 function campuses(s){return [s,...s.other]}
@@ -78012,16 +78073,22 @@ function compute(s){
  const ratio=it?min(1,power/(it*(1+overhead)),cool/it,link/units):0;
  const capacity=units*ratio,[client,demand,price,pledge]=deals[s.deal];
  const reliability=clamp(94+(b.reliable||0)+(mods.uptime||0)-max(0,works-9)*.52,60,99.99);
- const sold=min(demand,capacity)*reliability/100;
+ // Firm jobs reserve delivered compute first. Flexible runs only use idle servers.
+ const delivered=capacity*reliability/100,normal=min(demand,capacity)*reliability/100;
+ const job=s.desk.job,order=job&&requests[job.id];
+ const task=job?min(order.units,job.flex?max(0,delivered-normal):delivered):0;
+ const regular=min(normal,delivered-task),sold=regular+task;
+ const extraSales=job?task*order.rate*(job.flex?.7:1):0;
+ const shortfall=s.mode&&job&&!job.flex&&task+.0001<order.units?order.fine:0;
  const load=units?it*(.28*ratio+.72*sold/units):0;
  const draw=load*(1+overhead),used=min(supply,max(0,load-dry)*litres+(b.water||0));
  const city=cityFor(s),reaction=city.reaction(b,used,nearby);
  const happy=clamp(Math.round(city.mood+reaction+s.trust+(b.love||0)-(b.noise||0)+locals-max(0,used-28)*.27),0,100);
  const heatSales=min(load,6*(b.heat||0))*(winter?.23:summer?0:.07);
  const region=locations[s.location];
- const revenue=sold*price*(region.rate||1)*(1+min(3,b.lab||0)*.08+(mods.price||0))+heatSales;
+ const revenue=extraSales+regular*price*(region.rate||1)*(1+min(3,b.lab||0)*.08+(mods.price||0))+heatSales;
  const bill=max(0,draw-solar)*.11*(region.energy||1)*max(.5,1+(mods.bill||0))+used*.009;
- const penalty=max(0,pledge-sold)*.33;
+ const penalty=max(0,pledge-regular)*.33+shortfall;
  const tax=propertyTax(s),upkeep=(b.cost||0)*scale;
  const expenses=upkeep+bill+penalty+tax.due;
  const profit=revenue-expenses;
@@ -78030,7 +78097,7 @@ function compute(s){
  if(cool+.001<it)lack.push(wet<(b.wet||0)?'water':'cooling');
  if(link<units)lack.push('fibre');
  const votes=clamp(Math.floor(happy/14)+(b.vote||0),0,7);
- return {b,tax,upkeep,grid,solar,power,water,supply,used,cool,dry,it,link,units,capacity,load,draw,happy,reaction,revenue,bill,expenses,profit,penalty,reliability,jobs,building,client,demand,sold,pledge,price,heatSales,overhead,lack,votes,winter,summer};
+ return {regular,task,extraSales,shortfall,b,tax,upkeep,grid,solar,power,water,supply,used,cool,dry,it,link,units,capacity,load,draw,happy,reaction,revenue,bill,expenses,profit,penalty,reliability,jobs,building,client,demand,sold,pledge,price,heatSales,overhead,lack,votes,winter,summer};
 }
 function lotsOf(s){return s.sites.reduce((n,t)=>n+(t.type&&catalog[t.type][5].units?t.lv:0),0)}
 function cost(s,id,k){return (s.sites[id].own?0:4)+catalog[k][1]}
@@ -78074,12 +78141,12 @@ function settle(s,a){
   const ok=s.sites.some(t=>t.type===s.promise.k&&!t.off&&!(t.finish>s.month));
   s.trust+=ok?8:-12;headline(s,ok?'Promise kept. Residents mildly stunned. +8 happiness.':'Missed your council promise. The minutes have receipts. −12 happiness.');s.promise=null;
  }
- if(cityFor(s).until===s.month)headline(s,'Glassport lifts its floor area cap. Council celebrates by commissioning a study of the study.');
+ updateDesk(s,a);
  if(resolveZone(s))return 'zoning';
  if(offline(s))return '';
  if(!s.goal&&goalProgress(s,a).ready){s.goal=true;headline(s,locations[s.location].name+' hits all six goals. Mayor names a pothole after the founder.');return 'win'}
  if(!s.permit&&lotsOf(s)>=3&&s.month>=s.hearing)return 'council';
- if(s.month>=3&&(s.month-3)%4===0)return 'event';
+
  if(s.month%12===0)return 'report';
  return '';
 }
@@ -78089,6 +78156,7 @@ function monthEnd(s){
   s.cash+=a.profit;
   return {location:c.location,result:settle(c,a)};
  });
+ distributeMail(s);
  if(s.cash<0&&s.mode)return 'broke';
  // Resolve hearings even when construction finished on a different map.
  const remote=results.find(r=>r.result==='zoning')||results.find(r=>r.result==='council')||results.find(r=>r.result==='win');
@@ -78102,21 +78170,23 @@ function monthEnd(s){
 // Character palette, hair and accessories feed the portrait illustrator.
 const people=[
  ['Wattson','Chief engineer','#8e4c32','#253344','#edab32','hardhat'],
- ['Anita Reelection','Mayor','#ffd1a5','#b64637','#4964ac','glasses','bob'],
+ ['Livia Chao','Mayor','#ffd1a5','#b64637','#4964ac','glasses','bob'],
  ['Brooke Rivers','Watershed advocate','#eab58e','#462c26','#168b73','hat','long'],
  ['Cash McBurn','Finance director','#ffc6a0','#7c8190','#25498b','glasses'],
  ['Dave Decibel','Sleep-deprived neighbour','#e7a371','#543839','#9a5b9d','moustache'],
  ['Aisha Khan','Engineering graduate','#b27049','#292232','#007eac','glasses','bun'],
- ['Barry By-Law','Planning chair','#e6a376','#8d5341','#6955b5','moustache'],
+ ['Barry Blythe','Planning chair','#e6a376','#8d5341','#6955b5','moustache'],
  ['Tony Two-Slices','Pizzeria owner','#f1b081','#382627','#ba412f','hat'],
  ['Rita Ratepayer','Utility customer','#814932','#221a2a','#d47142','glasses','curls'],
- ['Sam Alwaysmore','AI founder','#f2be9f','#533a30','#546277','plain'],
- ['Jensen Leatherjack','Chip supplier','#d29a67','#adb5bd','#272936','glasses'],
+ ['Sam Alden','AI founder','#f2be9f','#533a30','#546277','plain'],
+ ['Jenson Hsu','Chip supplier','#d29a67','#adb5bd','#272936','glasses'],
  ['Flora Fields','Farmers’ association','#efb297','#dea64d','#699245','hat','long'],
  ['Justin Transition','Trades organizer','#9b5233','#34232a','#bc5438','hardhat'],
  ['Paige Down','Operations lead','#ffbd98','#783526','#297582','plain','bob'],
- ['Doug Freeway','Provincial premier','#ffcca3','#ded0a7','#2875a9','plain'],
- ['Donald Tariff','Trade negotiator','#ec9856','#ead082','#324876','plain']
+ ['Doug Fulton','Provincial premier','#ffcca3','#ded0a7','#2875a9','plain'],
+ ['Don Tremain','Overseas president','#ecac79','#d7b575','#324876','plain'],
+ ['Marc Carver','Prime minister','#efbb99','#9c9b9c','#313855','glasses'],
+ ['Eli Marsden','Launch investor','#f4c29c','#55372c','#4c455c','plain']
 ];
 // Choice values are cost, public trust and an optional timed modifier.
 const taxDebate='The annual tax debate';
@@ -78130,7 +78200,7 @@ const cases=[
  [7,'A slice of the action','Your night shift bought every pizza in town. Can we make this official?',
  ['Buy local for a year',3,6],['License the data calzone',-2,0],['Open a staff cafeteria',1,-2,'uptime',2,6],
  'Local purchases can support businesses beyond the construction phase.'],
- [10,'Yesterday’s miracle chip','Excellent news. Everything you bought last quarter is now vintage.',
+ [10,'One more thing, again','The jacket is the same. Everything you bought last quarter is now vintage.',
  ['Rent the new chips',6,0,'price',.22,7],['Wait for a discount',0,0],['Sell a few spare units',-4,0,'uptime',-4,6],
  'Hardware can lose market value long before it stops working.'],
  [4,'The 3 AM hum','I can identify every cooling fan by pitch. The tenor is struggling.',
@@ -78139,9 +78209,9 @@ const cases=[
  [5,'Experience required','You want ten years of experience with a chip that came out on Tuesday.',
  ['Start apprenticeships',4,6,'uptime',3,12],['Hire a contractor',1,0,'uptime',2,5],['Keep looking',0,-2],
  'A local training programme takes effort but helps fill permanent technical roles.'],
- [9,'A small favour','Could you train a little model for us? It only needs the remaining electricity in Canada.',
- ['Accept a premium rate',0,-4,'price',.25,6],['Offer off-peak slots',-3,3],['Decline politely',0,0],
- 'Some jobs can wait for quieter hours. Scheduling flexible workloads can reduce peak demand.'],
+ [9,'Naming rights','Our last funding round went well. Can we put our logo on the cooling towers?',
+ ['Sell the skyline',-4,-4],['Sponsor the college instead',-1,3],['Keep the brickwork',0,0],
+ 'A one-time sponsorship can fund construction but will not cover recurring operating costs.'],
  [1,'Ribbon shortage','Three elections. One campus. We simply must open the same building again.',
  ['Host a tour',2,6],['Lend the mayor a ribbon',0,1],['Sell naming rights',-5,-5],
  'Clear information about jobs and local spending can help residents judge a project.'],
@@ -78160,10 +78230,10 @@ const cases=[
  [13,'Two fibres, one shovel','Both routes shared a trench. The backhoe was extremely thorough.',
  ['Rent a separate path',5,1],['Wait for repairs',0,-3,'uptime',-15,3],['Send priority traffic only',2,0,'uptime',-5,3],
  'Two connections can fail together if they share a physical route.'],
- [14,'A highway to the cloud','A new interchange could put your transformers here a month earlier. The exit goes through a park.',
+ [14,'A highway to the cloud','Folks, the new ramp gets your transformers here a month early. We can move the park. I know a guy.',
  ['Back the interchange',-6,-9],['Fund a rail siding',5,7],['Use existing roads',0,1],
  'Large electrical equipment needs delivery access. Host communities experience construction traffic first.'],
- [15,'The tariff carousel','Imported switchgear costs more this morning. Ask again after lunch.',
+ [15,'The tariff carousel','A tremendous morning for domestic switchgear. We expect to start making some shortly.',
  ['Buy Canadian',5,7],['Wait for a reversal',0,0,'grid',-5,5],['Use spare equipment',2,1,'uptime',-3,5],
  'Supply delays can leave a finished server hall waiting for an electrical connection.'],
  [2,'Some like it hot','The public pool needs heat. Your machines make rather a lot of it.',
@@ -78219,6 +78289,324 @@ function effectText(key,n,months){
  return val+modNames[key]+' · '+months+' mo';
 }
 
+// A campus owns its inbox, jobs and follow-ups. Save stable IDs, never HTML.
+function newDesk(){return {mail:[],job:null,follow:[],exempt:false}}
+const requests={
+ model:{person:9,from:'Alden AI',title:'A small training run',units:6,rate:.65,months:3,fine:.8,
+  pitch:'Could you train our meeting summarizer? It should tell us which meetings could have been emails.',
+  result:'The new model cancelled its own launch meeting. Alden AI signs a referral deal.'},
+ apprentices:{person:5,from:'Municipal college',title:'Twenty paid placements',cost:4,trust:6,
+  pitch:'We have twenty graduates, three spare hard hats and a practical exam on cooling systems. Could you host our next class?',
+  result:'The first class graduates. A former student catches a loose cable before it takes out a rack.'},
+ film:{person:13,from:'Lantern Pictures',title:'Render the last scene',units:12,rate:.72,months:2,fine:1,
+  pitch:'The director wants a more convincing sunset. Our first attempt has already won a daytime award.',
+  result:'The film premieres locally. Your technicians get a credit just ahead of the catering truck.'},
+ weather:{person:2,from:'Watershed laboratory',title:'Run a flood forecast',units:4,rate:.31,months:3,fine:.3,
+  pitch:'We need a few thousand virtual rainstorms before the next real one.',
+  result:'The lab publishes a better flood map and shares its cooling research with your engineers.'},
+ launch:{person:17,from:'Marsden Orbital',title:'Rehearse a satellite launch',units:18,rate:.8,months:4,fine:1.5,
+  pitch:'I posted a launch date over breakfast. Can your servers tell us which year I meant?',
+  result:'The satellite reaches orbit. It takes three ground stations to receive the first photo of a car.'},
+ school:{person:12,from:'School board',title:'Sponsor a computer lab',cost:3,trust:5,
+  pitch:'The school has a cloud computing class. So far we have been going outside and pointing up.',
+  result:'Students build a live power meter. Parents discover what the cloud draws after school.'},
+ games:{person:13,from:'Lan Party Studios',title:'Launch weekend',units:9,rate:.68,months:2,fine:.9,
+  pitch:'We promised a seamless online world. We would settle for a working login screen.',
+  result:'The servers survived opening night. The studio recommends your team to its publisher.'},
+ clinic:{person:5,from:'Regional hospital',title:'Process a scan backlog',units:5,rate:.46,months:4,fine:.7,
+  pitch:'Our imaging team has a backlog. Can you run a batch of anonymized research scans?',
+  result:'The research team finishes its backlog and publishes the results for other hospitals.'}
+};
+const offerOrder=Object.keys(requests);
+const renewals=[
+ 'Staff need another year to finish the impact study.',
+ 'The independent review of last year’s study needs an independent reviewer.',
+ 'The consultation was well attended. Council will consult the people who missed it.',
+ 'The election is approaching. The report will be safer in a drawer.',
+ 'The temporary sign has qualified for heritage protection.'
+];
+function renewal(s){
+ const year=Math.floor(s.month/12);
+ return {year,votes:4+(year+1)%3,reason:renewals[(year-1)%renewals.length]};
+}
+// Supply shocks and public policy arrive independently of the player's choices.
+const wire=[
+ [16,'Off-peak power deal clears cabinet','After an exhaustive review, we have concluded that night is cheaper.','bill',-.16,3],
+ [15,'Imported switchgear held at the border','The exemptions list is final. A more final list arrives on Friday.','grid',-2,2],
+ [14,'New transmission line opens','Folks, the power line is ready. The expressway beside it was just good planning.','grid',5,4],
+ [9,'Investors ask AI firms for receipts','We are moving from a growth phase to a phase in which we explain the growth phase.','price',-.12,3],
+ [2,'Low river levels trigger pumping limits','The river is taking a short break from being a cooling system.','supply',-12,3],
+ [10,'New chips sell out before lunch','If you missed the launch, the next launch is already in the queue.','price',.12,2],
+ [16,'Domestic cloud rebate begins','Our national data strategy now has a budget as well as a very handsome cover.','price',.09,4],
+ [13,'Regional fibre route cut','The backup line and the original line met the same shovel.','uptime',-4,2],
+ [17,'Launch postponed, grid gets a breather','This is a successful test of our postponement procedures.','bill',-.18,2],
+ [8,'Summer peak rates approved','I used to check the weather before running the dryer. Now I check the stock market.','bill',.22,3],
+ [12,'New technician certification takes effect','A plug labelled do not unplug is finally on the practical exam.','uptime',2,4],
+ [11,'Reservoir refills after record rain','For once the clouds are supplying the water.','supply',14,3]
+];
+function wireAt(month){
+ if(month<5||(month-5)%6)return null;
+ return wire[((month-5)/6)%wire.length];
+}
+function storyKind(i){
+ const p=cases[i][0];
+ return [1,6,14,15].includes(p)?'Government bulletin':[9,10,7].includes(p)?'Business enquiry':[0,3,13].includes(p)?'Internal operations':'Community request';
+}
+function mailInfo(m){
+ if(m.kind==='story')return {kind:storyKind(m.id),title:cases[m.id][1]};
+ const r=requests[m.id];
+ return {kind:r.cost?'Community request':'Business enquiry',title:r.title};
+}
+function deliver(s,kind,id){
+ const m={kind,id,at:s.month,due:s.month+5-s.mode,read:false};
+ s.desk.mail.push(m);
+ const info=mailInfo(m);
+ headline(s,info.kind+' · '+info.title+'. Reply before '+dateOf(m.due)+'.');
+}
+function queueStory(s){
+ const voices=cityFor(s).voices;
+ if(s.seen.length>=cases.length)s.seen=[];
+ const bag=cases.flatMap(([p],i)=>s.seen.includes(i)?[]:voices.includes(p)?[i,i,i]:[i]);
+ const id=bag[Math.floor(Math.random()*bag.length)];
+ s.seen.push(id);deliver(s,'story',id);
+}
+function takeRequest(s,m,choice){
+ const d=s.desk,r=requests[m.id];
+ if(!d.mail.includes(m)||m.kind!=='offer'||m.due<=s.month||!r||offline(s))return false;
+ if(choice==='decline'){
+  headline(s,r.from+' receives a polite no. The servers remain available.');
+ }else if(r.cost){
+  if(choice!=='accept'||s.mode&&s.cash<r.cost)return false;
+  spend(s,r.cost);s.trust+=r.trust;d.follow.push({id:m.id,at:s.month+4});
+  headline(s,r.from+' gets the go-ahead. Community update due '+dateOf(s.month+4)+'.');
+ }else{
+  if(d.job||!['accept','flex'].includes(choice))return false;
+  d.job={id:m.id,end:s.month+r.months,flex:choice==='flex',met:true};
+  headline(s,r.from+' books '+(d.job.flex?'spare':'priority')+' compute until '+dateOf(d.job.end)+'.');
+ }
+ d.mail.splice(d.mail.indexOf(m),1);return true;
+}
+// One company calendar keeps a five-site company as quiet as a one-site start.
+// Sort by stable location so opening another map cannot change the recipient.
+function distributeMail(company){
+ const t=company.month,slot=t%4;
+ if(slot<2)return;
+ const eligible=campuses(company).filter(c=>!offline(c)&&t-c.opened>=slot)
+  .sort((a,b)=>a.location-b.location);
+ if(!eligible.length)return;
+ const cycle=Math.floor(t/4);
+ const site=eligible[(cycle+slot-2)%eligible.length];
+ if(slot===2)deliver(site,'offer',offerOrder[cycle%offerOrder.length]);
+ else queueStory(site);
+}
+function updateDesk(s,a){
+ const d=s.desk,t=s.month;
+ if(cityFor(s).cap&&t%12===0){
+  const {votes,reason}=renewal(s);
+  headline(s,'Glassport extends its temporary cap 12 months, '+votes+'–'+(7-votes)+'. '+reason+(d.exempt?' Your exemption stands.':''));
+ }
+ if(offline(s))return;
+ if(d.job){
+  const j=d.job,r=requests[j.id];
+  if(a.task+.0001<r.units)j.met=false;
+  if(t>=j.end){
+   if(j.met)d.follow.push({id:j.id,at:t+1});
+   headline(s,r.from+' contract ended. '+(j.met?'Every batch delivered.':j.flex?'Only spare cycles were billed.':'Missed batches incurred penalties.'));
+   d.job=null;
+  }
+ }
+ for(const f of d.follow)if(f.at===t){
+  const [key,n]=f.id==='apprentices'?['uptime',3]:f.id==='weather'?['bill',-.1]:['model','games'].includes(f.id)?['price',.06]:['trust',3];
+  if(key==='trust')s.trust+=n;
+  else s.effects.push({key,n,end:t+6});
+  headline(s,requests[f.id].result+' '+(key==='trust'?'+3 happiness.':effectText(key,n,6)));
+ }
+ d.follow=d.follow.filter(f=>f.at>t);
+ for(const m of d.mail){
+  if(m.due===t+1)headline(s,'Last month to reply · '+mailInfo(m).title+'. Check the inbox.');
+  if(m.due===t)headline(s,mailInfo(m).title+' closed without a reply. No penalty.');
+ }
+ d.mail=d.mail.filter(m=>m.due>t);
+ const w=wireAt(t);
+ if(w){
+  const [p,title,,key,n,duration]=w;
+  s.effects.push({key,n,end:t+duration,wire:t});
+  headline(s,title+'. '+people[p][0]+' · '+effectText(key,n,duration));
+ }
+}
+function validDesk(c){
+ const d=c.desk,t=c.month;
+ const future=v=>Number.isInteger(v)&&v>t;
+ const offer=id=>typeof id==='string'&&Object.hasOwn(requests,id);
+ return !!d&&typeof d.exempt==='boolean'&&
+  (!d.job||offer(d.job.id)&&requests[d.job.id].units&&future(d.job.end)&&typeof d.job.flex==='boolean'&&typeof d.job.met==='boolean')&&
+  Array.isArray(d.follow)&&d.follow.every(f=>future(f.at)&&offer(f.id))&&
+  Array.isArray(d.mail)&&d.mail.every(m=>future(m.due)&&Number.isInteger(m.at)&&typeof m.read==='boolean'&&
+    (m.kind==='offer'?offer(m.id):m.kind==='story'&&Number.isInteger(m.id)&&!!cases[m.id]))&&
+  c.effects.every(e=>!e.wire||Number.isInteger(e.wire)&&wireAt(e.wire));
+}
+
+// Inbox and news share one calendar. Only opening a message pauses the clock.
+function inboxBadge(){
+ const mail=campuses(state).flatMap(c=>c.desk.mail);
+ const last=mail.filter(m=>m.due===state.month+1).length;
+ const unread=mail.filter(m=>!m.read).length,button=$('#mailButton');
+ button.innerHTML=svg('<rect x="3" y="8" width="42" height="32" rx="5" fill="none" stroke="currentColor" stroke-width="4"/><path d="M5 12L24 26 43 12" fill="none" stroke="currentColor" stroke-width="4"/>')+
+ '<span>Inbox</span>'+(unread?'<b>'+unread+'</b>':'')+(campuses(state).some(c=>c.effects.length)?'<i title="Active effects">●</i>':'');
+ button.title='Inbox · '+unread+' unread · '+mail.length+' open'+(last?' · '+last+' expiring this month':'');
+ button.classList.toggle('expiring',!!last);
+ button.setAttribute('aria-label',button.title);
+}
+function jobSummary(s){
+ const j=s.desk.job;if(!j)return '';
+ const a=compute(s),r=requests[j.id];
+ return '<div class="municipal"><b>'+r.from+' · '+(j.flex?'Off-peak':'Priority')+' until '+dateOf(j.end)+'</b>'+
+ fmt(a.task)+' / '+r.units+' compute · '+money(a.extraSales)+'/mo'+(a.shortfall?' · '+money(a.shortfall)+' missed batch fee':'')+
+ '<span>'+a.client+' gets '+fmt(a.regular)+' compute. '+(a.regular<a.pledge?'Below its minimum.':'')+'</span></div>';
+}
+function inbox(){
+ const all=campuses(state),t=state.month;
+ const mail=all.flatMap(c=>c.desk.mail.map((m,i)=>({c,m,i}))).sort((a,b)=>a.m.due-b.m.due);
+ const list=mail.map(({c,m,i})=>{
+  const {kind,title}=mailInfo(m);
+  return action('letter','<small>'+kind+' · '+locations[c.location].name+'</small><b>'+(m.read?'':'● ')+title+'</b><span>'+
+   (c!==state?'Visit site to read · ':'')+'Reply before '+dateOf(m.due)+' · '+(m.due-t===1?'Last month':(m.due-t)+' months left')+'</span>',c.location+'-'+i,'item mailItem'+(m.read?' read':''));
+ }).join('');
+ const active=all.map(c=>{
+  const details=jobSummary(c)+c.effects.map(e=>'<p>'+(e.wire?wireAt(e.wire)[1]+' · ':'')+effectText(e.key,e.n,e.end-t)+'</p>').join('')+
+   c.desk.follow.map(f=>'<p>'+requests[f.id].from+' · Follow-up in '+dateOf(f.at)+'</p>').join('');
+  return details?'<h4>'+siteName(c)+'</h4>'+details:'';
+ }).join('');
+ show('Company inbox','<p>Requests are optional. Unanswered offers expire without a penalty.</p>'+
+  (wireAt(t+1)?'<div class="note">Developing · '+wireAt(t+1)[1]+' next month. '+wireImpact(t+1)+'</div>':'')+
+  '<div class="choices">'+(list||'<p>No open requests. Your inbox is enjoying the quiet.</p>')+'</div>'+
+  (active?'<h3>In progress</h3>'+active:'')+
+  '<div class="choices">'+(wireAt(t)?action('broadcast','Replay news bulletin'):'')+
+  (t>=12?action('renewal','Glassport · Latest council vote'):'')+action('news','Read The Daily Megawatt')+'</div>',
+  dateOf(t)+' · All sites');
+}
+function openLetter(ref){
+ const [id,i]=ref.split('-').map(Number);
+ if(id!==state.location){if(!visit(state,id))return;changeMap()}
+ const m=state.desk.mail[i];if(!m)return inbox();
+ m.read=true;inboxBadge();save();
+ const info=mailInfo(m),label=info.kind+' · '+locations[id].name;
+ const back=action('inbox','Back to inbox');
+ const due='<small>Optional · Reply before '+dateOf(m.due)+'</small>';
+ if(m.kind==='story'){
+  const [p,,line,...options]=cases[m.id];
+  show(info.title,person(p)+'<blockquote>“'+line+'”</blockquote>'+due+'<div class="choices">'+options.slice(0,3).map(([text,c,t,k,n,months],choice)=>
+   action('respond','<b>'+text+'</b><span>'+[c<0?'+'+money(-c):fee(c),t?signed(t)+' happiness':'',effectText(k,n,months)].filter(Boolean).join(' · ')+'</span>',i+'-'+choice,'item',!!state.mode&&c>state.cash)).join('')+back+'</div><details><summary>Why it matters</summary>'+options[3]+'</details>',label);
+  return;
+ }
+ const r=requests[m.id],s=state;
+ const option=(key,text,disable=false)=>action('request',text,i+'-'+key,'item',disable);
+ let terms,buttons;
+ if(r.cost){
+  terms=rows([['Sponsorship',fee(r.cost)],['Happiness','+'+r.trust],['Follow-up',dateOf(s.month+4)]]);
+  buttons=option('accept','Fund the programme',!!s.mode&&s.cash<r.cost);
+ }else{
+  const forecast=flex=>compute({...s,desk:{...s.desk,job:{id:m.id,flex}}});
+  const firm=forecast(false),spare=forecast(true);
+  const warning=firm.task+.0001<r.units?'Too little capacity to finish each batch.':firm.regular<metrics.pledge?
+   'Priority would miss '+metrics.client+'’s minimum of '+metrics.pledge+'.':firm.regular<metrics.regular?
+   'Priority would divert '+fmt(metrics.regular-firm.regular)+' compute from '+metrics.client+'.':'Spare capacity covers this job.';
+  terms=rows([['Requested',r.units+' compute × '+r.months+' months'],['Full value',money(r.units*r.rate*r.months)],['Missed batch fee',s.mode?money(r.fine)+'/month':'Waived on Easy']])+
+   (s.desk.job?jobSummary(s)+'<p>Only one temporary job per campus. Check back after it ends.</p>':
+    '<p class="note">'+warning+(spare.task?'':' No spare capacity for off-peak work.')+'</p>');
+  buttons=[firm,spare].map((a,k)=>option(k?'flex':'accept',
+   '<b>'+(k?'Off-peak · 70% rate, no batch fee':'Priority · Full rate')+'</b><span>'+fmt(a.task)+' compute for this job · '+fmt(a.regular)+' for '+a.client+'</span><strong class="'+(a.profit<metrics.profit||a.penalty?'bad':'')+'">'+signedCash(a.profit-metrics.profit)+'/mo profit change'+(a.penalty?' · Includes '+money(a.penalty)+' in fees':'')+'</strong>',!!s.desk.job||!a.task)).join('');
+ }
+ show(r.title,person(r.person,r.from)+'<blockquote>“'+r.pitch+'”</blockquote>'+terms+due+
+  '<div class="choices">'+buttons+'<div class="mailFoot">'+option('decline','Decline politely')+back+'</div>'+'</div>'+
+  (r.cost?'':'<small>Forecast based on current capacity. Off-peak work only uses idle servers. You earn revenue on delivered compute.</small>'),label);
+}
+function answer(ref){
+ const [index,key]=ref.split('-'),m=state.desk.mail[index];
+ if(!m)return inbox();
+ let tax=false;
+ if(m.kind==='offer'){
+  if(!takeRequest(state,m,key))return inbox();
+ }else{
+  const e=cases[m.id],choice=Number(key),[label,c,t,mod,n,months]=e[3+choice];
+  if(state.mode&&c>state.cash)return;
+  spend(state,c);state.trust+=t;
+  if(mod)state.effects.push({key:mod,n,end:state.month+months});
+  headline(state,e[1]+' — '+label+'. '+e[6]);
+  state.desk.mail.splice(index,1);
+  tax=e[1]===taxDebate&&choice===0;
+ }
+ closePanel();refresh();
+ const ok=save();notice(ok?state.news[0]:'Decision applied. Browser storage unavailable.');
+ if(tax)taxPage();
+}
+function wireImpact(t){
+ const [,,,key,n,duration]=wireAt(t);
+ return effectText(key,n,duration);
+}
+function broadcast(){
+ const [p,title,line]=wireAt(state.month);
+ show(title,person(p)+'<blockquote>“'+line+'”</blockquote><div class="note"><b>'+wireImpact(state.month)+'</b>External event · Already applied to operating campuses. No action required.</div>'+
+ '<div class="choices">'+action('close','Continue','','primary')+action('inbox','Review active effects')+'</div>','Breaking news · The Daily Megawatt');
+}
+function renewalCard(){
+ const {year,votes,reason}=renewal(state);
+ const quay=campuses(state).find(c=>c.location===4);
+ const seats=council({location:4});
+ const ballot=seats.map(({id,name},i)=>{
+  const yes=i===0||(i+year)%6<votes-1;
+  return '<div class="'+(yes?'aye':'nay')+'">'+portrait(id,yes?1:-1)+'<small>'+name.split(' ')[0]+'</small><b>'+(yes?'Yes':'No')+'</b></div>';
+ }).join('');
+ show('One more year. Again.',citizenHeader(seats[0].name,'Mayor of Glassport',seats[0].id)+
+  '<blockquote>“'+reason+'”</blockquote><b>Renewal '+year+' passes '+votes+'–'+(7-votes)+'</b><div class="ballot">'+ballot+'</div>'+
+  '<p>Government decision · No action required. The 5,000 m² cap stays until the next vote in '+dateOf((year+1)*12)+'. '+(quay?.desk.exempt?'Your exemption stands.':'Zoned campuses can buy a permanent exemption.')+'</p>'+
+  '<div class="choices">'+(state.location===4?action('city','Review exemption'):'')+action('close','Continue','','primary')+'</div>','Glassport council · '+dateOf(year*12));
+}
+let bannerTimer,pendingDispatch;
+function resumeDispatch(){
+ if(!pendingDispatch||modal.open)return;
+ const {company,month,result}=pendingDispatch;
+ pendingDispatch=null;
+ if(state===company&&state.month===month)dispatchMonth(result);
+}
+function hideBanner(){clearTimeout(bannerTimer);$('#dispatch').hidden=true}
+function announce(kind,line,link='inbox',style='mail'){
+ hideBanner();
+ const b=$('#dispatch');
+ b.className=style;b.dataset.do=link;b.innerHTML='<small>'+kind+'</small><b>'+line+' ›</b>';b.hidden=false;
+ const tones={mail:[660,990],news:[330,440,660],gov:[392,294,392],watch:[440,523],community:[523,659,784],ops:[494,370]};
+ tones[style].forEach((hz,i)=>tone(hz,.16,.035,i*.115));
+ bannerTimer=setTimeout(hideBanner,5200);
+}
+function dispatchMonth(result){
+ hideBanner();
+ pendingDispatch=null;
+ if(tourStep)return;
+ if(modal.open){
+  pendingDispatch={company:state,month:state.month,result};
+  return;
+ }
+ const all=campuses(state),t=state.month;
+ if(t%12===0){
+  const quay=all.find(c=>c.location===4);
+  if(quay)return announce('Government bulletin · No action required','Glassport extends the cap another year','renewal','gov');
+  if(result==='report')return announce('Annual report · Year '+t/12,'Review goals and monthly profit','report','ops');
+ }
+ if(wireAt(t)&&all.some(c=>c.effects.some(e=>e.wire===t))){
+  return announce('Breaking news · No action required',wireAt(t)[1]+' · '+wireImpact(t),'broadcast','news');
+ }
+ if(wireAt(t+1))return announce('Developing · Next month',wireAt(t+1)[1]+' · '+wireImpact(t+1),'inbox','watch');
+ const pending=all.flatMap(c=>c.desk.mail.map(m=>({c,m})));
+ const fresh=pending.find(({m})=>m.at===t);
+ if(fresh){
+  const {kind,title}=mailInfo(fresh.m);
+  const style={'Community request':'community','Internal operations':'ops','Government bulletin':'gov'}[kind]||'mail';
+  return announce(kind+' · Optional · '+locations[fresh.c.location].name,title,'inbox',style);
+ }
+ const last=pending.find(({m})=>m.due===t+1);
+ if(last)return announce('Last month to reply · Optional',mailInfo(last.m).title,'inbox','watch');
+}
+
 // Keep historical stories as plain strings so older browser saves remain readable.
 const dateOf=n=>'Jan Feb Mar Apr May Jun Jul Aug Sep Oct Nov Dec'.split(' ')[n%12]+' '+(2026+Math.floor(n/12));
 function headline(s,msg){
@@ -78266,7 +78654,7 @@ function localStories(s,a){
  }
  if(s.promise)alerts.push(`Council checks the promised ${catalog[s.promise.k][0].toLowerCase()} in ${dateOf(s.promise.due)}. The minutes have receipts.`);
  if(z?.due)alerts.push(`Zoning inspection due ${dateOf(z.due)}. ${agreementMet(s)?'The promised upgrade is running.':'A new or upgraded '+catalog[hearings[s.location][2]][0].toLowerCase()+' still needs to open.'}`);
- if(a.penalty>0)alerts.push(`${a.client} charges ${newsCash(a.penalty)} a month for missed deliveries. Fine print becomes front-page news.`);
+ if(a.penalty>a.shortfall)alerts.push(`${a.client} charges ${newsCash(a.penalty-a.shortfall)} a month for missed deliveries. Fine print becomes front-page news.`);
  const shortages={
   power:`Grid squeeze. Full load needs ${fmt(a.it*(1+a.overhead))} MW and the campus has ${fmt(a.power)} MW.`,
   water:`Water limits cooling. Dry coolers or reuse could ease pressure on the town supply.`,
@@ -78276,12 +78664,13 @@ function localStories(s,a){
  for(const key of a.lack)alerts.push(shortages[key]);
  if(a.profit<0)alerts.push(`${name} losing ${newsCash(a.profit)} a month. Finance director switches to single-sided spreadsheets.`);
  if(a.happy<47)alerts.push(`Protesters turn out as happiness hits ${a.happy}%. Local sign maker reports record demand.`);
- if(pauseLeft(s))alerts.push(`Glassport floor cap has ${pauseLeft(s)} month${pauseLeft(s)===1?'':'s'} left. ${builtArea(s).toLocaleString('en-CA')} of 5,000 m² allocated.`);
+ if(pauseLeft(s))alerts.push(`Glassport cap renewal vote in ${pauseLeft(s)} month${pauseLeft(s)===1?'':'s'}. ${builtArea(s).toLocaleString('en-CA')} of 5,000 m² allocated.`);
  if(s.taxUntil===s.month+1)alerts.push('Last month of property tax relief. The full bill returns in '+dateOf(s.taxUntil)+'.');
  if(!s.permit&&lotsOf(s)>=3)alerts.push(`Expansion poll gives the campus ${a.votes} of 7 votes. Four unlock more server space.`);
+ if(s.desk.job)alerts.push(requests[s.desk.job.id].from+' receives '+fmt(a.task)+' temporary compute. '+(a.shortfall?'Missed batch fee '+newsCash(a.shortfall)+'.':'Contract ends '+dateOf(s.desk.job.end)+'.'));
  if(!a.units)alerts.push('No active servers. The cloud is currently a real estate business.');
  else if(a.capacity>a.demand)columns.push(`${a.client} wants ${a.demand} compute. Campus can run ${fmt(a.capacity)}. Sales team eyes a bigger contract.`);
- else columns.push(`${a.client} buying ${fmt(a.sold)} compute. The cloud has a paying customer.`);
+ else columns.push(`${a.client} buying ${fmt(a.regular)} compute. The cloud has a paying customer.`);
  if(a.tax.discount)columns.push(`${a.tax.discount}% tax break saves ${newsCash(a.tax.full-a.tax.due)} this month. City budget committee checks sofa cushions.`);
  else columns.push(`${city} bills ${newsCash(a.tax.due)} in monthly property tax. Council offers a hearing and lukewarm coffee.`);
  if(a.used>28)columns.push(`Water use reaches ${fmt(a.used)} kL a day. Withdrawals above 28 are costing public support.`);
@@ -78966,7 +79355,7 @@ const boards={
   ['Vic James','battery',look(1, 1, 'short grey beard')]
  ],
  Glassport:[
-  ['Zoe Duarte','clinic',look(7, 0, 'wave brown round')],
+  ['Livia Chao','clinic',look(7, 0, 'bob black round')],
   ['Sami Khan','noise',look(2, 8, 'swept black beard square')],
   ['Eli Kim','link',look(4, 3, 'short black square')],
   ['Luz Santos','jobs',look(5, 4, 'curls black round')],
@@ -79056,7 +79445,8 @@ function roll(s,zoningVote,count){
 function inspectSeat(i){
  const {name,key}=council(state)[i];
  const line=localView(state,metrics,key)[1],vote=$('.roll').children[i].classList.contains('aye');
- $('#seatInfo').textContent=name+' · '+causes[key]+' · '+(vote?'In favour':'Opposed')+' · '+line;
+ const quotes={jobs:'How many badges still open the door after the cranes leave?',training:'I want the first shift hired from the graduating class.',power:'Which line on my bill pays for your substation?',clinic:'Can we open the clinic before we name it?',link:'Will that fibre stop at the school on its way past?',park:'A green roof is a long climb with a stroller.',noise:'Please run the fans at the hearing so we can hear ourselves think.',water:'The river gets a vote. I have its proxy.',reuse:'I would like to meet the water a second time.',heat:'The pool is next door. Why are we paying to heat the sky?',air:'Backup generators have neighbours too.',solar:'I would like the roof to earn its keep.',battery:'What stays on when the lights go out?'};
+ $('#seatInfo').textContent=name+' · '+causes[key]+' · '+(vote?'In favour':'Opposed')+' · '+line+' “'+quotes[key]+'”';
 }
 function councilPage(){
  const s=state,rezone=s.zone&&!s.zone.approved;
@@ -79569,8 +79959,8 @@ const signedCash=n=>(n>=0?'+':'')+money(n);
 function cityLaw(s){
  const c=cityFor(s),left=pauseLeft(s);
  if(!c.cap)return c.rule;
- if(!left)return 'The one-year floor area limit has expired.';
- return 'Limit of 5,000 m² across all lots until '+dateOf(c.until)+' · '+left+' month'+(left===1?'':'s')+' left.';
+ if(!left)return 'Permanent exemption granted. The normal expansion permit still applies.';
+ return '5,000 m² cap. Council renews it every year. Next vote in '+dateOf(s.month+left)+'. A permanent exemption costs '+(s.mode===0?'nothing':'$12M')+' after zoning.';
 }
 function cityNote(s){
  const c=cityFor(s),area=builtArea(s).toLocaleString('en-CA');
@@ -79581,7 +79971,8 @@ function cityBrief(message=''){
  const s=state,a=metrics;
  show('City rules', (message?'<p class="note">'+message+'</p>':'')+cityNote(s)+
  rows([['Starting public support',cityFor(s).mood+'%'],['Local preferences',signed(a.reaction)],['Happiness now',a.happy+'%']])+
- '<div class="choices">'+action('sites','Compare sites')+action('close','Back to the map','','primary')+'</div>',siteName(s));
+ '<div class="choices">'+(pauseLeft(s)&&!offline(s)?action('exempt','Permanent exemption · '+fee(exemptionCost),'','',!!s.mode&&s.cash<exemptionCost):'')+
+ (cityFor(s).cap&&s.month>=12?action('renewal','Review latest vote'):'')+action('sites','Compare sites')+action('close','Back to the map','','primary')+'</div>',siteName(s));
 }
 function zoneStatus(s){
  if(!s.zone)return 'Core zoned';
@@ -79597,7 +79988,7 @@ function siteHub(){
   return action('visit',`<b>${siteName(c)} ${active?'· Here':'→'}</b><span>${line}</span><strong>${zoneStatus(c)} · ${c.goal?'Goal won':'Goals '+progress.count+'/'+progress.total}</strong>${pauseLeft(c)?'<span>'+cityLaw(c)+'</span>':''}`,c.location,'item',active);
  }).join('');
  const sale=locations.map((d,id)=>campuses(s).some(c=>c.location===id)?'':action('offer',
- `<b>${d.name} · ${d.city} · ${fee(d.price)}</b><span>${d.pitch}</span><span>${cityLaw({location:id,month:s.month})}</span><strong>${cities[d.city].mood}% support · ${hearings[id][1]} of ${cities[d.city].votes} votes secured · Review →</strong>`,id,'item')).join('');
+ `<b>${d.name} · ${d.city} · ${fee(d.price)}</b><span>${d.pitch}</span><span>${cityLaw({location:id,month:s.month,mode:s.mode})}</span><strong>${cities[d.city].mood}% support · ${hearings[id][1]} of ${cities[d.city].votes} votes secured · Review →</strong>`,id,'item')).join('');
  const intro=tourStep?`<div class="lesson"><b>6 / 6 · You’re ready!</b>Sites share money and time. Each has its own customers and council. Buying land opens a zoning case. You can look around for free.</div>${action('endTour',practice?'Return to my company':'Finish crash course','','primary')}`:'';
  show('Your sites',intro+`<p>${money(s.cash)} cash · ${signedCash(profit)}/month across all sites. Every campus keeps running while you’re away.</p>
  <div class="choices">${owned}${action('city','City rules · '+locations[s.location].city)+action('board','Meet the council')+action('taxes','Property tax & tax breaks',25)}${s.zone?action('zone','Zoning · '+zoneStatus(s),'','primary'):''}</div>
@@ -79875,7 +80266,7 @@ function companySetup(mode,launch=false){
   <small>${['Easy','Standard','Hard'][i]}</small>${name}</button>`).join('');
  const figures=[['compute',g.sold,'Compute sold'],['money','$'+g.profit+'M','Profit / month'],['happy',g.happy+'%','Happiness']];
  show('Build a data centre empire',`<div class="difficulty" role="group" aria-label="Difficulty">${cards}</div>
- <p class="modeCost">${['$200M to start · Free construction and event choices','$90M to start · Standard costs','$70M to start · 23% higher upkeep'][mode]}</p>
+ <p class="modeCost">${['$200M to start · Free builds and no temporary job fees','$90M to start · Standard costs','$70M to start · 23% higher upkeep'][mode]} · ${5-mode} months to answer requests</p>
  <div class="mission"><b>Your goal · ${modes[mode]}</b>
  <p>Run one campus for at least <b>${g.months} months</b>. Meet all three targets together at month end.</p>
  <div>${figures.map(([symbol,n,label])=>'<div>'+icon(symbol)+'<strong>'+n+'</strong><small>'+label+'</small></div>').join('')}</div>
@@ -79901,7 +80292,7 @@ function goalChecklist(s,a){
  }
  const note=s.goal?'You won this campus. Current figures are shown below.':offline(s)?'Win zoning approval to start the operating clock.':ready?'Keep these results through month end to win.':'Meet all six conditions at the same month end. There’s no deadline.';
  const salesTip=a.lack.length?'Improve '+a.lack[0]+' capacity.':a.demand>=a.capacity&&a.units<=g.sold?'Add servers.':a.demand<g.sold?'Sign a larger contract.':'Improve reliability.';
- const permitTip=lotsOf(s)<3?'Build or upgrade to three server levels to trigger a vote.':'You need 4 votes. Council support is '+a.votes+' of 7.';
+ const permitTip=pauseLeft(s)?'Open Sites → City rules to get a permanent floor area exemption.':lotsOf(s)<3?'Build or upgrade to three server levels to trigger a vote.':'You need 4 votes. Council support is '+a.votes+' of 7.';
  return `<div class="goalsList"><div class="goalHead"><b>${modes[s.mode]}</b><strong>${s.goal?'✓ Won':count+' of '+total+' met'}</strong></div>
  <p>${note}</p>
  ${row('months','Months open',months+' / '+g.months,offline(s)?'Equipment is idle.':(g.months-months)+' more operating months.')}
@@ -79942,6 +80333,7 @@ function show(title,body,label=siteName(state),force=false){
  if(!modal.open)modal.showModal();modal.scrollTop=0;modal.focus();
 }
 function closePanel(){locked=false;modal.close()}
+modal.addEventListener('close',resumeDispatch);
 modal.oncancel=e=>{if(inside.querySelector('.goalsList'))return;if(locked||tourStep)e.preventDefault();if(tourStep)endTour()};
 modal.onclick=e=>{if(e.target===modal&&!locked){if(tourStep&&!inside.querySelector('.goalsList'))endTour();else closePanel()}};
 const quick=['hall','grid','wet','water','park'];
@@ -79958,6 +80350,7 @@ function nextStep(){
  const a=metrics,s=state;
  const g=targets[s.mode];
  const advice=zoneAdvice();if(advice)return advice;
+ if(a.shortfall&&s.desk.job)return [3,'Batch running short','Your temporary job needs '+requests[s.desk.job.id].units+' compute. You’re delivering '+fmt(a.task)+'. Check power, cooling and servers.','Review work','inbox'];
  if(s.deal>0&&a.penalty>0&&a.profit<0&&s.mode)return [3,'Stop the losses','Switch to a smaller contract or pause a costly building.','Check contracts','contracts'];
  if(a.building)return [0,'Under construction','Your crew opens '+a.building+' site'+(a.building>1?'s':'')+' next month. '+(pace?'Time is running.':'Press play to continue.'),'Skip to next month','skip'];
  if(!lotsOf(s))return [0,'Start selling compute','Your site needs servers. Place a hall on a marked lot.','Build server hall · '+fee(18),'build','hall'];
@@ -79967,10 +80360,10 @@ function nextStep(){
   const k={power:'grid',water:'water',cooling:'wet',fibre:'fiber'}[a.lack[0]];
   return [0,'Short on '+a.lack[0],'We can only run '+fmt(a.capacity)+' of '+a.units+' compute. '+catalog[k][3],'Build '+catalog[k][0].toLowerCase(),'build',k];
  }
- if(s.deal<3&&a.capacity>a.demand&&a.capacity*a.reliability/100>=deals[s.deal+1][3])return [3,'Find a bigger buyer','We can sell more than '+a.demand+' compute. Check the forecast before signing.','Compare contracts','contracts'];
+ if(s.deal<3&&a.capacity>a.demand&&compute({...s,deal:s.deal+1}).regular>=deals[s.deal+1][3])return [3,'Find a bigger buyer','We can sell more than '+a.demand+' compute. Check the forecast before signing.','Compare contracts','contracts'];
  if(a.happy<g.happy||!s.permit&&a.votes<4)return [2,'Win over the town','Neighbours like parks close to their homes. Aim for '+g.happy+'% happiness and four votes.','Plant a park','build','park'];
  if(lotsOf(s)>=3&&!s.permit)return [6,'Meet the council','We need 4 votes. Current support is '+a.votes+' of 7. Hearing in '+dateOf(max(s.month+1,s.hearing))+'.','Next month','skip'];
- if(cityRestriction(s,'hall'))return [6,'Large projects paused',cityLaw(s)+' Improve utilities or grow elsewhere.','Show city rules','city'];
+ if(cityRestriction(s,'hall'))return [6,'Large projects paused',cityLaw(s)+' Check exemption options.','Show city rules','city'];
  if(a.sold<g.sold&&a.units<=g.sold)return [0,s.permit?'Grow the campus':'Ready to expand?',s.permit?'Add server halls or try an AI cluster. Check your utilities as you grow.':'A third server hall triggers a vote on your expansion permit.','Build server hall','build','hall'];
  if(a.sold<g.sold)return [0,'Reduce downtime','Improve reliability so we can sell more compute. A UPS bank can help.','Build UPS bank','build','battery'];
  return [1,s.goal?'Local legend':'Keep it running',s.goal?'Your cloud has its own weather. Keep expanding or start another town.':goalText(s.mode),'View progress','report'];
@@ -79978,6 +80371,7 @@ function nextStep(){
 function hud(){
  const a=metrics,s=state;
  const net=companyProfit(s),loc=locations[s.location];
+ inboxBadge();
  $('#goalsButton').innerHTML='Goals <b>'+progressLabel(s,a)+'</b>';
  $('#siteButton').innerHTML='<span>Sites · '+campuses(s).length+'</span><b>'+loc.name+' ▾</b>';
  $('.calendar small').textContent=loc.city;
@@ -80007,7 +80401,7 @@ function refresh(rebuildAll=false){
 function chooseTool(k,mode=''){
  hideNeighbour();if(k&&offline(state))return zoning();
  if(k&&cityRestriction(state,k))return cityBrief(floorSpace[k]
-  ?'That project would bring the campus to '+(builtArea(state)+floorSpace[k]).toLocaleString('en-CA')+' m². You can still add utilities or develop another site.'
+  ?'That project would bring the campus to '+(builtArea(state)+floorSpace[k]).toLocaleString('en-CA')+' m². Check the permanent exemption below.'
   :cityRestriction(state,k));
  closePanel();layer=mode;tool=k;cursor.visible=false;toolbar();overlay();surface.classList.toggle('placing',!!tool)
 }
@@ -80044,15 +80438,15 @@ function selectLot(i){
 function construct(i){
  if(!place(state,i,tool))return notice(invalid(state,i,tool));
  tone(330);tone(495,.22,.04,.1);chooseTool(null);
- refresh(true);if(tourStep)return lesson(3);notice('Construction started · Opens '+dateOf(state.month+1));
+ refresh(true);save();if(tourStep)return lesson(3);notice('Construction started · Opens '+dateOf(state.month+1));
 }
 function sign(i){
  state.deal=i;headline(state,deals[i][0]+' signs for up to '+deals[i][1]+' compute. '+(deals[i][3]?'Penalties kick in below '+deals[i][3]+'.':'The library waives minimum delivery requirements.'));closePanel();refresh();tone(810,.18,.04,.1);
- if(tourStep&&!practice)save();
+ save();
 }
 function contracts(){
  if(offline(state))return zoning();
- show('Who gets the cloud?',`${tourStep?'<div class="lesson"><b>5 / 6 · Choose Maple Streaming</b>You can meet its minimum of 18 compute. Click the highlighted contract to start selling more.</div>'+action('endTour','Skip tutorial','','skipTour'):'<p>Pick one customer. You get paid for work delivered. Miss a minimum and you pay a penalty.</p>'}<div class="choices">${deals.map(([name,d,price,pledge,line],i)=>{
+ show('Who gets the cloud?',`${tourStep?'<div class="lesson"><b>5 / 6 · Choose Maple Streaming</b>You can meet its minimum of 18 compute. Click the highlighted contract to start selling more.</div>'+action('endTour','Skip tutorial','','skipTour'):jobSummary(state)+'<p>Pick one main customer. You get paid for work delivered. Miss a minimum and you pay a penalty.</p>'}<div class="choices">${deals.map(([name,d,price,pledge,line],i)=>{
  const a=compute({...state,deal:i});
  return action('deal',`<b>${name} · ${i===state.deal?'Signed':'Sign now'}</b><span>${line} Buys up to ${d} at $${+(price*(locations[state.location].rate||1)).toFixed(3)}M each.</span><strong class="${a.penalty?'bad':''}">${money(a.profit)}/mo profit ${a.penalty?'including '+money(a.penalty)+' penalty':''}</strong>`,i,'item',i===state.deal);
  }).join('')}</div>`,'Sales · '+fmt(metrics.capacity)+' compute available');
@@ -80061,10 +80455,10 @@ function rows(items){return items.map(([k,v])=>`<div class="row"><span>${k}</spa
 function metric(k){
  const a=metrics;
  const [title,desc,fields]={
- money:['Monthly budget','M means millions and k means thousands. Property tax applies to owned land and completed buildings after zoning.',[['Sales',money(a.revenue)],['Power & water',money(a.bill)],['Building upkeep',money(a.upkeep)],['Property tax'+(a.tax.discount?' · −'+a.tax.discount+'%':''),taxMoney(a.tax.due)],['Penalties',money(a.penalty)],['This site’s profit',money(a.profit)],['Company profit',money(companyProfit(state))]]],
+ money:['Monthly budget','M means millions and k means thousands. Property tax applies to owned land and completed buildings after zoning.',[['Sales incl. temporary work',money(a.revenue)],['Of which temporary',money(a.extraSales)],['Power & water',money(a.bill)],['Building upkeep',money(a.upkeep)],['Property tax'+(a.tax.discount?' · −'+a.tax.discount+'%':''),taxMoney(a.tax.due)],['Penalties',money(a.penalty)],['This site’s profit',money(a.profit)],['Company profit',money(companyProfit(state))]]],
  power:['Keep the lights on','Power feeds both servers and cooling. Add a substation to draw more from the grid. Solar output falls in winter.',[['Grid connection',a.grid+' MW'],['Solar + gas',fmt(a.power-a.grid)+' MW'],['Servers using',fmt(a.load)+' MW'],['Cooling + overhead',fmt(a.draw-a.load)+' MW'],['Needed at full load',fmt(a.it*(1+a.overhead))+' MW']]],
  water:['Where the heat goes','Cooling towers use water to remove heat. Dry coolers save water but need more power and struggle on hot days.',[['Water used each day',fmt(a.used*1000)+' L'],['Water available',a.supply*1000+' L'],['Heat at full load',a.it],['Cooling available',fmt(a.cool)],['From dry coolers',fmt(a.dry)]]],
- compute:['Selling the cloud','One compute is a bundle of processing work. This made-up unit keeps the arithmetic simple. Power, cooling, fibre and downtime all limit sales.',[['Installed',a.units],['Fibre limit',a.link],['Can run',fmt(a.capacity)],['Reliability',fmt(a.reliability)+'%'],[a.client+' wants',a.demand],['Sold',fmt(a.sold)]]],
+ compute:['Selling the cloud','One compute is a bundle of processing work. This made-up unit keeps the arithmetic simple. Power, cooling, fibre and downtime all limit sales.',[['Installed',a.units],['Fibre limit',a.link],['Can run',fmt(a.capacity)],['Reliability',fmt(a.reliability)+'%'],[a.client+' wants',a.demand],['Main contract',fmt(a.regular)],['Temporary job',fmt(a.task)],['Total sold',fmt(a.sold)]]],
  happy:['Meet your neighbours',locations[state.location].city+' · '+cityFor(state).priority,[['Happiness',a.happy+'%'],['Local preferences',signed(a.reaction)],['Ongoing jobs',a.jobs],['Trust from decisions',signed(state.trust)],['Expansion support',a.votes+' / 7'],['Expansion permit',state.permit?'Granted':'Pending']]]
  }[k];
  show(title,'<p>'+desc+'</p>'+rows(fields)+`<div class="choices">${k==='money'?action('taxes','Property tax & tax breaks',25,'primary'):''}${action('board','Meet the council')+action('sites','Manage sites')+action('report','Town report')+action('cut','Explore a server hall')+action('contracts','Compare contracts')}</div>`,'Operations · '+dateOf(state.month));
@@ -80094,23 +80488,6 @@ function report(title='Campus goals'){
  s.effects.map(e=>'<p>'+effectText(e.key,e.n,e.end-s.month)+'</p>').join('')+
  '<div class="choices">'+action('close',s.goal?'Keep playing':tourStep?'Back to the tutorial':'Back to town','','primary')+'</div>',siteName(s)+' · '+dateOf(s.month));
 }
-let eventIndex=0;
-function eventCard(){
- if(state.seen.length>=cases.length)state.seen=[];
- const voices=cityFor(state).voices;
- const bag=cases.flatMap(([person],i)=>state.seen.includes(i)?[]:voices.includes(person)?[i,i,i]:[i]);
- eventIndex=bag[Math.floor(Math.random()*bag.length)];
- const [p,title,line,...options]=cases[eventIndex];
- show(title,person(p)+'<blockquote>“'+line+'”</blockquote><div class="choices">'+options.slice(0,3).map(([label,c,t,k,n,m],i)=>
- action('respond','<b>'+label+'</b><span>'+[c<0?'+'+money(-c):fee(c),t?signed(t)+' happiness':'',effectText(k,n,m)].filter(Boolean).join(' · ')+'</span>',i,'item',!!state.mode&&c>state.cash)).join('')+'</div><details><summary>Why it matters</summary>'+options[3]+'</details>',locations[state.location].name+' · '+money(state.cash),true);
-}
-function respond(i){
- const e=cases[eventIndex],[label,c,t,key,n,m]=e[3+i];
- state.seen.push(eventIndex);spend(state,c);state.trust+=t;
- if(key)state.effects.push({key,n,end:state.month+m});
- headline(state,e[1]+' — '+label+'. '+e[6]);
- closePanel();refresh();save();if(e[1]===taxDebate&&i===0)return taxPage();notice(label+' · '+(t?signed(t)+' happiness':effectText(key,n,m)||'Decision recorded'));
-}
 function hearing(){
  const v=metrics.votes,request=expansionRequest(state),project=state.sites.some(t=>t.type===request);
  show('Can we get four votes?',person(6)+'<blockquote>“'+debates[locations[state.location].city]+'”</blockquote>'+roll(state,false,v)+'<p>'+v+' of 7 councillors back expansion. Four votes lift your three-hall limit.</p><div class="choices">'+
@@ -80128,17 +80505,23 @@ function advance(){
  const prev=state.location,construction=metrics.building,result=monthEnd(state);
  if(prev!==state.location){resetView();mini=false}
  refresh(!!construction||prev!==state.location||result==='zoning');
- if(result){if(!layer||prev!==state.location)chooseTool(null);tone(520);tone(780,.3,.03,.15)}
+ if(prev!==state.location)notice('Visiting '+siteName(state)+' for '+({zoning:'a zoning update',council:'an expansion hearing',win:'a campus win'}[result])+'.');
+ if(result&&result!=='report'){
+  if(!layer||prev!==state.location)chooseTool(null);
+  if(result==='broke'){tone(330);tone(220,.25,.04,.15)}
+  else{tone(520);tone(780,.3,.03,.15)}
+ }
  if(result==='zoning')zoning();
- if(result==='event')eventCard();
  if(result==='council')hearing();
- if(result==='report'||result==='win')report(result==='win'?'Too big to cool!':metrics.happy<45?'Most likely to be picketed':metrics.profit<0?'Nonprofit by accident':metrics.happy>=85?'The town’s favourite nerd':'Year '+state.month/12+' in review');
+ if(result==='win')report('Too big to cool!');
  if(result==='broke')show('The cloud is underwater',person(3)+'<p>We ran out of money. Investors will rescue us with $30M for 10 happiness points. The town calls it corporate welfare.</p>'+action('rescue','Take rescue funding','','primary')+action('restart','Restart this mode',state.mode),'Emergency meeting',true);
+ dispatchMonth(result);
  if(!locked)save();
 }
 function guide(){
  show('Too Big to Cool',`${person(0)}<div class="choices">${action('tutorial','Replay the crash course · Practice mode','','primary')}</div><p>Grow a small cloud business in Maplewick. The library already rents your first servers. Build a hall, let it open, then sign a bigger customer.</p>
  <p><b>Follow the advisor.</b> ${goalText(state.mode)} A third server level triggers the expansion vote. Get the permit and resolve council and zoning promises. Select Goals on the map to track your progress.</p>
+ <p><b>Inbox.</b> Optional offers expire without a penalty. Priority jobs reserve compute before your main contract. Off-peak work uses spare capacity. News and council bulletins describe changes already applied. Click the envelope to review effects.</p>
  <p><b>Buy land.</b> Open Sites to compare campuses or click a sale sign for a single parcel. Each city has its own zoning rules and residents’ priorities. Click Happiness for local feedback. Click a pedestrian or home with no tool selected to read a neighbour’s thoughts. Local voices also works on small screens. Money and time are shared. Open Cash or Company to see property taxes and request a tax break from council.</p>
  ${cityNote(state)}
  <p><b>Explore the town.</b> Select a building to upgrade or pause it. Tap a top number to see what affects it. Use the stacked layers to see power, water, compute or happiness. Lot labels show direct contributions. Power draw includes cooling. Happiness also depends on town-wide conditions. Press Esc to close the overlay.</p>
@@ -80148,11 +80531,15 @@ function guide(){
 }
 function save(slot='auto'){
  if(practice)return false;
- try{localStorage.setItem('tycoon.districts.v2.'+slot,JSON.stringify(state));return true}catch{return false}
+ try{localStorage.setItem('tycoon.districts.v3.'+slot,JSON.stringify({version:3,company:state}));return true}catch{return false}
 }
 function loadSave(slot){
  try{
- const s=JSON.parse(localStorage.getItem('tycoon.districts.v2.'+slot));
+ // Keep both v2 slots intact as pre-update backups. Never rewrite them.
+ const raw=localStorage.getItem('tycoon.districts.v3.'+slot);
+ const stored=raw===null?null:JSON.parse(raw);
+ if(raw!==null&&stored?.version!==3)return null;
+ const s=stored?stored.company:JSON.parse(localStorage.getItem('tycoon.districts.v2.'+slot));
  if(!s||!Number.isInteger(s.mode)||!modes[s.mode]||!Number.isFinite(s.cash))throw Error();
  if(!Array.isArray(s.other)||s.other.length>=locations.length)throw Error();
  const ids=new Set();
@@ -80161,6 +80548,12 @@ function loadSave(slot){
   ids.add(c.location);
   if(!Array.isArray(c.sites)||c.sites.length!==parcels[c.location].length||c.sites.some(t=>t.type&&!Object.hasOwn(catalog,t.type))||!deals[c.deal]||!c.news.every(v=>typeof v==='string'))throw Error();
   if(c!==s&&['cash','other','bailouts'].some(key=>key in c))throw Error();
+  if(!stored){
+   c.desk=newDesk();
+   // Existing owners whose old moratorium expired retain that right.
+   if(cityFor(c).cap&&c.month>=12)c.desk.exempt=true;
+  }
+  if(!validDesk(c))return null;
   compute(c);
  }
  if(!ids.has(0))throw Error();
@@ -80171,7 +80564,7 @@ function loadSave(slot){
  }catch{return null}
 }
 function install(s){
- state=s;pace=0;elapsed=0;mini=false;chooseTool(null);resetView();refresh(true);notice('Time paused · Press play when ready');
+ hideBanner();state=s;pace=0;elapsed=0;mini=false;chooseTool(null);resetView();refresh(true);notice('Time paused · Press play when ready');
 }
 function settings(){
  show('Too Big to Cool','<p>'+modes[state.mode]+' · '+dateOf(state.month)+' · '+money(state.cash)+'</p><div class="choices">'+action('sites','Manage sites & zoning')+action('report','Town report & goals')+action('book','Field guide')+action('save','Save all sites')+
@@ -80184,6 +80577,7 @@ function escapeText(t){return t.replaceAll('&','&amp;').replaceAll('<','&lt;').r
 document.addEventListener('click',e=>{
  const b=e.target.closest('button');if(!b||b.disabled)return;
  const {do:a,n:k}=b.dataset,i=Number(k),t=state.sites[i];
+ if(b.id==='dispatch')hideBanner();
  tone(620,.075,.019);
  if(tutorialClick(b))return;
  switch(a){
@@ -80214,12 +80608,17 @@ document.addEventListener('click',e=>{
  case 'build':chooseTool(k===tool?null:k);break;
  case 'place':construct(i);break;
  case 'cancel':chooseTool(null);break;
- case 'switch':t.off=!t.off;headline(state,catalog[t.type][0]+' on lot '+(i+1)+(t.off?' paused. The tax bill keeps running.':' back online. Someone found the right switch.'));closePanel();refresh(true);break;
- case 'upgrade':if(upgrade(state,i)){closePanel();refresh(true);notice('Upgrade complete · Level '+t.lv)}break;
+ case 'switch':t.off=!t.off;headline(state,catalog[t.type][0]+' on lot '+(i+1)+(t.off?' paused. The tax bill keeps running.':' back online. Someone found the right switch.'));closePanel();refresh(true);save();break;
+ case 'upgrade':if(upgrade(state,i)){closePanel();refresh(true);save();notice('Upgrade complete · Level '+t.lv)}break;
  case 'remove':show('Demolish '+catalog[t.type][0]+'?','<p>Recover '+money(refund(t))+'. The land stays yours.</p>'+action('demolish','Confirm demolition',i,'danger'));break;
- case 'demolish':headline(state,catalog[t.type][0]+' demolished on lot '+(i+1)+'. The city still taxes the land.');state.cash+=refund(t);state.sites[i]={own:true};closePanel();refresh(true);break;
+ case 'demolish':headline(state,catalog[t.type][0]+' demolished on lot '+(i+1)+'. The city still taxes the land.');state.cash+=refund(t);state.sites[i]={own:true};closePanel();refresh(true);save();break;
  case 'vote':vote(i);break;
- case 'respond':respond(i);break;
+ case 'inbox':hideBanner();inbox();break;
+ case 'letter':openLetter(k);break;
+ case 'respond':case 'request':answer(k);break;
+ case 'broadcast':hideBanner();broadcast();break;
+ case 'renewal':hideBanner();renewalCard();break;
+ case 'exempt':if(buyExemption(state)){refresh();save();cityBrief('Exemption granted. You can now expand past 5,000 m².')}break;
  case 'rescue':headline(state,'Investors deliver $30M rescue. Residents ask where to apply for their own bailout.');state.cash+=30;state.trust-=10;state.bailouts++;closePanel();refresh();save();break;
  case 'skip':closePanel();advance();break;
  case 'speed':speed(i);break;

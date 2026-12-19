@@ -3,8 +3,8 @@ const signedCash=n=>(n>=0?'+':'')+money(n);
 function cityLaw(s){
  const c=cityFor(s),left=pauseLeft(s);
  if(!c.cap)return c.rule;
- if(!left)return 'The one-year floor area limit has expired.';
- return 'Limit of 5,000 m² across all lots until '+dateOf(c.until)+' · '+left+' month'+(left===1?'':'s')+' left.';
+ if(!left)return 'Permanent exemption granted. The normal expansion permit still applies.';
+ return '5,000 m² cap. Council renews it every year. Next vote in '+dateOf(s.month+left)+'. A permanent exemption costs '+(s.mode===0?'nothing':'$12M')+' after zoning.';
 }
 function cityNote(s){
  const c=cityFor(s),area=builtArea(s).toLocaleString('en-CA');
@@ -15,7 +15,8 @@ function cityBrief(message=''){
  const s=state,a=metrics;
  show('City rules', (message?'<p class="note">'+message+'</p>':'')+cityNote(s)+
  rows([['Starting public support',cityFor(s).mood+'%'],['Local preferences',signed(a.reaction)],['Happiness now',a.happy+'%']])+
- '<div class="choices">'+action('sites','Compare sites')+action('close','Back to the map','','primary')+'</div>',siteName(s));
+ '<div class="choices">'+(pauseLeft(s)&&!offline(s)?action('exempt','Permanent exemption · '+fee(exemptionCost),'','',!!s.mode&&s.cash<exemptionCost):'')+
+ (cityFor(s).cap&&s.month>=12?action('renewal','Review latest vote'):'')+action('sites','Compare sites')+action('close','Back to the map','','primary')+'</div>',siteName(s));
 }
 function zoneStatus(s){
  if(!s.zone)return 'Core zoned';
@@ -31,7 +32,7 @@ function siteHub(){
   return action('visit',`<b>${siteName(c)} ${active?'· Here':'→'}</b><span>${line}</span><strong>${zoneStatus(c)} · ${c.goal?'Goal won':'Goals '+progress.count+'/'+progress.total}</strong>${pauseLeft(c)?'<span>'+cityLaw(c)+'</span>':''}`,c.location,'item',active);
  }).join('');
  const sale=locations.map((d,id)=>campuses(s).some(c=>c.location===id)?'':action('offer',
- `<b>${d.name} · ${d.city} · ${fee(d.price)}</b><span>${d.pitch}</span><span>${cityLaw({location:id,month:s.month})}</span><strong>${cities[d.city].mood}% support · ${hearings[id][1]} of ${cities[d.city].votes} votes secured · Review →</strong>`,id,'item')).join('');
+ `<b>${d.name} · ${d.city} · ${fee(d.price)}</b><span>${d.pitch}</span><span>${cityLaw({location:id,month:s.month,mode:s.mode})}</span><strong>${cities[d.city].mood}% support · ${hearings[id][1]} of ${cities[d.city].votes} votes secured · Review →</strong>`,id,'item')).join('');
  const intro=tourStep?`<div class="lesson"><b>6 / 6 · You’re ready!</b>Sites share money and time. Each has its own customers and council. Buying land opens a zoning case. You can look around for free.</div>${action('endTour',practice?'Return to my company':'Finish crash course','','primary')}`:'';
  show('Your sites',intro+`<p>${money(s.cash)} cash · ${signedCash(profit)}/month across all sites. Every campus keeps running while you’re away.</p>
  <div class="choices">${owned}${action('city','City rules · '+locations[s.location].city)+action('board','Meet the council')+action('taxes','Property tax & tax breaks',25)}${s.zone?action('zone','Zoning · '+zoneStatus(s),'','primary'):''}</div>

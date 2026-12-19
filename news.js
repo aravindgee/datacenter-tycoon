@@ -45,7 +45,7 @@ function localStories(s,a){
  }
  if(s.promise)alerts.push(`Council checks the promised ${catalog[s.promise.k][0].toLowerCase()} in ${dateOf(s.promise.due)}. The minutes have receipts.`);
  if(z?.due)alerts.push(`Zoning inspection due ${dateOf(z.due)}. ${agreementMet(s)?'The promised upgrade is running.':'A new or upgraded '+catalog[hearings[s.location][2]][0].toLowerCase()+' still needs to open.'}`);
- if(a.penalty>0)alerts.push(`${a.client} charges ${newsCash(a.penalty)} a month for missed deliveries. Fine print becomes front-page news.`);
+ if(a.penalty>a.shortfall)alerts.push(`${a.client} charges ${newsCash(a.penalty-a.shortfall)} a month for missed deliveries. Fine print becomes front-page news.`);
  const shortages={
   power:`Grid squeeze. Full load needs ${fmt(a.it*(1+a.overhead))} MW and the campus has ${fmt(a.power)} MW.`,
   water:`Water limits cooling. Dry coolers or reuse could ease pressure on the town supply.`,
@@ -55,12 +55,13 @@ function localStories(s,a){
  for(const key of a.lack)alerts.push(shortages[key]);
  if(a.profit<0)alerts.push(`${name} losing ${newsCash(a.profit)} a month. Finance director switches to single-sided spreadsheets.`);
  if(a.happy<47)alerts.push(`Protesters turn out as happiness hits ${a.happy}%. Local sign maker reports record demand.`);
- if(pauseLeft(s))alerts.push(`Glassport floor cap has ${pauseLeft(s)} month${pauseLeft(s)===1?'':'s'} left. ${builtArea(s).toLocaleString('en-CA')} of 5,000 m² allocated.`);
+ if(pauseLeft(s))alerts.push(`Glassport cap renewal vote in ${pauseLeft(s)} month${pauseLeft(s)===1?'':'s'}. ${builtArea(s).toLocaleString('en-CA')} of 5,000 m² allocated.`);
  if(s.taxUntil===s.month+1)alerts.push('Last month of property tax relief. The full bill returns in '+dateOf(s.taxUntil)+'.');
  if(!s.permit&&lotsOf(s)>=3)alerts.push(`Expansion poll gives the campus ${a.votes} of 7 votes. Four unlock more server space.`);
+ if(s.desk.job)alerts.push(requests[s.desk.job.id].from+' receives '+fmt(a.task)+' temporary compute. '+(a.shortfall?'Missed batch fee '+newsCash(a.shortfall)+'.':'Contract ends '+dateOf(s.desk.job.end)+'.'));
  if(!a.units)alerts.push('No active servers. The cloud is currently a real estate business.');
  else if(a.capacity>a.demand)columns.push(`${a.client} wants ${a.demand} compute. Campus can run ${fmt(a.capacity)}. Sales team eyes a bigger contract.`);
- else columns.push(`${a.client} buying ${fmt(a.sold)} compute. The cloud has a paying customer.`);
+ else columns.push(`${a.client} buying ${fmt(a.regular)} compute. The cloud has a paying customer.`);
  if(a.tax.discount)columns.push(`${a.tax.discount}% tax break saves ${newsCash(a.tax.full-a.tax.due)} this month. City budget committee checks sofa cushions.`);
  else columns.push(`${city} bills ${newsCash(a.tax.due)} in monthly property tax. Council offers a hearing and lukewarm coffee.`);
  if(a.used>28)columns.push(`Water use reaches ${fmt(a.used)} kL a day. Withdrawals above 28 are costing public support.`);

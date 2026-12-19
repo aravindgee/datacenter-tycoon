@@ -40,7 +40,7 @@ const catalog={
 const deals=[
  ['Town library',12,.37,0,'Flexible little contract. No penalties. The librarians will remember you.'],
  ['Maple Streaming',30,.43,18,'Promise 18 compute. Subscribers hate buffering.'],
- ['Alwaysmore AI',64,.49,42,'Promise 42 compute. An investor has already announced it.'],
+ ['Alden AI',64,.49,42,'Promise 42 compute. An investor has already announced it.'],
  ['National cloud',125,.54,80,'Promise 80 compute. Big penalties, big expectations.']
 ];
 // All cities, politics and project sizes are fictional. Parcel layouts are defined in parcels.js.
@@ -51,7 +51,7 @@ const cities={
   reaction:(b,used)=>(b.reuse?5:0)-(used>20?8:0)},
  Frostpine:{taxRate:.9,votes:4,mood:68,gasBan:true,rule:'New gas turbines are prohibited. Use the grid or solar.',priority:'Residents defend green space. A park adds 6 extra happiness. Each cooling plant level costs 2 extra.',voices:[11,4,2],
   reaction:b=>(b.parks?6:0)-2*(b.wet||0)/12},
- Glassport:{taxRate:2.4,votes:5,mood:56,meetingVotes:2,cap:5000,until:12,priority:'Neighbours value quiet streets. Each noisy level near homes costs 3 extra happiness. A clinic adds 6 extra.',voices:[4,8,6],
+ Glassport:{taxRate:2.4,votes:5,mood:56,meetingVotes:2,cap:5000,priority:'Neighbours value quiet streets. Each noisy level near homes costs 3 extra happiness. A clinic adds 6 extra.',voices:[4,8,6],
   reaction:(b,used,nearby)=>(b.clinics?6:0)-3*nearby}
 };
 const locations=[
@@ -64,7 +64,14 @@ const locations=[
 const cityFor=s=>cities[locations[s.location].city];
 const floorSpace={hall:2000,ai:3000};
 const builtArea=s=>s.sites.reduce((n,t)=>n+(floorSpace[t.type]||0)*(t.lv||0),0);
-const pauseLeft=s=>max(0,(cityFor(s).until||0)-s.month);
+const pauseLeft=s=>cityFor(s).cap&&!s.desk?.exempt?12-s.month%12:0;
+const exemptionCost=12;
+function buyExemption(s){
+ if(!pauseLeft(s)||offline(s)||(s.mode&&s.cash<exemptionCost))return false;
+ spend(s,exemptionCost);s.desk.exempt=true;
+ headline(s,'Signal Quay secures a permanent floor area exemption. The permit comes with its own filing cabinet.');
+ return true;
+}
 const meetingNeeded=s=>cityFor(s).meetingRequired&&(!s.zone.meeting||s.zone.meeting>s.month);
 function cityRestriction(s,k){
  const c=cityFor(s);
@@ -142,7 +149,7 @@ function fresh(mode=1,location=0,month=0){
  const sites=parcels[location].map(({own})=>({own}));
  for(const [id,type] of locations[location].kit)Object.assign(sites[id],{type,lv:1});
  return {...noRelief,mode,location,other:[],zone:location?newZone():null,opened:month,sites,cash:[200,90,70][mode],month,trust:0,deal:0,permit:false,hearing:0,
-  effects:[],seen:[],news:[dateOf(month)+' · '+(location?locations[location].name+' joins your company. The ribbon budget doubles.':'Mayor cuts ribbon on a building with no windows. Sunlight files an appeal.')],
+  desk:newDesk(),effects:[],seen:[],news:[dateOf(month)+' · '+(location?locations[location].name+' joins your company. The ribbon budget doubles.':'Mayor cuts ribbon on a building with no windows. Sunlight files an appeal.')],
   promise:null,goal:false,stats:[],bailouts:0,hasAdded:false};
 }
 function campuses(s){return [s,...s.other]}
@@ -228,16 +235,22 @@ function compute(s){
  const ratio=it?min(1,power/(it*(1+overhead)),cool/it,link/units):0;
  const capacity=units*ratio,[client,demand,price,pledge]=deals[s.deal];
  const reliability=clamp(94+(b.reliable||0)+(mods.uptime||0)-max(0,works-9)*.52,60,99.99);
- const sold=min(demand,capacity)*reliability/100;
+ // Firm jobs reserve delivered compute first. Flexible runs only use idle servers.
+ const delivered=capacity*reliability/100,normal=min(demand,capacity)*reliability/100;
+ const job=s.desk.job,order=job&&requests[job.id];
+ const task=job?min(order.units,job.flex?max(0,delivered-normal):delivered):0;
+ const regular=min(normal,delivered-task),sold=regular+task;
+ const extraSales=job?task*order.rate*(job.flex?.7:1):0;
+ const shortfall=s.mode&&job&&!job.flex&&task+.0001<order.units?order.fine:0;
  const load=units?it*(.28*ratio+.72*sold/units):0;
  const draw=load*(1+overhead),used=min(supply,max(0,load-dry)*litres+(b.water||0));
  const city=cityFor(s),reaction=city.reaction(b,used,nearby);
  const happy=clamp(Math.round(city.mood+reaction+s.trust+(b.love||0)-(b.noise||0)+locals-max(0,used-28)*.27),0,100);
  const heatSales=min(load,6*(b.heat||0))*(winter?.23:summer?0:.07);
  const region=locations[s.location];
- const revenue=sold*price*(region.rate||1)*(1+min(3,b.lab||0)*.08+(mods.price||0))+heatSales;
+ const revenue=extraSales+regular*price*(region.rate||1)*(1+min(3,b.lab||0)*.08+(mods.price||0))+heatSales;
  const bill=max(0,draw-solar)*.11*(region.energy||1)*max(.5,1+(mods.bill||0))+used*.009;
- const penalty=max(0,pledge-sold)*.33;
+ const penalty=max(0,pledge-regular)*.33+shortfall;
  const tax=propertyTax(s),upkeep=(b.cost||0)*scale;
  const expenses=upkeep+bill+penalty+tax.due;
  const profit=revenue-expenses;
@@ -246,7 +259,7 @@ function compute(s){
  if(cool+.001<it)lack.push(wet<(b.wet||0)?'water':'cooling');
  if(link<units)lack.push('fibre');
  const votes=clamp(Math.floor(happy/14)+(b.vote||0),0,7);
- return {b,tax,upkeep,grid,solar,power,water,supply,used,cool,dry,it,link,units,capacity,load,draw,happy,reaction,revenue,bill,expenses,profit,penalty,reliability,jobs,building,client,demand,sold,pledge,price,heatSales,overhead,lack,votes,winter,summer};
+ return {regular,task,extraSales,shortfall,b,tax,upkeep,grid,solar,power,water,supply,used,cool,dry,it,link,units,capacity,load,draw,happy,reaction,revenue,bill,expenses,profit,penalty,reliability,jobs,building,client,demand,sold,pledge,price,heatSales,overhead,lack,votes,winter,summer};
 }
 function lotsOf(s){return s.sites.reduce((n,t)=>n+(t.type&&catalog[t.type][5].units?t.lv:0),0)}
 function cost(s,id,k){return (s.sites[id].own?0:4)+catalog[k][1]}
@@ -290,12 +303,12 @@ function settle(s,a){
   const ok=s.sites.some(t=>t.type===s.promise.k&&!t.off&&!(t.finish>s.month));
   s.trust+=ok?8:-12;headline(s,ok?'Promise kept. Residents mildly stunned. +8 happiness.':'Missed your council promise. The minutes have receipts. −12 happiness.');s.promise=null;
  }
- if(cityFor(s).until===s.month)headline(s,'Glassport lifts its floor area cap. Council celebrates by commissioning a study of the study.');
+ updateDesk(s,a);
  if(resolveZone(s))return 'zoning';
  if(offline(s))return '';
  if(!s.goal&&goalProgress(s,a).ready){s.goal=true;headline(s,locations[s.location].name+' hits all six goals. Mayor names a pothole after the founder.');return 'win'}
  if(!s.permit&&lotsOf(s)>=3&&s.month>=s.hearing)return 'council';
- if(s.month>=3&&(s.month-3)%4===0)return 'event';
+
  if(s.month%12===0)return 'report';
  return '';
 }
@@ -305,6 +318,7 @@ function monthEnd(s){
   s.cash+=a.profit;
   return {location:c.location,result:settle(c,a)};
  });
+ distributeMail(s);
  if(s.cash<0&&s.mode)return 'broke';
  // Resolve hearings even when construction finished on a different map.
  const remote=results.find(r=>r.result==='zoning')||results.find(r=>r.result==='council')||results.find(r=>r.result==='win');

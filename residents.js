@@ -83,7 +83,7 @@ const boards={
   ['Vic James','battery',look(1, 1, 'short grey beard')]
  ],
  Glassport:[
-  ['Zoe Duarte','clinic',look(7, 0, 'wave brown round')],
+  ['Livia Chao','clinic',look(7, 0, 'bob black round')],
   ['Sami Khan','noise',look(2, 8, 'swept black beard square')],
   ['Eli Kim','link',look(4, 3, 'short black square')],
   ['Luz Santos','jobs',look(5, 4, 'curls black round')],
@@ -173,7 +173,8 @@ function roll(s,zoningVote,count){
 function inspectSeat(i){
  const {name,key}=council(state)[i];
  const line=localView(state,metrics,key)[1],vote=$('.roll').children[i].classList.contains('aye');
- $('#seatInfo').textContent=name+' · '+causes[key]+' · '+(vote?'In favour':'Opposed')+' · '+line;
+ const quotes={jobs:'How many badges still open the door after the cranes leave?',training:'I want the first shift hired from the graduating class.',power:'Which line on my bill pays for your substation?',clinic:'Can we open the clinic before we name it?',link:'Will that fibre stop at the school on its way past?',park:'A green roof is a long climb with a stroller.',noise:'Please run the fans at the hearing so we can hear ourselves think.',water:'The river gets a vote. I have its proxy.',reuse:'I would like to meet the water a second time.',heat:'The pool is next door. Why are we paying to heat the sky?',air:'Backup generators have neighbours too.',solar:'I would like the roof to earn its keep.',battery:'What stays on when the lights go out?'};
+ $('#seatInfo').textContent=name+' · '+causes[key]+' · '+(vote?'In favour':'Opposed')+' · '+line+' “'+quotes[key]+'”';
 }
 function councilPage(){
  const s=state,rezone=s.zone&&!s.zone.approved;

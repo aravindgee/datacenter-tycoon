@@ -1,10 +1,10 @@
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
-const source=['parcels.js','sim.js','events.js','news.js','art.js','residents.js','overlays.js'].map(f=>readFileSync(new URL(f,import.meta.url),'utf8')).join('\n');
-const {fresh,compute,monthEnd,place,invalid,cases,catalog,people,modNames,buyLot,acquire,visit,companyProfit,petition,zoneVotes,offline,cityFor,builtArea,pauseLeft,upgrade,locations,parcels,parcelAt,parcelPosition,tutorialLot,council,residents,portrait,localView,expansionRequest,appearances,avatar,targets,goalProgress,layerMark,mapModes,propertyTax,taxProposal,voteOnTax,localStories,openingLines,headline}=new Function('const pi=Math.PI,fmt=n=>Number(n.toFixed(1));'+source+'\nreturn {fresh,compute,monthEnd,place,invalid,cases,catalog,people,modNames,buyLot,acquire,visit,companyProfit,petition,zoneVotes,offline,cityFor,builtArea,pauseLeft,upgrade,locations,parcels,parcelAt,parcelPosition,tutorialLot,council,residents,portrait,localView,expansionRequest,appearances,avatar,targets,goalProgress,layerMark,mapModes,propertyTax,taxProposal,voteOnTax,localStories,openingLines,headline}')();
+const source=['parcels.js','sim.js','events.js','desk.js','news.js','art.js','residents.js','overlays.js'].map(f=>readFileSync(new URL(f,import.meta.url),'utf8')).join('\n');
+const {fresh,compute,buyExemption,takeRequest,requests,monthEnd,place,invalid,cases,catalog,people,modNames,buyLot,acquire,visit,companyProfit,petition,zoneVotes,offline,cityFor,builtArea,pauseLeft,upgrade,locations,parcels,parcelAt,parcelPosition,tutorialLot,council,residents,portrait,localView,expansionRequest,appearances,avatar,targets,goalProgress,layerMark,mapModes,propertyTax,taxProposal,voteOnTax,localStories,openingLines,headline}=new Function('const pi=Math.PI,fmt=n=>Number(n.toFixed(1));'+source+'\nreturn {fresh,compute,buyExemption,takeRequest,requests,monthEnd,place,invalid,cases,catalog,people,modNames,buyLot,acquire,visit,companyProfit,petition,zoneVotes,offline,cityFor,builtArea,pauseLeft,upgrade,locations,parcels,parcelAt,parcelPosition,tutorialLot,council,residents,portrait,localView,expansionRequest,appearances,avatar,targets,goalProgress,layerMark,mapModes,propertyTax,taxProposal,voteOnTax,localStories,openingLines,headline}')();
 assert.equal(Object.keys(catalog).length,20);
 assert.equal(cases.length,30);
-assert.equal(people.length,16);
+assert.equal(people.length,18);
 for(const [id,title,line,a,b,c,info] of cases){
  assert(people[id]&&title&&line&&info);
  assert([a,b,c].some(([,cost])=>cost<=0));
@@ -27,7 +27,7 @@ assert(compute(s).votes>=4);
 assert(compute(s).lack.includes('fibre'));
 s.permit=true;s.promise={k:'school',due:8};
 for(const [i,k] of [[3,'fiber'],[6,'grid'],[9,'school'],[12,'wet'],[15,'water']])assert(place(s,i,k));
-assert.equal(monthEnd(s),'event');
+monthEnd(s);assert(s.desk.mail.some(m=>m.kind==='story'));
 assert.equal(compute(s).capacity,30);
 while(s.cash<42)monthEnd(s);
 assert(place(s,16,'hall')&&place(s,18,'hall'));
@@ -131,13 +131,16 @@ for(let i=0;i<10;i++)monthEnd(quay);
 assert.equal(pauseLeft(quay),1);
 assert(!place(quay,14,'hall'));
 monthEnd(quay);
+assert.equal(pauseLeft(quay),12);
+assert(!upgrade(quay,12));
+assert(buyExemption(quay));assert(!buyExemption(quay));
 assert.equal(pauseLeft(quay),0);
 assert(upgrade(quay,12));
 assert.equal(builtArea(quay),7000);
 assert(!place(quay,14,'hall')); // The separate three-hall permit still applies.
 quay.permit=true;
 assert(place(quay,14,'hall'));
-assert.equal(pauseLeft(fresh(0,4,13)),0);
+assert.equal(pauseLeft(fresh(0,4,13)),11);
 const river=fresh(0,2);
 assert(!petition(river,'vote'));
 assert(petition(river,'meeting'));
@@ -157,7 +160,7 @@ assert(!place(north,5,'gas'));
 assert(place(north,5,'park'));monthEnd(north);
 assert.equal(compute(north).reaction,6);
 assert.equal(compute(s).reaction,5);
-console.log('Passed city zoning, public preferences, meetings, floor area limits, upgrades and automatic expiry.');
+console.log('Passed city zoning, public preferences, meetings, floor area limits, upgrades and recurring votes.');
 
 assert.equal(new Set(parcels.map(p=>p.length)).size,5);
 for(const [site,list] of parcels.entries()){
@@ -278,7 +281,7 @@ for(const mode of [0,2]){
 
 // Build the same scenery with the local Three.js geometry engine, without a GPU.
 const THREE=await import('./vendor/three.cjs').then(m=>m.default);
-const worldSource=['parcels','sim','residents','districts','world'].map(name=>readFileSync(new URL(name+'.js',import.meta.url),'utf8')).join('\n');
+const worldSource=['parcels','sim','desk','residents','districts','world'].map(name=>readFileSync(new URL(name+'.js',import.meta.url),'utf8')).join('\n');
 class TestRenderer{shadowMap={};setClearColor(){}setPixelRatio(){}setSize(){}}
 const townMap=new Function('THREE','$','addEventListener','document',
  'const innerWidth=1200,innerHeight=760,devicePixelRatio=1;'+worldSource+';return {buildTown,housing,strips}')(
@@ -433,3 +436,140 @@ for(let i=0;i<40;i++)headline(paper,'Story '+i);
 headline(paper,'Story 39');
 assert.equal(paper.news.length,32);assert.match(paper.news[1],/Story 38/);
 console.log('Passed context-sensitive news, all 20 openings, multi-site coverage and bounded archives.');
+
+// Play from a fresh company, with no deals from the inbox or cash injections.
+// Wait for a profitable home campus to finance Glassport after the second renewal.
+for(const mode of [0,1,2]){
+ const s=fresh(mode);
+ function tick(){
+  assert(s.month<96,'Progress stalled');
+  const event=monthEnd(s);
+  assert(s.cash>=0);
+  if(event==='council'){
+   assert(compute(s).votes>=4);
+   s.permit=true; // call the vote without a pledge
+  }
+ }
+ function afford(price){while(mode&&s.cash<price)tick()}
+ function build(i,k){
+  afford(catalog[k][1]+(s.sites[i].own?0:4));const reason=invalid(s,i,k);assert(place(s,i,k),[reason,s.location,i,s.month].join(" "));
+ }
+ function improve(i){
+  afford(Math.ceil(catalog[s.sites[i].type][1]*.75));assert(upgrade(s,i));
+ }
+ build(14,'hall');tick();s.deal=1;
+ afford(60+14);
+ assert(acquire(s,4));
+ for(const step of ['meeting','pledge','vote'])assert(petition(s,step));
+ tick();assert(s.zone.approved);
+ build(0,'clinic');
+ while(s.month<24)tick();
+ assert(s.news.some(n=>n.includes('extends its temporary cap')));
+ assert(!s.zone.due&&pauseLeft(s)===12);
+ const cash=s.cash;
+ assert(buyExemption(s));assert.equal(cash-s.cash,mode?12:0);
+ improve(12);s.deal=1;improve(8);improve(12);tick();
+ assert(s.permit);
+ if(mode){
+  improve(9);improve(11);build(10,'hall');tick();improve(10);s.deal=2;
+ }
+ if(mode===2){
+  improve(8);improve(9);improve(11);improve(13);
+  improve(10);build(16,'hall');build(2,'park');build(1,'battery');build(14,'recycle');
+  improve(0);
+ }
+ while(!s.goal)tick();
+ assert.equal(s.bailouts,0);
+ console.log('Signal Quay win without optional requests or rescues, mode',mode,'month',s.month);
+}
+
+for(const mode of [0,1,2]){
+ const t=fresh(mode);
+ monthEnd(t);monthEnd(t);
+ const m=t.desk.mail[0];
+ assert.equal(m.id,'model');assert.equal(m.due-t.month,5-mode);
+ const before=compute(t);
+ assert(takeRequest(t,m,'accept'));assert(!takeRequest(t,m,'accept'));
+ const during=compute(t);
+ assert.equal(during.task,6);assert.equal(during.sold,before.sold);
+ assert(during.profit>before.profit);
+ while(t.month<6)monthEnd(t);
+ assert(!t.desk.job&&t.effects.some(f=>f.key==='price'));
+ const college=t.desk.mail.find(e=>e.id==='apprentices');
+ assert(takeRequest(t,college,'accept'));
+ while(t.month<10)monthEnd(t);
+ assert(t.effects.some(f=>f.key==='uptime'));
+ assert(t.desk.mail.every(e=>e.due>t.month));
+}
+const flex=fresh();
+place(flex,14,'hall');monthEnd(flex);monthEnd(flex);
+const base=compute(flex);
+assert(takeRequest(flex,flex.desk.mail[0],'flex'));
+assert.equal(compute(flex).regular,base.regular);
+assert(compute(flex).task>0&&compute(flex).draw>base.draw);
+flex.deal=1;
+assert.equal(compute(flex).task,0);
+assert.equal(compute(flex).shortfall,0);
+const firm=fresh();monthEnd(firm);monthEnd(firm);
+assert(takeRequest(firm,firm.desk.mail[0],'accept'));
+firm.sites[7].off=true;
+assert.equal(compute(firm).shortfall,requests.model.fine);
+assert.equal(compute(firm).extraSales,0);
+while(firm.month<6)monthEnd(firm);
+assert(!firm.effects.some(f=>f.key==='price'));
+console.log('Passed inbox deadlines, capacity, earnings, follow-ups, placements and shortfall charges.');
+
+const gameSource=readFileSync(new URL('game.js',import.meta.url),'utf8');
+const saveSource=gameSource.slice(gameSource.indexOf('function save('),gameSource.indexOf('function install('));
+const storage=new Map();
+const localStorage={getItem:k=>storage.get(k)??null,setItem:(k,v)=>storage.set(k,v)};
+const saves=new Function('localStorage','state','practice',source+'\n'+saveSource+'\nreturn {save,loadSave}')(localStorage,flex,false);
+const old=fresh(1);assert(acquire(old,4));
+for(const c of [old,...old.other]){delete c.desk;c.month=19}
+const raw=JSON.stringify(old);
+storage.set('tycoon.districts.v2.auto',raw);
+const migrated=saves.loadSave('auto');
+assert.equal(pauseLeft(migrated),0);
+assert.equal(migrated.cash,old.cash);
+assert.deepEqual(migrated.other[0].desk.mail,[]);
+assert(saves.save());
+assert.deepEqual(saves.loadSave('auto'),JSON.parse(JSON.stringify(flex)));
+assert.equal(storage.get('tycoon.districts.v2.auto'),raw);
+assert(saves.save('manual'));
+storage.set('tycoon.districts.v3.auto','{"version":99}');
+assert.equal(saves.loadSave('auto'),null);
+assert(saves.loadSave('manual'));
+console.log('Passed migration, original backups, independent slots and active job restore.');
+for(const mode of [0,1,2]){
+ const idle=fresh(mode);
+ for(let n=0;n<100;n++){
+  monthEnd(idle);
+  assert(idle.cash>0&&compute(idle).profit>0);
+  assert(idle.desk.mail.length<=3);
+ }
+ const outage=fresh(mode);monthEnd(outage);monthEnd(outage);
+ assert(takeRequest(outage,outage.desk.mail[0],'accept'));
+ outage.sites[7].off=true;
+ assert.equal(compute(outage).shortfall,mode?requests.model.fine:0);
+}
+console.log('All three starting campuses stay profitable through 100 ignored months. Easy protects missed batches.');
+const portfolio=fresh(0);
+for(let i=1;i<locations.length;i++){
+ assert(acquire(portfolio,i));portfolio.zone.approved=true;
+}
+const recipients=new Set();
+for(let year=0;year<3;year++){
+ let letters=0;
+ for(let m=0;m<12;m++){
+  visit(portfolio,m%5);
+  monthEnd(portfolio);
+  for(const c of [portfolio,...portfolio.other]){
+   for(const item of c.desk.mail)if(item.at===portfolio.month){
+    recipients.add(c.location);letters++;
+   }
+  }
+ }
+ assert.equal(letters,6);
+}
+assert.equal(recipients.size,locations.length);
+console.log('Six requests per company year, covering all five operating campuses.');

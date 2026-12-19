@@ -10,6 +10,7 @@
  <div class="topButtons"><button data-do="book" title="Field guide" aria-label="Field guide">?</button><button data-do="sound" title="Sound and music" id="audio" aria-label="Toggle audio"></button><button data-do="settings" aria-label="Game menu" title="Save, load and settings">☰</button></div>
 </header>
 <div id="townLinks">
+<button id="mailButton" data-do="inbox" title="Inbox and active events"></button>
 <button id="goalsButton" data-do="report" title="Goals and progress for this campus"></button>
 <button id="voices" aria-label="Local voices" data-do="voices" class="panel" title="Click pedestrians or homes to hear local opinions">Local voices</button>
 </div>
@@ -20,6 +21,7 @@
 <div class="calendar panel"><progress id="clockBar" value="0" max="16" aria-label="Time to next month"></progress><div><strong id="date"></strong><small>Maplewick</small></div><div id="pace"><button title="Pause (Space)" data-do="speed" data-n="0">Ⅱ</button><button title="Normal" data-do="speed" data-n="1">▶</button><button title="Double speed" data-do="speed" data-n="2">▶▶</button><button title="Fast forward" data-do="speed" data-n="4">▶▶▶</button></div></div>
 <div class="rail"><button data-do="in" title="Zoom in">+</button><button data-do="out" title="Zoom out">−</button><button data-do="rotate" title="Rotate (R)">↻</button><button data-do="home" title="Centre map">⌖</button><button data-do="layers" title="Map overlays" id="layers"></button></div>
 <section id="tools"></section>
+<button hidden id="dispatch" aria-live="polite"></button>
 <div id="notice" role="status"></div>
 <div id="buildTip"></div>
 <footer><button data-do="news"><b>THE DAILY MEGAWATT</b></button><button id="headline" data-do="news"></button><button data-do="news" title="Read news">›</button></footer>

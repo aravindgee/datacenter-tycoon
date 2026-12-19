@@ -69,7 +69,7 @@ Expansion pledges differ by city. Maplewick wants a trade school, Reedhaven asks
 Choose **Start with the crash course** for a six-click tutorial. Follow the gold outline to select a server hall, place it, advance a month, compare customers, sign Maple Streaming and open **Sites**. These actions count toward your company. You can skip at any point. Select **? → Replay the crash course** for a practice run that leaves your company and saves intact.
 
 1. Follow Wattson’s prompt and place a server hall on a light green parcel. A construction crew finishes it at the start of the next month. Select **Skip to next month** to speed things up.
-2. Compare **Contracts**. Each site serves one customer at a time. The library buys up to 12 compute. Once your second hall opens, check whether you can deliver Maple Streaming’s minimum of 18. Missing a minimum costs you money.
+2. Compare **Contracts**. Each site serves one main customer and can take one temporary compute job alongside it. The library buys up to 12 compute. Once your second hall opens, check whether you can deliver Maple Streaming’s minimum of 18. Missing a minimum costs you money.
 3. A third server hall or equivalent upgrade triggers a hearing. Four of seven votes win a permit. Keep any promise you make.
 4. Select a building to pause, upgrade or demolish it. Use **More** to find the fibre hub, alternative cooling systems and community buildings. Selecting a top statistic explains it.
 5. Open **Goals** for your current targets and the next steps to reach them.
@@ -100,15 +100,25 @@ Open **Sites** below the date. All sites share cash and the clock. Each has inde
 | Quarry Road, Maplewick | $22M | Dry cooling and a grid connection. An operating trade school earns 5 extra happiness in both Maplewick districts. |
 | River Bend, Reedhaven | $34M | A public meeting must finish before filing. Water use over 20 kL/day costs 8 happiness. Reuse adds 5. |
 | Pine Ridge, Frostpine | $42M | Grid power costs 20% less. New gas turbines are banned. Parks earn a bonus and cooling towers cost extra goodwill. |
-| Signal Quay, Glassport | $60M | Customers pay 15% more. Noise near homes hurts more, clinics help and the first year limits expansion. |
+| Signal Quay, Glassport | $60M | Customers pay 15% more. Noise near homes hurts more, clinics help and council renews its expansion cap annually. |
 
 Buying land leaves equipment idle until you secure four zoning votes, or five in Glassport. Public meetings take a month and earn two votes in Glassport and one elsewhere. You can also promise a local benefit or lobby privately. A pledge buys support today and triggers an inspection six months after approval. Add a new facility or upgrade one and keep it operating. Broken promises cost 14 happiness. If the vote fails, you keep the land and can appeal. The later three-hall expansion vote is separate.
 
-**Glassport’s one-year pause** runs from the start of the game through December 2026, even if you have yet to buy Signal Quay. Across all lots, each server hall level uses 2,000 m², each AI level uses 3,000 m², and the limit is 5,000 m². Construction and paused equipment count. Other buildings remain available. The cap lifts automatically in January 2027. The pause follows the shared company calendar.
+**Glassport’s temporary pause** lasts one year. Every January the fictional council finds a new reason to renew it. Check **Inbox → Glassport · Latest council vote** for the roll call. This recurring vote is satire. The 5,000 m² cap includes paused equipment and construction. Each server hall level uses 2,000 m² and each AI level uses 3,000 m².
+
+After zoning, open Signal Quay and choose **Sites → City rules → Permanent exemption**. Pay $12M on Standard and Hard, or claim it free on Easy. Future renewals honour your exemption. You still need the normal expansion permit.
 
 ## Events and deadlines
 
-From month three, a local story normally appears every four months at the active site. The 30 stories cover power, water, noise, labour, customers, supply chains and politics. Voices connected to each city’s priorities are three times as likely to be drawn. Each site goes through its own deck before repeats. Hearings and other milestones can take precedence. Each story has three choices and some consequences last several months.
+| A small training run | A temporary pause, again |
+| --- | --- |
+| [![Sam Alden requests spare capacity and the forecast shows how much the library will lose.](screenshots/training.jpg)](screenshots/training.jpg) | [![Livia Chao and Glassport council renew the temporary restriction by six votes to one.](screenshots/renewal.jpg)](screenshots/renewal.jpg) |
+
+The envelope opens **Inbox** for the entire company. Up to six new requests arrive per game year, rotating among eligible campuses. The badge counts unread requests and a gold border marks the last month to respond. Open requests stay available for five months on Easy, four on Standard and three on Hard. Ignore or decline them without penalty. Reading mail pauses time.
+
+- **Business and community requests** arrive in company month two and every four months thereafter. A priority job reserves compute ahead of your main customer. Compare the projected change in profit, including fees for missed deliveries. Easy waives temporary batch fees. Off-peak work earns 70% of the quoted rate and only uses idle capacity. Successful work and sponsorships can lead to follow-up benefits.
+- **Local stories** arrive in company month three and every four months thereafter. Each campus has a deck of 30 stories. Voices connected to city priorities are three times as likely to appear. Each story offers three responses.
+- **Developing stories** give one month of warning. **Breaking news** affects operating sites automatically. Select the bulletin to hear from the speaker, or review active effects and time remaining in the inbox. The newspaper keeps the local history.
 
 All owned sites advance on the same clock, including construction, utility changes, public meetings, zoning decisions and promise deadlines. Time stops in dialogs and hidden tabs. Closing the game stops the simulation.
 
@@ -127,9 +137,9 @@ Pausing freezes the clock, traffic, pedestrians, turbines, steam and news ticker
 
 ## Saves
 
-Each browser profile has one autosave and one manual save for the whole company. The game autosaves at month boundaries and after major decisions. Choose **☰ → Save all sites** before leaving mid-month, especially after building or signing a contract. Starting a new company replaces the autosave and preserves your manual save.
+Each browser profile has one autosave and one manual save for the whole company. The game autosaves after construction, contract changes, inbox decisions and most month boundaries. Use **☰ → Save all sites** to keep a manual checkpoint. Starting a new company replaces the autosave and preserves your manual save.
 
-Saves use browser `localStorage`. They stay on that device and browser profile. For a hosted game, the scheme, hostname and port identify the storage area. Changing just the page path keeps both slots. Switching domains or moving from a local file to a website starts with separate storage. Clearing site data can erase saves, and private browsing can limit persistence. Earlier square-grid saves still require the earlier build.
+Saves use browser `localStorage`. They stay on that device and browser profile. For a hosted game, the scheme, hostname and port identify the storage area. Changing just the page path keeps both slots. Switching domains or moving from a local file to a website starts with separate storage. Clearing site data can erase saves, and private browsing can limit persistence. The game reads earlier district saves (v2) when the corresponding v3 slot is empty. It writes new progress to v3 and leaves both v2 slots untouched as backups for the previous build. Signal Quay owners whose old cap has expired keep a permanent exemption. Earlier square-grid saves still require the earlier build.
 
 ## Hosting
 
@@ -160,12 +170,13 @@ node test.mjs
 node build.mjs
 ```
 
-The tests cover the simulation, win conditions, map geometry, council votes, taxes and newspaper. The builder verifies the SHA-256 digest of the bundled Three.js 0.180.0 library and embeds it with its [MIT licence](vendor/Three-LICENSE.txt). The game generates the maps, portraits and audio locally.
+The tests cover the simulation, win conditions, map geometry, council votes, taxes, the newspaper, inbox, training jobs, save migration and difficulty balance. The builder verifies the SHA-256 digest of the bundled Three.js 0.180.0 library and embeds it with its [MIT licence](vendor/Three-LICENSE.txt). The game generates the maps, portraits and audio locally.
 
 To verify an unchanged checkout against the recorded file hashes, run `sha256sum -c SHA256SUMS` from the repository root.
 
 | Source | What it controls |
 | --- | --- |
+| `desk.js`, `inbox.js` | Temporary jobs, correspondence, follow-ups and news bulletins |
 | `sim.js`, `events.js`, `goals.js` | Economics, monthly decisions and win conditions |
 | `districts.js`, `parcels.js`, `world.js`, `overlays.js` | Town layouts, picking, 3D scenery and map layers |
 | `expansion.js`, `residents.js`, `news.js` | Site purchases, local politics, residents and reporting |

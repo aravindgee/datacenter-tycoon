@@ -27,6 +27,7 @@ function show(title,body,label=siteName(state),force=false){
  if(!modal.open)modal.showModal();modal.scrollTop=0;modal.focus();
 }
 function closePanel(){locked=false;modal.close()}
+modal.addEventListener('close',resumeDispatch);
 modal.oncancel=e=>{if(inside.querySelector('.goalsList'))return;if(locked||tourStep)e.preventDefault();if(tourStep)endTour()};
 modal.onclick=e=>{if(e.target===modal&&!locked){if(tourStep&&!inside.querySelector('.goalsList'))endTour();else closePanel()}};
 const quick=['hall','grid','wet','water','park'];
@@ -43,6 +44,7 @@ function nextStep(){
  const a=metrics,s=state;
  const g=targets[s.mode];
  const advice=zoneAdvice();if(advice)return advice;
+ if(a.shortfall&&s.desk.job)return [3,'Batch running short','Your temporary job needs '+requests[s.desk.job.id].units+' compute. You’re delivering '+fmt(a.task)+'. Check power, cooling and servers.','Review work','inbox'];
  if(s.deal>0&&a.penalty>0&&a.profit<0&&s.mode)return [3,'Stop the losses','Switch to a smaller contract or pause a costly building.','Check contracts','contracts'];
  if(a.building)return [0,'Under construction','Your crew opens '+a.building+' site'+(a.building>1?'s':'')+' next month. '+(pace?'Time is running.':'Press play to continue.'),'Skip to next month','skip'];
  if(!lotsOf(s))return [0,'Start selling compute','Your site needs servers. Place a hall on a marked lot.','Build server hall · '+fee(18),'build','hall'];
@@ -52,10 +54,10 @@ function nextStep(){
   const k={power:'grid',water:'water',cooling:'wet',fibre:'fiber'}[a.lack[0]];
   return [0,'Short on '+a.lack[0],'We can only run '+fmt(a.capacity)+' of '+a.units+' compute. '+catalog[k][3],'Build '+catalog[k][0].toLowerCase(),'build',k];
  }
- if(s.deal<3&&a.capacity>a.demand&&a.capacity*a.reliability/100>=deals[s.deal+1][3])return [3,'Find a bigger buyer','We can sell more than '+a.demand+' compute. Check the forecast before signing.','Compare contracts','contracts'];
+ if(s.deal<3&&a.capacity>a.demand&&compute({...s,deal:s.deal+1}).regular>=deals[s.deal+1][3])return [3,'Find a bigger buyer','We can sell more than '+a.demand+' compute. Check the forecast before signing.','Compare contracts','contracts'];
  if(a.happy<g.happy||!s.permit&&a.votes<4)return [2,'Win over the town','Neighbours like parks close to their homes. Aim for '+g.happy+'% happiness and four votes.','Plant a park','build','park'];
  if(lotsOf(s)>=3&&!s.permit)return [6,'Meet the council','We need 4 votes. Current support is '+a.votes+' of 7. Hearing in '+dateOf(max(s.month+1,s.hearing))+'.','Next month','skip'];
- if(cityRestriction(s,'hall'))return [6,'Large projects paused',cityLaw(s)+' Improve utilities or grow elsewhere.','Show city rules','city'];
+ if(cityRestriction(s,'hall'))return [6,'Large projects paused',cityLaw(s)+' Check exemption options.','Show city rules','city'];
  if(a.sold<g.sold&&a.units<=g.sold)return [0,s.permit?'Grow the campus':'Ready to expand?',s.permit?'Add server halls or try an AI cluster. Check your utilities as you grow.':'A third server hall triggers a vote on your expansion permit.','Build server hall','build','hall'];
  if(a.sold<g.sold)return [0,'Reduce downtime','Improve reliability so we can sell more compute. A UPS bank can help.','Build UPS bank','build','battery'];
  return [1,s.goal?'Local legend':'Keep it running',s.goal?'Your cloud has its own weather. Keep expanding or start another town.':goalText(s.mode),'View progress','report'];
@@ -63,6 +65,7 @@ function nextStep(){
 function hud(){
  const a=metrics,s=state;
  const net=companyProfit(s),loc=locations[s.location];
+ inboxBadge();
  $('#goalsButton').innerHTML='Goals <b>'+progressLabel(s,a)+'</b>';
  $('#siteButton').innerHTML='<span>Sites · '+campuses(s).length+'</span><b>'+loc.name+' ▾</b>';
  $('.calendar small').textContent=loc.city;
@@ -92,7 +95,7 @@ function refresh(rebuildAll=false){
 function chooseTool(k,mode=''){
  hideNeighbour();if(k&&offline(state))return zoning();
  if(k&&cityRestriction(state,k))return cityBrief(floorSpace[k]
-  ?'That project would bring the campus to '+(builtArea(state)+floorSpace[k]).toLocaleString('en-CA')+' m². You can still add utilities or develop another site.'
+  ?'That project would bring the campus to '+(builtArea(state)+floorSpace[k]).toLocaleString('en-CA')+' m². Check the permanent exemption below.'
   :cityRestriction(state,k));
  closePanel();layer=mode;tool=k;cursor.visible=false;toolbar();overlay();surface.classList.toggle('placing',!!tool)
 }
@@ -129,15 +132,15 @@ function selectLot(i){
 function construct(i){
  if(!place(state,i,tool))return notice(invalid(state,i,tool));
  tone(330);tone(495,.22,.04,.1);chooseTool(null);
- refresh(true);if(tourStep)return lesson(3);notice('Construction started · Opens '+dateOf(state.month+1));
+ refresh(true);save();if(tourStep)return lesson(3);notice('Construction started · Opens '+dateOf(state.month+1));
 }
 function sign(i){
  state.deal=i;headline(state,deals[i][0]+' signs for up to '+deals[i][1]+' compute. '+(deals[i][3]?'Penalties kick in below '+deals[i][3]+'.':'The library waives minimum delivery requirements.'));closePanel();refresh();tone(810,.18,.04,.1);
- if(tourStep&&!practice)save();
+ save();
 }
 function contracts(){
  if(offline(state))return zoning();
- show('Who gets the cloud?',`${tourStep?'<div class="lesson"><b>5 / 6 · Choose Maple Streaming</b>You can meet its minimum of 18 compute. Click the highlighted contract to start selling more.</div>'+action('endTour','Skip tutorial','','skipTour'):'<p>Pick one customer. You get paid for work delivered. Miss a minimum and you pay a penalty.</p>'}<div class="choices">${deals.map(([name,d,price,pledge,line],i)=>{
+ show('Who gets the cloud?',`${tourStep?'<div class="lesson"><b>5 / 6 · Choose Maple Streaming</b>You can meet its minimum of 18 compute. Click the highlighted contract to start selling more.</div>'+action('endTour','Skip tutorial','','skipTour'):jobSummary(state)+'<p>Pick one main customer. You get paid for work delivered. Miss a minimum and you pay a penalty.</p>'}<div class="choices">${deals.map(([name,d,price,pledge,line],i)=>{
  const a=compute({...state,deal:i});
  return action('deal',`<b>${name} · ${i===state.deal?'Signed':'Sign now'}</b><span>${line} Buys up to ${d} at $${+(price*(locations[state.location].rate||1)).toFixed(3)}M each.</span><strong class="${a.penalty?'bad':''}">${money(a.profit)}/mo profit ${a.penalty?'including '+money(a.penalty)+' penalty':''}</strong>`,i,'item',i===state.deal);
  }).join('')}</div>`,'Sales · '+fmt(metrics.capacity)+' compute available');
@@ -146,10 +149,10 @@ function rows(items){return items.map(([k,v])=>`<div class="row"><span>${k}</spa
 function metric(k){
  const a=metrics;
  const [title,desc,fields]={
- money:['Monthly budget','M means millions and k means thousands. Property tax applies to owned land and completed buildings after zoning.',[['Sales',money(a.revenue)],['Power & water',money(a.bill)],['Building upkeep',money(a.upkeep)],['Property tax'+(a.tax.discount?' · −'+a.tax.discount+'%':''),taxMoney(a.tax.due)],['Penalties',money(a.penalty)],['This site’s profit',money(a.profit)],['Company profit',money(companyProfit(state))]]],
+ money:['Monthly budget','M means millions and k means thousands. Property tax applies to owned land and completed buildings after zoning.',[['Sales incl. temporary work',money(a.revenue)],['Of which temporary',money(a.extraSales)],['Power & water',money(a.bill)],['Building upkeep',money(a.upkeep)],['Property tax'+(a.tax.discount?' · −'+a.tax.discount+'%':''),taxMoney(a.tax.due)],['Penalties',money(a.penalty)],['This site’s profit',money(a.profit)],['Company profit',money(companyProfit(state))]]],
  power:['Keep the lights on','Power feeds both servers and cooling. Add a substation to draw more from the grid. Solar output falls in winter.',[['Grid connection',a.grid+' MW'],['Solar + gas',fmt(a.power-a.grid)+' MW'],['Servers using',fmt(a.load)+' MW'],['Cooling + overhead',fmt(a.draw-a.load)+' MW'],['Needed at full load',fmt(a.it*(1+a.overhead))+' MW']]],
  water:['Where the heat goes','Cooling towers use water to remove heat. Dry coolers save water but need more power and struggle on hot days.',[['Water used each day',fmt(a.used*1000)+' L'],['Water available',a.supply*1000+' L'],['Heat at full load',a.it],['Cooling available',fmt(a.cool)],['From dry coolers',fmt(a.dry)]]],
- compute:['Selling the cloud','One compute is a bundle of processing work. This made-up unit keeps the arithmetic simple. Power, cooling, fibre and downtime all limit sales.',[['Installed',a.units],['Fibre limit',a.link],['Can run',fmt(a.capacity)],['Reliability',fmt(a.reliability)+'%'],[a.client+' wants',a.demand],['Sold',fmt(a.sold)]]],
+ compute:['Selling the cloud','One compute is a bundle of processing work. This made-up unit keeps the arithmetic simple. Power, cooling, fibre and downtime all limit sales.',[['Installed',a.units],['Fibre limit',a.link],['Can run',fmt(a.capacity)],['Reliability',fmt(a.reliability)+'%'],[a.client+' wants',a.demand],['Main contract',fmt(a.regular)],['Temporary job',fmt(a.task)],['Total sold',fmt(a.sold)]]],
  happy:['Meet your neighbours',locations[state.location].city+' · '+cityFor(state).priority,[['Happiness',a.happy+'%'],['Local preferences',signed(a.reaction)],['Ongoing jobs',a.jobs],['Trust from decisions',signed(state.trust)],['Expansion support',a.votes+' / 7'],['Expansion permit',state.permit?'Granted':'Pending']]]
  }[k];
  show(title,'<p>'+desc+'</p>'+rows(fields)+`<div class="choices">${k==='money'?action('taxes','Property tax & tax breaks',25,'primary'):''}${action('board','Meet the council')+action('sites','Manage sites')+action('report','Town report')+action('cut','Explore a server hall')+action('contracts','Compare contracts')}</div>`,'Operations · '+dateOf(state.month));
@@ -179,23 +182,6 @@ function report(title='Campus goals'){
  s.effects.map(e=>'<p>'+effectText(e.key,e.n,e.end-s.month)+'</p>').join('')+
  '<div class="choices">'+action('close',s.goal?'Keep playing':tourStep?'Back to the tutorial':'Back to town','','primary')+'</div>',siteName(s)+' · '+dateOf(s.month));
 }
-let eventIndex=0;
-function eventCard(){
- if(state.seen.length>=cases.length)state.seen=[];
- const voices=cityFor(state).voices;
- const bag=cases.flatMap(([person],i)=>state.seen.includes(i)?[]:voices.includes(person)?[i,i,i]:[i]);
- eventIndex=bag[Math.floor(Math.random()*bag.length)];
- const [p,title,line,...options]=cases[eventIndex];
- show(title,person(p)+'<blockquote>“'+line+'”</blockquote><div class="choices">'+options.slice(0,3).map(([label,c,t,k,n,m],i)=>
- action('respond','<b>'+label+'</b><span>'+[c<0?'+'+money(-c):fee(c),t?signed(t)+' happiness':'',effectText(k,n,m)].filter(Boolean).join(' · ')+'</span>',i,'item',!!state.mode&&c>state.cash)).join('')+'</div><details><summary>Why it matters</summary>'+options[3]+'</details>',locations[state.location].name+' · '+money(state.cash),true);
-}
-function respond(i){
- const e=cases[eventIndex],[label,c,t,key,n,m]=e[3+i];
- state.seen.push(eventIndex);spend(state,c);state.trust+=t;
- if(key)state.effects.push({key,n,end:state.month+m});
- headline(state,e[1]+' — '+label+'. '+e[6]);
- closePanel();refresh();save();if(e[1]===taxDebate&&i===0)return taxPage();notice(label+' · '+(t?signed(t)+' happiness':effectText(key,n,m)||'Decision recorded'));
-}
 function hearing(){
  const v=metrics.votes,request=expansionRequest(state),project=state.sites.some(t=>t.type===request);
  show('Can we get four votes?',person(6)+'<blockquote>“'+debates[locations[state.location].city]+'”</blockquote>'+roll(state,false,v)+'<p>'+v+' of 7 councillors back expansion. Four votes lift your three-hall limit.</p><div class="choices">'+
@@ -213,17 +199,23 @@ function advance(){
  const prev=state.location,construction=metrics.building,result=monthEnd(state);
  if(prev!==state.location){resetView();mini=false}
  refresh(!!construction||prev!==state.location||result==='zoning');
- if(result){if(!layer||prev!==state.location)chooseTool(null);tone(520);tone(780,.3,.03,.15)}
+ if(prev!==state.location)notice('Visiting '+siteName(state)+' for '+({zoning:'a zoning update',council:'an expansion hearing',win:'a campus win'}[result])+'.');
+ if(result&&result!=='report'){
+  if(!layer||prev!==state.location)chooseTool(null);
+  if(result==='broke'){tone(330);tone(220,.25,.04,.15)}
+  else{tone(520);tone(780,.3,.03,.15)}
+ }
  if(result==='zoning')zoning();
- if(result==='event')eventCard();
  if(result==='council')hearing();
- if(result==='report'||result==='win')report(result==='win'?'Too big to cool!':metrics.happy<45?'Most likely to be picketed':metrics.profit<0?'Nonprofit by accident':metrics.happy>=85?'The town’s favourite nerd':'Year '+state.month/12+' in review');
+ if(result==='win')report('Too big to cool!');
  if(result==='broke')show('The cloud is underwater',person(3)+'<p>We ran out of money. Investors will rescue us with $30M for 10 happiness points. The town calls it corporate welfare.</p>'+action('rescue','Take rescue funding','','primary')+action('restart','Restart this mode',state.mode),'Emergency meeting',true);
+ dispatchMonth(result);
  if(!locked)save();
 }
 function guide(){
  show('Too Big to Cool',`${person(0)}<div class="choices">${action('tutorial','Replay the crash course · Practice mode','','primary')}</div><p>Grow a small cloud business in Maplewick. The library already rents your first servers. Build a hall, let it open, then sign a bigger customer.</p>
  <p><b>Follow the advisor.</b> ${goalText(state.mode)} A third server level triggers the expansion vote. Get the permit and resolve council and zoning promises. Select Goals on the map to track your progress.</p>
+ <p><b>Inbox.</b> Optional offers expire without a penalty. Priority jobs reserve compute before your main contract. Off-peak work uses spare capacity. News and council bulletins describe changes already applied. Click the envelope to review effects.</p>
  <p><b>Buy land.</b> Open Sites to compare campuses or click a sale sign for a single parcel. Each city has its own zoning rules and residents’ priorities. Click Happiness for local feedback. Click a pedestrian or home with no tool selected to read a neighbour’s thoughts. Local voices also works on small screens. Money and time are shared. Open Cash or Company to see property taxes and request a tax break from council.</p>
  ${cityNote(state)}
  <p><b>Explore the town.</b> Select a building to upgrade or pause it. Tap a top number to see what affects it. Use the stacked layers to see power, water, compute or happiness. Lot labels show direct contributions. Power draw includes cooling. Happiness also depends on town-wide conditions. Press Esc to close the overlay.</p>
@@ -233,11 +225,15 @@ function guide(){
 }
 function save(slot='auto'){
  if(practice)return false;
- try{localStorage.setItem('tycoon.districts.v2.'+slot,JSON.stringify(state));return true}catch{return false}
+ try{localStorage.setItem('tycoon.districts.v3.'+slot,JSON.stringify({version:3,company:state}));return true}catch{return false}
 }
 function loadSave(slot){
  try{
- const s=JSON.parse(localStorage.getItem('tycoon.districts.v2.'+slot));
+ // Keep both v2 slots intact as pre-update backups. Never rewrite them.
+ const raw=localStorage.getItem('tycoon.districts.v3.'+slot);
+ const stored=raw===null?null:JSON.parse(raw);
+ if(raw!==null&&stored?.version!==3)return null;
+ const s=stored?stored.company:JSON.parse(localStorage.getItem('tycoon.districts.v2.'+slot));
  if(!s||!Number.isInteger(s.mode)||!modes[s.mode]||!Number.isFinite(s.cash))throw Error();
  if(!Array.isArray(s.other)||s.other.length>=locations.length)throw Error();
  const ids=new Set();
@@ -246,6 +242,12 @@ function loadSave(slot){
   ids.add(c.location);
   if(!Array.isArray(c.sites)||c.sites.length!==parcels[c.location].length||c.sites.some(t=>t.type&&!Object.hasOwn(catalog,t.type))||!deals[c.deal]||!c.news.every(v=>typeof v==='string'))throw Error();
   if(c!==s&&['cash','other','bailouts'].some(key=>key in c))throw Error();
+  if(!stored){
+   c.desk=newDesk();
+   // Existing owners whose old moratorium expired retain that right.
+   if(cityFor(c).cap&&c.month>=12)c.desk.exempt=true;
+  }
+  if(!validDesk(c))return null;
   compute(c);
  }
  if(!ids.has(0))throw Error();
@@ -256,7 +258,7 @@ function loadSave(slot){
  }catch{return null}
 }
 function install(s){
- state=s;pace=0;elapsed=0;mini=false;chooseTool(null);resetView();refresh(true);notice('Time paused · Press play when ready');
+ hideBanner();state=s;pace=0;elapsed=0;mini=false;chooseTool(null);resetView();refresh(true);notice('Time paused · Press play when ready');
 }
 function settings(){
  show('Too Big to Cool','<p>'+modes[state.mode]+' · '+dateOf(state.month)+' · '+money(state.cash)+'</p><div class="choices">'+action('sites','Manage sites & zoning')+action('report','Town report & goals')+action('book','Field guide')+action('save','Save all sites')+
@@ -269,6 +271,7 @@ function escapeText(t){return t.replaceAll('&','&amp;').replaceAll('<','&lt;').r
 document.addEventListener('click',e=>{
  const b=e.target.closest('button');if(!b||b.disabled)return;
  const {do:a,n:k}=b.dataset,i=Number(k),t=state.sites[i];
+ if(b.id==='dispatch')hideBanner();
  tone(620,.075,.019);
  if(tutorialClick(b))return;
  switch(a){
@@ -299,12 +302,17 @@ document.addEventListener('click',e=>{
  case 'build':chooseTool(k===tool?null:k);break;
  case 'place':construct(i);break;
  case 'cancel':chooseTool(null);break;
- case 'switch':t.off=!t.off;headline(state,catalog[t.type][0]+' on lot '+(i+1)+(t.off?' paused. The tax bill keeps running.':' back online. Someone found the right switch.'));closePanel();refresh(true);break;
- case 'upgrade':if(upgrade(state,i)){closePanel();refresh(true);notice('Upgrade complete · Level '+t.lv)}break;
+ case 'switch':t.off=!t.off;headline(state,catalog[t.type][0]+' on lot '+(i+1)+(t.off?' paused. The tax bill keeps running.':' back online. Someone found the right switch.'));closePanel();refresh(true);save();break;
+ case 'upgrade':if(upgrade(state,i)){closePanel();refresh(true);save();notice('Upgrade complete · Level '+t.lv)}break;
  case 'remove':show('Demolish '+catalog[t.type][0]+'?','<p>Recover '+money(refund(t))+'. The land stays yours.</p>'+action('demolish','Confirm demolition',i,'danger'));break;
- case 'demolish':headline(state,catalog[t.type][0]+' demolished on lot '+(i+1)+'. The city still taxes the land.');state.cash+=refund(t);state.sites[i]={own:true};closePanel();refresh(true);break;
+ case 'demolish':headline(state,catalog[t.type][0]+' demolished on lot '+(i+1)+'. The city still taxes the land.');state.cash+=refund(t);state.sites[i]={own:true};closePanel();refresh(true);save();break;
  case 'vote':vote(i);break;
- case 'respond':respond(i);break;
+ case 'inbox':hideBanner();inbox();break;
+ case 'letter':openLetter(k);break;
+ case 'respond':case 'request':answer(k);break;
+ case 'broadcast':hideBanner();broadcast();break;
+ case 'renewal':hideBanner();renewalCard();break;
+ case 'exempt':if(buyExemption(state)){refresh();save();cityBrief('Exemption granted. You can now expand past 5,000 m².')}break;
  case 'rescue':headline(state,'Investors deliver $30M rescue. Residents ask where to apply for their own bailout.');state.cash+=30;state.trust-=10;state.bailouts++;closePanel();refresh();save();break;
  case 'skip':closePanel();advance();break;
  case 'speed':speed(i);break;

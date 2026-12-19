@@ -18,7 +18,7 @@ Build a data centre business across **five sites in four fictional cities**. Cho
 ## Quick start
 
 1. Open [Too-Big-to-Cool.html](./Too-Big-to-Cool.html). On GitHub, use **Download raw file** and open the saved file in a desktop browser with WebGL 2.
-2. Choose **Just Add AI** for a $90M starting budget, **Dad Owns the Grid** for free construction or **The CFO Quit** for higher upkeep and a $70M budget.
+2. Choose **Just Add AI** for a $90M starting budget, **Dad Owns the Grid** for free construction or **Oops, All Overhead** for higher upkeep and a $70M budget.
 3. Choose **Start with the crash course** for a guided first month. If you start building on your own, press **Space** to run the clock.
 
 The game, graphics and sound fit in one HTML file. You can play offline without an account, server or installation. Sound starts after you interact with the game.
@@ -31,7 +31,7 @@ Choose a difficulty at startup to preview your targets. **Goals** on the map sho
 | --- | ---: | ---: | ---: | ---: |
 | Easy · Dad Owns the Grid | 12 | 25 | $3M | 55% |
 | Standard · Just Add AI | 24 | 45 | $5M | 60% |
-| Hard · The CFO Quit | 36 | 60 | $12M | 75% |
+| Hard · Oops, All Overhead | 36 | 60 | $12M | 75% |
 
 Reach all four minimums at one campus in the same month, hold an expansion permit and have no outstanding council or zoning promises. The operating clock starts when the site opens. There is no deadline. You can keep playing after a win. Existing companies follow their selected difficulty and retain any wins already recorded.
 

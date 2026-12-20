@@ -535,8 +535,7 @@ while(firm.month<6)monthEnd(firm);
 assert(!firm.effects.some(f=>f.key==='price'));
 console.log('Passed inbox deadlines, capacity, earnings, follow-ups, placements and shortfall charges.');
 
-const gameSource=readFileSync(new URL('game.js',import.meta.url),'utf8');
-const saveSource=gameSource.slice(gameSource.indexOf('function save('),gameSource.indexOf('function install('));
+const saveSource=readFileSync(new URL('saves.js',import.meta.url),'utf8');
 const storage=new Map();
 const localStorage={getItem:k=>storage.get(k)??null,setItem:(k,v)=>storage.set(k,v)};
 const saves=new Function('localStorage','state','practice',source+'\n'+saveSource+'\nreturn {save,loadSave}')(localStorage,flex,false);
@@ -553,7 +552,7 @@ assert(saves.save());
 assert.deepEqual(saves.loadSave('auto'),JSON.parse(JSON.stringify(flex)));
 assert.equal(storage.get('tycoon.districts.v2.auto'),raw);
 assert(saves.save('manual'));
-storage.set('tycoon.districts.v4.auto','{"version":99}');
+storage.set('tycoon.districts.v5.auto','{"version":99}');
 assert.equal(saves.loadSave('auto'),null);
 assert(saves.loadSave('manual'));
 console.log('Passed migration, original backups, independent slots and active job restore.');
@@ -772,7 +771,7 @@ assert(visit(remote,1));
 assert(ops.claimDiscovery(remote));
 assert(!ops.claimDiscovery(remote));
 for(const found of [false,true]){
- const past=JSON.parse(storage.get('tycoon.districts.v4.invited'));
+ const past={version:4,company:JSON.parse(storage.get('tycoon.districts.v5.invited')).company};
  past.company.crew.discovery={location:0,at:8,found};
  storage.set('tycoon.districts.v4.older',JSON.stringify(past));
  const migrated=archive.loadSave('older');
@@ -795,6 +794,82 @@ assert.equal(restored.cash,v3.cash);assert.equal(restored.month,5);
 assert(archive.save('legacyEnvelope'));assert.equal(storage.get('tycoon.districts.v3.legacyEnvelope'),legacyEnvelope);
 console.log('Passed discovery conditions, one-time reward, reload and multi-site v3 migration.');
 
+// Exercise imports separately from real browser storage and the running company.
+const portability=(store,code=saveSource)=>new Function('localStorage',source+'\n'+code+
+ '\nreturn {encodeCompany,decodeCompany,replaceAutosave,backupList,readSlot,loadSave,saveKey,saveVersion,undoKey,updateCredit}') (store);
+const disk=new Map();
+const store={getItem:k=>disk.get(k)??null,setItem:(k,v)=>disk.set(k,v),removeItem:k=>disk.delete(k)};
+const portable=portability(store);
+const {encodeCompany,decodeCompany,replaceAutosave,backupList,saveKey,saveVersion,undoKey}=portable;
+const autoKey=saveKey(saveVersion,'auto'),manualKey=saveKey(saveVersion,'manual');
+const sampleCompany=fresh();
+monthEnd(sampleCompany);monthEnd(sampleCompany);
+assert(takeRequest(sampleCompany,sampleCompany.desk.mail[0],'accept'));
+assert(acquire(sampleCompany,4)&&petition(sampleCompany,'meeting')&&petition(sampleCompany,'pledge'));
+const file=encodeCompany(sampleCompany);
+assert.deepEqual(decodeCompany(file),sampleCompany);
+assert.deepEqual(decodeCompany(raw),migrated);
+assert.deepEqual(decodeCompany(legacyEnvelope),restored);
+const oldAuto=JSON.stringify({version:4,company:visitor});
+disk.set(saveKey(4,'auto'),oldAuto);
+disk.set(manualKey,encodeCompany(flex));
+const originalDisk=new Map(disk);
+for(const edit of [
+ d=>d.version=99,d=>d.game='something else',d=>d.company.sites[8].lv=10,
+ d=>d.company.location=99,d=>d.company.other[0].location=d.company.location,
+ d=>d.company.other[0].cash=200,d=>d.company.month=-1,d=>d.company.crew.skills=101,
+ d=>d.company.crew.bulletin={location:4,i:0,at:2,detail:'Fault',held:false,major:true},
+ d=>d.company.zone.outcome='<b>untrusted markup</b>',d=>d.company.sites[8].type='constructor',
+ d=>d.company.other[0].desk.job.id='unknown',d=>d.company.sites.pop(),
+ d=>d.company.effects=[{key:'unknown',n:10,end:5}],d=>d.company.stats=[{}],
+ d=>d.company.crew.log=['<i>invalid</i>'],d=>d.company.sites[8].care.log=[[1,'not-a-service']],
+ d=>d.company.other[0].news=[false],d=>d.company.cash='100',d=>d.company.constructor=true
+]){
+ const data=JSON.parse(file);edit(data);
+ assert.throws(()=>decodeCompany(JSON.stringify(data)),edit.toString());
+}
+for(const bad of ['{','null','{}',' '.repeat(524289),file.replace('"version":5','"version":5,"__proto__":{}')])assert.throws(()=>decodeCompany(bad));
+assert.deepEqual(disk,originalDisk,'Validation and preview must leave stored slots unchanged');
+assert.throws(()=>replaceAutosave(sampleCompany,null),/changed/);
+assert.deepEqual(disk,originalDisk);
+replaceAutosave(sampleCompany,oldAuto);
+assert.deepEqual(portable.loadSave('auto'),sampleCompany);
+assert.equal(disk.get(saveKey(4,'auto')),oldAuto);
+assert.equal(disk.get(undoKey),oldAuto);
+assert.deepEqual(backupList()[0].company,visitor);
+const beforeFailure=new Map(disk);
+for(const failed of [autoKey,undoKey]){
+ const limited=portability({...store,setItem(k,v){if(k===failed)throw Error('quota');disk.set(k,v)}});
+ assert.throws(()=>limited.replaceAutosave(visitor,file),/quota/);
+ assert.deepEqual(disk,beforeFailure);
+}
+replaceAutosave(backupList()[0].company,file);
+assert.deepEqual(portable.loadSave('auto'),visitor);
+assert.equal(disk.get(manualKey),originalDisk.get(manualKey));
+assert.equal(disk.get(undoKey),file);
+console.log('Passed portable saves, older formats, invalid files, import undo, concurrent change and storage failure checks.');
+
+// Simulate a later release that cuts monthly profit by $6M.
+const later=portability(store,saveSource.replace('saveVersion=5,economyVersion=1','saveVersion=6,economyVersion=2'));
+const previous=JSON.parse(file);
+previous.profit+=6;
+const adjusted=later.decodeCompany(JSON.stringify(previous));
+assert.equal(later.updateCredit(sampleCompany),0);
+const control=decodeCompany(file);
+for(let n=6;n>0;n--){
+ assert(Math.abs(later.updateCredit(adjusted)-n)<1e-8);
+ assert.equal(companyProfit(adjusted),companyProfit(control));
+ if(n===4){visit(adjusted,0);visit(control,0)}
+ const difference=adjusted.cash-control.cash;
+ monthEnd(adjusted);monthEnd(control);
+ assert(Math.abs(adjusted.cash-control.cash-difference-n)<1e-8);
+ assert.deepEqual(later.decodeCompany(later.encodeCompany(adjusted)),adjusted);
+}
+assert.equal(later.updateCredit(adjusted),0);
+assert.equal(adjusted.transition,undefined);
+assert.throws(()=>decodeCompany(later.encodeCompany(adjusted)));
+console.log('Passed simulated economy update, six declining payments, no restart on save and no change to win metrics.');
+
 for(const mode of [0,1,2]){
  const company=fresh(mode);
  // Long-run portfolio stress test. Turn off the acquisition budget only for setup.
@@ -806,6 +881,7 @@ for(const mode of [0,1,2]){
   visit(company,n%5);
   monthEnd(company);
   assert(ops.validOperations(company)&&shared===company.crew);
+  assert.deepEqual(decodeCompany(encodeCompany(company)),company);
   assert(company.other.every(c=>!c.crew));
   const faults=[company,...company.other].flatMap(c=>c.sites.filter(t=>t.care?.fault));
   assert(faults.length<=1);

@@ -163,7 +163,7 @@ function metric(k){
  const a=metrics;
  const [title,desc,fields]={
  money:['Where did the money go?', 'Cash is what you have now. Profit is what’s left each month after expenses. Building is a one-time expense. Upkeep and property tax continue even on Easy, where construction is free. M means million and k means thousand.',[
-  ['Sales including temporary work',money(a.revenue)],['Of that, temporary work',money(a.extraSales)],['Power & water',money(a.bill)],['Building upkeep',money(a.upkeep)],['Property tax'+(a.tax.discount?' · −'+a.tax.discount+'%':''),taxMoney(a.tax.due)],['Penalties',money(a.penalty)],['This site’s profit',money(a.profit)],['Company profit',money(companyProfit(state))]]],
+  ['Sales including temporary work',money(a.revenue)],['Of that, temporary work',money(a.extraSales)],['Power & water',money(a.bill)],['Building upkeep',money(a.upkeep)],['Property tax'+(a.tax.discount?' · −'+a.tax.discount+'%':''),taxMoney(a.tax.due)],['Penalties',money(a.penalty)],['This site’s profit',money(a.profit)],['Company profit',money(companyProfit(state))],...(state.transition?[['Temporary update credit',money(updateCredit(state))]]:[])]],
  power:['Why does the cloud need power?', 'A megawatt (MW) measures how fast electricity is used. Running at 1 MW for an hour uses 1,000 kilowatt-hours, the unit on a home electricity bill. Fans and pumps need power too.',[
   ['Grid connection',fmt(a.grid)+' MW'],['Solar + gas',fmt(a.power-a.grid)+' MW'],['Servers using',fmt(a.load)+' MW'],['Cooling and other equipment',fmt(a.draw-a.load)+' MW'],['Total in use',fmt(a.draw)+' MW'],['Needed at full speed',fmt(a.it*(1+a.overhead))+' MW']]],
  water:['Why does the cloud need water?', 'Warm servers need cooling. Some systems let water evaporate to carry heat away. Dry coolers save water here but use more electricity. Each kL on the map is 1,000 litres.',[
@@ -198,6 +198,7 @@ function report(title='Campus goals'){
  const s=state;
  const chart=s.stats.length>1?svg(s.stats.map(({profit:p},i)=>`<rect x="${i*32+5}" width="25" y="${p>0?50-min(48,p*3):50}" height="${max(1,min(48,Math.abs(p)*3))}" fill="${p>=0?'#158b70':'#ce5540'}"/>`).join('')+'<path d="M0 50H384" stroke="#557581"/>',384,100):'';
  show(title,goalChecklist(s,metrics)+
+ (s.transition?'<p class="note">Update credit · '+money(updateCredit(s))+' this month. This temporary payment eases changes in operating costs. It falls each month and ends in '+dateOf(s.transition.end)+'.</p>':'')+
  (chart?'<details><summary>Monthly profit · Latest year</summary>'+chart+'</details>':'')+
  s.effects.map(e=>'<p>'+effectText(e.key,e.n,e.end-s.month)+'</p>').join('')+
  '<div class="choices">'+action('close',s.goal?'Keep playing':tourStep?'Back to the tutorial':'Back to town','','primary')+'</div>',siteName(s)+' · '+dateOf(s.month));
@@ -273,50 +274,14 @@ function guide(){
  <details><summary>Map and controls</summary><p>Drag to pan · Scroll to zoom · R to rotate · Space to pause or resume · Esc to cancel. You can build while paused. Select the stacked layers for power, water, compute, happiness or equipment condition.</p></details>
  <div class="choices">${action('report','View goals')+action('more','Browse buildings')}</div>`,'Field guide');
 }
-function save(slot='auto'){
- if(practice)return false;
- try{localStorage.setItem('tycoon.districts.v4.'+slot,JSON.stringify({version:4,company:state}));return true}catch{return false}
-}
-function loadSave(slot){
- try{
- // Keep older slots as backups. Never overwrite them during migration.
- const read=v=>localStorage.getItem('tycoon.districts.v'+v+'.'+slot);
- const version=read(4)!==null?4:read(3)!==null?3:2;
- const stored=JSON.parse(read(version));
- if(version>2&&stored?.version!==version)return null;
- const s=version===2?stored:stored.company;
- if(!s||!Number.isInteger(s.mode)||!modes[s.mode]||!Number.isFinite(s.cash))throw Error();
- if(!Array.isArray(s.other)||s.other.length>=locations.length)throw Error();
- if(version<4)s.crew=newCrew();
- const ids=new Set();
- for(const c of campuses(s)){
-  if(!Number.isInteger(c.location)||!locations[c.location]||ids.has(c.location)||c.month!==s.month||c.mode!==s.mode)throw Error();
-  ids.add(c.location);
-  if(!Array.isArray(c.sites)||c.sites.length!==parcels[c.location].length||c.sites.some(t=>t.type&&!Object.hasOwn(catalog,t.type))||!deals[c.deal]||!c.news.every(v=>typeof v==='string'))throw Error();
-  if(c!==s&&['cash','other','bailouts','crew'].some(key=>key in c))throw Error();
-  if(version===2){
-   c.desk=newDesk();
-   // Existing owners whose old moratorium expired retain that right.
-   if(cityFor(c).cap&&c.month>=12)c.desk.exempt=true;
-  }
-  if(version<4)for(const t of c.sites)if(t.type)t.care=newCare(offline(c)?0:max(0,c.month-max(c.opened,t.finish||0)));
-  if(!validDesk(c))return null;
-  compute(c);
- }
- if(!ids.has(0)||!validOperations(s))throw Error();
-
- const validate=v=>typeof v==='string'?!/[<>"'&]/.test(v):typeof v==='object'&&v?Object.values(v).every(validate):true;
- if(!campuses(s).every(c=>validate({...c,news:null,other:null})))throw Error();
- compute(s);return s;
- }catch{return null}
-}
 function install(s){
  hideBanner();state=s;pace=0;elapsed=0;mini=false;chooseTool(null);resetView();refresh(true);notice('Time paused · Press play when ready');
 }
 function settings(){
  show('Too Big to Cool','<p>'+modes[state.mode]+' · '+dateOf(state.month)+' · '+money(state.cash)+'</p><div class="choices">'+action('sites','Manage sites & zoning')+action('report','Town report & goals')+action('book','Field guide')+action('save','Save all sites')+
+ '<div class="grid">'+action('exportCompany','Export company')+action('importCompany','Import company')+'</div>'+
  ['manual','auto'].map(k=>{const s=loadSave(k);return action('load',(k==='auto'?'Resume autosave':'Load saved company')+(s?' · '+dateOf(s.month)+' · '+money(s.cash):' · Empty'),k,'',!s)}).join('')+
- action('new','New company…')+'</div><small>Local saves stay in this browser. Autosave runs each month when available.</small>','Data Center Tycoon');
+ action('new','New company…')+'</div><small>Export a file to move all sites to another device. Import also lets you restore a backup.</small>','Data Center Tycoon');
 }
 function resetView(){angle=.74;zoom=1;focus.set(0,0,0);position()}
 function refund(t){return state.mode?Math.floor(catalog[t.type][1]*t.lv*.35):0}
@@ -396,6 +361,13 @@ document.addEventListener('click',e=>{
  case 'layer':chooseTool(null,k);break;
  case 'sound':quiet=!quiet;if(!quiet){unlock();tone(880)}hud();break;
  case 'news':readPaper();break;
+ case 'exportCompany':exportCompany();break;
+ case 'importCompany':transferPage(k==='start');break;
+ case 'pickFile':$('#companyFile').click();break;
+ case 'previewBackup':previewCompany(transfer.backups[i].company,true);break;
+ case 'cancelTransfer':transferPage(transfer.start);break;
+ case 'transferBack':if(transfer.start)welcome();else settings();transfer=null;break;
+ case 'confirmTransfer':confirmTransfer();break;
  case 'save':closePanel();notice(save('manual')?'Town saved in this browser.':'Browser storage is unavailable.');break;
  case 'load':{const s=loadSave(k);if(s){install(s);animateWorld(0);report()}else notice('This save is unavailable.');break}
  case 'welcome':welcome();break;

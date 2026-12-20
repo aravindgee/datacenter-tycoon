@@ -155,7 +155,7 @@ function fresh(mode=1,location=0,month=0){
 function campuses(s){return [s,...s.other]}
 function companyProfit(s){return campuses(s).reduce((total,c)=>total+compute(c).profit,0)}
 // Only the active campus holds the company treasury and list of other campuses.
-function parkCampus({cash,other,bailouts,crew,...local}){return local}
+function parkCampus({cash,other,bailouts,crew,transition,...local}){return local}
 function visit(s,id){
  const target=s.other.find(c=>c.location===id);
  if(!target)return false;
@@ -327,7 +327,16 @@ function settle(s,a,crew){
  if(s.month%12===0)return 'report';
  return '';
 }
+// Only a future economy migration can create this six-month credit.
+// It belongs to the company, never to a site's operating profit or win targets.
+function updateCredit(s){
+ return s.transition?s.transition.loss*max(0,s.transition.end-s.month)/6:0;
+}
 function monthEnd(s){
+ if(s.transition){
+  s.cash+=updateCredit(s);
+  if(s.transition.end<=s.month+1)delete s.transition;
+ }
  const reports=[];
  const results=campuses(s).map(c=>{
   const a=compute(c);

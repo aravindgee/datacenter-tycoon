@@ -196,7 +196,7 @@ function validOperations(s){
  if(![u.skills,u.morale,u.reputation].every(score)||!time(u.next)||!u.log.every(v=>typeof v==='string'))return false;
  if(d&&(!owned(d.location)||!time(d.at)||d.at>s.month||typeof d.found!=='boolean'))return false;
  if(d?.kind!==undefined&&(d.kind!=='jacket'||typeof d.credited!=='boolean'))return false;
- if(b&&(!owned(b.location)?.sites[b.i]||b.at!==s.month||typeof b.detail!=='string'||typeof b.major!=='boolean'))return false;
+ if(b&&(!systems[owned(b.location)?.sites[b.i]?.type]||b.at!==s.month||typeof b.detail!=='string'||typeof b.major!=='boolean'))return false;
  return campuses(s).every(c=>c.sites.every(t=>{
   if(!t.type)return !t.care;
   const a=t.care;

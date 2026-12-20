@@ -9,7 +9,7 @@ function welcome(){
   ' Secure an expansion permit and resolve council and zoning promises.</p><div class="choices">'+
   action('load','Resume company · '+progressLabel(s,compute(s)),auto?'auto':'manual','primary')+
   (auto&&manual?action('load','Load manual save · '+modes[manual.mode]+' · '+dateOf(manual.month),'manual'):'')+
-  action('tutorial','Try the crash course')+action('new','New company…')+'</div>','Data Center Tycoon',true);
+  action('tutorial','Try the crash course')+action('importCompany','Import company or restore backup','start')+action('new','New company…')+'</div>','Data Center Tycoon',true);
 }
 function companySetup(mode,launch=false){
  const back=launch&&(loadSave('auto')||loadSave('manual'));
@@ -25,7 +25,7 @@ function companySetup(mode,launch=false){
  <p>Run one site for at least <b>${g.months} months</b>. Compute is the work your servers sell. Meet all three targets together at month end.</p>
  <div>${figures.map(([symbol,n,label])=>'<div>'+icon(symbol)+'<strong>'+n+'</strong><small>'+label+'</small></div>').join('')}</div>
  <p>Secure an expansion permit and resolve all council and zoning promises. You can keep playing after you win.</p></div>
- <div class="choices">${action('startTour','Start with the crash course →',mode,launch?'primary':'')+action('restart','Start building',mode,launch?'':'primary')+(back?action('welcome','Back to saved company'):'')}</div>
+ <div class="choices">${action('startTour','Start with the crash course →',mode,launch?'primary':'')+action('restart','Start building',mode,launch?'':'primary')+(back?action('welcome','Back to saved company'):launch?action('importCompany','Import company or restore backup','start'):'')}</div>
  <small>${launch&&!back?'Check Goals on the map to see what you still need.':'Starting replaces your active company. Your manual save stays available.'}</small>`,'Choose difficulty · New company',launch);
 }
 function progressLabel(s,a){

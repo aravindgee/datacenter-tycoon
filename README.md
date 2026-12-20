@@ -198,7 +198,25 @@ Pausing freezes the clock, traffic, pedestrians, turbines, steam and news ticker
 
 Each browser profile has one autosave and one manual save for the whole company. The game autosaves after construction, contract changes, inbox decisions and most month boundaries. Use **☰ → Save all sites** to keep a manual checkpoint. Starting a new company replaces the autosave and preserves your manual save.
 
-Saves use browser `localStorage`. They stay on that device and browser profile. For a hosted game, the scheme, hostname and port identify the storage area. Changing just the page path keeps both slots. Switching domains or moving from a local file to a website starts with separate storage. Clearing site data can erase saves, and private browsing can limit persistence. The game writes progress to v4 slots. When a slot is empty, it checks the corresponding v3 and then v2 slot, preserving those originals as backups. Existing buildings start at full condition. The game estimates their operating age from their opening dates because old saves did not track pauses. Signal Quay owners whose v2 cap had expired keep a permanent exemption. Earlier square-grid saves still require the earlier build.
+### Move a company or keep an offline copy
+
+1. Open **☰ → Export company**. The browser downloads one JSON file containing the company you are playing, including all sites, contracts, inbox items, deadlines, building records and crew progress.
+2. Copy the file to the other device. Open the game and choose **Import company or restore backup** on the start screen, or **☰ → Import company** while playing.
+3. Select **Choose JSON file**. Check the date, cash, difficulty and sites, then confirm or cancel. A successful import opens the company paused and replaces the autosave. The manual slot stays untouched.
+
+To undo a replacement, open **Import company → Before last import or restore**. There is one undo slot. Restoring a backup puts the displaced autosave there. Keep a separate exported file for anything you want to retain longer.
+
+Files are read locally. The game checks file size (512 KB maximum), version, company structure, site layouts, buildings and active commitments before showing a preview. Import requires available browser storage. If the file fails validation, storage is full or the autosave changes during preview, the game leaves the active company alone. Exports are plain JSON and can be edited, so they do not prove a score or ownership.
+
+### Updates and recovery
+
+Browser slots use `localStorage`. They stay on that device and browser profile. Keep the same scheme, hostname and port when updating a hosted game. Changing the page path alone keeps the slots. Switching domains or moving from a local file to a website uses separate storage. Clearing site data can erase local saves and backups. Private browsing can limit persistence. Export a file before switching devices or clearing data.
+
+Save format v5 is independent of the public release number. When a current slot is empty, the game checks the corresponding v4, v3 and v2 slots. It upgrades a copy in memory and leaves older slots intact. Open **Import company** to preview and recover those originals. A rollback to an earlier game can use that build’s own old slots. It cannot read subsequent v5 progress. Earlier square-grid saves still require the earlier build.
+
+For pre-v4 companies the game initializes building condition and estimates service age from opening dates because older saves did not track pauses. Signal Quay owners whose v2 cap had expired keep a permanent exemption.
+
+For maintainers, keep IDs and lot order stable or migrate them explicitly. Increase the storage version for incompatible changes. For a major rebalance increase both the storage and economy versions. The v5 envelope stores the monthly operating profit at save time. When migrating from an earlier economy revision with that information, a drop in profit grants a temporary company credit. It covers the initial monthly difference in full, then 5/6, 4/6, 3/6, 2/6 and 1/6. It never counts toward a site’s profit target. This release keeps the existing economy unchanged.
 
 ## Hosting
 
@@ -229,7 +247,7 @@ node test.mjs
 node build.mjs
 ```
 
-The tests cover the simulation, win conditions, map geometry, council votes, taxes, the newspaper, inbox, training jobs, save migration, equipment faults, crew programmes, 36-month comparisons of requests and banners at one and five sites, and ten-year difficulty checks. The builder verifies the SHA-256 digest of the bundled Three.js 0.180.0 library and embeds it with its [MIT licence](vendor/Three-LICENSE.txt). The game generates the maps, portraits and audio locally.
+The tests cover the simulation, win conditions, map geometry, council votes, taxes, the newspaper, inbox, training jobs, save migration, import validation, backup recovery, storage failures, update credits, equipment faults, crew programmes, 36-month comparisons of requests and banners at one and five sites, and ten-year difficulty checks. The builder verifies the SHA-256 digest of the bundled Three.js 0.180.0 library and embeds it with its [MIT licence](vendor/Three-LICENSE.txt). The game generates the maps, portraits and audio locally.
 
 To verify an unchanged checkout against the recorded file hashes, run `sha256sum -c SHA256SUMS` from the repository root.
 
@@ -240,7 +258,8 @@ To verify an unchanged checkout against the recorded file hashes, run `sha256sum
 | `sim.js`, `events.js`, `goals.js` | Economics, monthly decisions and win conditions |
 | `districts.js`, `parcels.js`, `world.js`, `overlays.js` | Town layouts, picking, 3D scenery and map layers |
 | `expansion.js`, `residents.js`, `news.js` | Site purchases, local politics, residents and reporting |
-| `game.js`, `tutorial.js`, `art.js`, `shell.html`, `style.css` | Game controls, saves, crash course, artwork and interface |
+| `saves.js` | Browser storage, portable files, migrations and recovery |
+| `game.js`, `tutorial.js`, `art.js`, `shell.html`, `style.css` | Game controls, crash course, artwork and interface |
 
 ## Browser previews
 

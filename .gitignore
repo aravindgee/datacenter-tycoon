@@ -1,0 +1,33 @@
+# Local instruction files, editor settings and assistant state
+*.[Mm][Dd]
+!/README.md
+!/CHANGELOG.md
+*copilot-instructions.md
+.claude*
+.agents*
+.codex*
+.cursor*
+.gemini*
+.windsurf*
+.aider*
+.github/instructions/
+.github/prompts/
+.github/agents/
+.vscode/
+
+# Personal exports, backups, browser profiles and archives
+*.[Jj][Ss][Oo][Nn]*
+*.sav
+*.save
+*.bak
+*.sqlite*
+*.zip
+[Ss]aves/
+[Bb]ackups/
+browser-profile/
+node_modules/
+
+# Publish only the standalone game
+/docs/*
+!/docs/index.html
+!/docs/.nojekyll

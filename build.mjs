@@ -1,4 +1,4 @@
-import {readFileSync,writeFileSync} from 'node:fs';
+import {mkdirSync,readFileSync,writeFileSync} from 'node:fs';
 import {createHash} from 'node:crypto';
 const path=f=>new URL(f,import.meta.url);
 const read=f=>readFileSync(path(f),'utf8');
@@ -19,4 +19,7 @@ const html=read('shell.html')
  .replace('favicon.svg',()=>iconData('favicon.svg','svg+xml'))
  .replace('POLICY',()=>policy).replace('STYLE',()=>style).replace('PROGRAM',()=>code);
 writeFileSync(path('Too-Big-to-Cool.html'),html);
-console.log('Offline game ready',hash(html,'hex'));
+mkdirSync(path('docs'),{recursive:true});
+writeFileSync(path('docs/index.html'),html);
+writeFileSync(path('docs/.nojekyll'),'');
+console.log('Offline and GitHub Pages builds ready',hash(html,'hex'));

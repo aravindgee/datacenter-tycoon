@@ -2,3 +2,4 @@
 *.jpg binary
 vendor/three.cjs -diff
 Too-Big-to-Cool.html -diff
+docs/index.html -diff

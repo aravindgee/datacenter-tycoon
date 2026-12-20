@@ -158,7 +158,7 @@ function openEntry(){
  }
  show('The Leather Jacket',`<section class="launch">
   ${launchStage()}
-  <blockquote>“To everyone who bought our flagship yesterday, congratulations. You now own a classic.”<small>— ${people[10][0]} · ${locations[d.location].name} · ${dateOf(d.at)}</small></blockquote>
+  <blockquote>“To everyone who bought our flagship yesterday, congratulations. You now own a very expensive antique.”<small>— ${people[10][0]} · ${locations[d.location].name} · ${dateOf(d.at)}</small></blockquote>
   <div id="launchDemo">
    <b>What if demand grows?</b>
    <div role="group" aria-label="Jobs to run with the new chip">${[1,2,3].map(n=>action('demoLoad',n===1?'Same jobs':n+'× jobs',n)).join('')}</div>

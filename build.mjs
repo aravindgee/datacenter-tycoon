@@ -13,6 +13,10 @@ const style=read('style.css');
 const policy="default-src 'none'; base-uri 'none'; form-action 'none'; connect-src 'none'; img-src data:; script-src 'sha256-"+hash(code)+"'; style-src 'sha256-"+hash(style)+"'";
 if(/<\/script/i.test(code))throw Error('Unexpected script tag');
 new Function(code);
-const html=read('shell.html').replace('POLICY',()=>policy).replace('STYLE',()=>style).replace('PROGRAM',()=>code);
+const iconData=(file,type)=>'data:image/'+type+';base64,'+readFileSync(path(file)).toString('base64');
+const html=read('shell.html')
+ .replace('favicon.png',()=>iconData('favicon.png','png'))
+ .replace('favicon.svg',()=>iconData('favicon.svg','svg+xml'))
+ .replace('POLICY',()=>policy).replace('STYLE',()=>style).replace('PROGRAM',()=>code);
 writeFileSync(path('Too-Big-to-Cool.html'),html);
 console.log('Offline game ready',hash(html,'hex'));

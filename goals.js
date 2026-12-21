@@ -26,7 +26,7 @@ function companySetup(mode,launch=false){
  <div>${figures.map(([symbol,n,label])=>'<div>'+icon(symbol)+'<strong>'+n+'</strong><small>'+label+'</small></div>').join('')}</div>
  <p>Secure an expansion permit and resolve all council and zoning promises. You can keep playing after you win.</p></div>
  <div class="choices">${action('startTour','Start with the crash course →',mode,launch?'primary':'')+action('restart','Start building',mode,launch?'':'primary')+(back?action('welcome','Back to saved company'):launch?action('importCompany','Import company or restore backup','start'):'')}</div>
- <small>${launch&&!back?'Check Goals on the map to see what you still need.':'Starting replaces your active company. Your manual save stays available.'}</small>`,'Choose difficulty · New company · v1.0.0',launch);
+ <small>${launch&&!back?'Check Goals on the map to see what you still need.':'Starting replaces your active company. Your manual save stays available.'}</small>`,'Choose difficulty · New company · v1.0.1',launch);
 }
 function progressLabel(s,a){
  const {count,total}=goalProgress(s,a);

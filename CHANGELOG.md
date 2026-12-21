@@ -1,5 +1,12 @@
 # Too Big to Cool
 
+## v1.0.1
+
+- A persistent warning lets you retry a failed autosave or export the company still open in your tab.
+- Each tab checks for newer browser saves before writing. Browsers with Web Locks also serialize simultaneous writes. If a conflict occurs, export your progress before loading the latest company.
+
+Existing v5 saves work without conversion.
+
 ## v1.0.0
 
 The first packaged release includes a guided first month and three difficulty levels. Build a campus, sell computing capacity and win approval to expand. You can keep playing after reaching your goals.

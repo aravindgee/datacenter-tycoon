@@ -43,11 +43,13 @@ Characters and dialogue are fictional. The game simplifies engineering and finan
 
 Your browser keeps one autosave and one manual checkpoint for all sites. Use **☰ → Save all sites** for a checkpoint. Starting a new company replaces the autosave.
 
+If a red **Save options** bar appears, keep the tab open and export your company. If storage is full, free up space and retry. If another tab saved first, this tab keeps your changes in memory. Loading the latest autosave discards those local changes.
+
 Before clearing browser data, switching devices or moving from offline play to the hosted game, use **☰ → Export company**. Choose **Import company or restore backup** on the start screen to load the JSON file.
 
 ## Build and host
 
-The [v1.0.0 release](CHANGELOG.md) includes identical offline and [GitHub Pages](docs/index.html) builds. To rebuild from source, run these commands with Node.js installed. No npm packages are required.
+The [current build](CHANGELOG.md) includes identical offline and [GitHub Pages](docs/index.html) files. To rebuild from source, run these commands with Node.js installed. No npm packages are required.
 
 ```sh
 node test.mjs

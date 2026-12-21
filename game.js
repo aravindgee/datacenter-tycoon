@@ -274,11 +274,38 @@ function guide(){
  <details><summary>Map and controls</summary><p>Drag to pan · Scroll to zoom · R to rotate · Space to pause or resume · Esc to cancel. You can build while paused. Select the stacked layers for power, water, compute, happiness or equipment condition.</p></details>
  <div class="choices">${action('report','View goals')+action('more','Browse buildings')}</div>`,'Field guide');
 }
+let playingCompany=false;
+function warnBeforeLeaving(e){e.preventDefault();e.returnValue=true}
+onSaveIssue=reason=>{
+ const warning=$('#saveWarning'),hint=$('#saveHint');
+ const label=reason==='changed'?'Autosave changed in another tab':'Autosave failed';
+ warning.textContent=label+' · Save options →';
+ hint.textContent=label+'. Keep this tab open and export your progress.';
+ warning.hidden=hint.hidden=!reason;
+ $('footer').hidden=!!reason;
+ if(reason)addEventListener('beforeunload',warnBeforeLeaving);
+ else removeEventListener('beforeunload',warnBeforeLeaving);
+};
+addEventListener('storage',e=>{
+ if(playingCompany&&(e.key===null||e.key.startsWith('tycoon.districts.')&&e.key.endsWith('.auto')))checkAutosave();
+});
+function saveHelp(){
+ const changed=saveIssue==='changed';
+ const current=loadSave('auto');
+ show('Protect your progress',
+  '<p>'+(changed?'This tab won’t overwrite the changed autosave.':'Your browser may be out of space or blocking storage. Free up space or allow site storage, then retry.')+
+  ' Export this company to keep a copy of your progress before closing or loading another save.</p>'+
+  '<div class="choices">'+action('exportCompany','Export this company','','primary')+
+  (changed?'':action('retrySave','Retry autosave'))+
+  (current?action('load','Discard this tab’s changes and load autosave · '+companySummary(current),'auto'):'')+
+  action('close','Keep playing in this tab')+'</div>','Save options');
+}
 function install(s){
+ playingCompany=true;
  hideBanner();state=s;pace=0;elapsed=0;mini=false;chooseTool(null);resetView();refresh(true);notice('Time paused · Press play when ready');
 }
 function settings(){
- show('Too Big to Cool','<p>'+modes[state.mode]+' · '+dateOf(state.month)+' · '+money(state.cash)+'</p><div class="choices">'+action('sites','Manage sites & zoning')+action('report','Town report & goals')+action('book','Field guide')+action('save','Save all sites')+
+ show('Too Big to Cool','<p>'+modes[state.mode]+' · '+dateOf(state.month)+' · '+money(state.cash)+'</p><div class="choices">'+(saveIssue?action('saveHelp','Review autosave problem','','primary'):'')+action('sites','Manage sites & zoning')+action('report','Town report & goals')+action('book','Field guide')+action('save','Save all sites')+
  '<div class="grid">'+action('exportCompany','Export company')+action('importCompany','Import company')+'</div>'+
  ['manual','auto'].map(k=>{const s=loadSave(k);return action('load',(k==='auto'?'Resume autosave':'Load saved company')+(s?' · '+dateOf(s.month)+' · '+money(s.cash):' · Empty'),k,'',!s)}).join('')+
  action('new','New company…')+'</div><small>Export a file to move all sites to another device. Import also lets you restore a backup.</small>','Data Center Tycoon');
@@ -286,11 +313,12 @@ function settings(){
 function resetView(){angle=.74;zoom=1;focus.set(0,0,0);position()}
 function refund(t){return state.mode?Math.floor(catalog[t.type][1]*t.lv*.35):0}
 function escapeText(t){return t.replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;')}
-document.addEventListener('click',e=>{
+document.addEventListener('click',async e=>{
  const b=e.target.closest('button');if(!b||b.disabled)return;
  const {do:a,n:k}=b.dataset,i=Number(k),t=state.sites[i];
  if(b.id==='dispatch')hideBanner();
  tone(620,.075,.019);
+ if(a==='saveHelp'&&tourStep)endTour();
  if(tutorialClick(b))return;
  switch(a){
  case 'close':closePanel();break;
@@ -368,8 +396,16 @@ document.addEventListener('click',e=>{
  case 'cancelTransfer':transferPage(transfer.start);break;
  case 'transferBack':if(transfer.start)welcome();else settings();transfer=null;break;
  case 'confirmTransfer':confirmTransfer();break;
- case 'save':closePanel();notice(save('manual')?'Town saved in this browser.':'Browser storage is unavailable.');break;
- case 'load':{const s=loadSave(k);if(s){install(s);animateWorld(0);report()}else notice('This save is unavailable.');break}
+ case 'saveHelp':saveHelp();break;
+ case 'retrySave':
+  closePanel();
+  notice(await save()?'Autosave restored.':'Still unsaved. Export this company to keep your progress.');
+  break;
+ case 'save':
+  closePanel();
+  notice(await save('manual')?'Manual checkpoint saved.':manualIssue==='changed'?'Checkpoint changed in another tab. Export this company or load the latest checkpoint.':'Manual save failed. Export this company to keep your progress.');
+  break;
+ case 'load':{const s=loadSave(k,true);if(s){install(s);animateWorld(0);report()}else notice('This save is unavailable.');break}
  case 'welcome':welcome();break;
  case 'new':companySetup(state.mode,locked);break;
  case 'difficulty':companySetup(i,locked);break;

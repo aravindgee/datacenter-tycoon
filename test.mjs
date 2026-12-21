@@ -548,10 +548,10 @@ const migrated=saves.loadSave('auto');
 assert.equal(pauseLeft(migrated),0);
 assert.equal(migrated.cash,old.cash);
 assert.deepEqual(migrated.other[0].desk.mail,[]);
-assert(saves.save());
+assert(await saves.save());
 assert.deepEqual(saves.loadSave('auto'),JSON.parse(JSON.stringify(flex)));
 assert.equal(storage.get('tycoon.districts.v2.auto'),raw);
-assert(saves.save('manual'));
+assert(await saves.save('manual'));
 storage.set('tycoon.districts.v5.auto','{"version":99}');
 assert.equal(saves.loadSave('auto'),null);
 assert(saves.loadSave('manual'));
@@ -747,11 +747,11 @@ monthEnd(visitor);
 assert(ops.launchInvite(visitor)&&!visitor.crew.discovery.found);
 const morale=visitor.crew.morale;
 const archive=new Function('localStorage','state','practice',source+'\n'+saveSource+'\nreturn {save,loadSave}')(localStorage,visitor,false);
-assert(archive.save('invited'));
+assert(await archive.save('invited'));
 assert(!ops.launchInvite(archive.loadSave('invited')).found);
 assert(ops.claimDiscovery(visitor));assert(!ops.claimDiscovery(visitor));
 assert.equal(visitor.crew.morale,morale+3);
-assert(archive.save('keynote'));
+assert(await archive.save('keynote'));
 const replay=archive.loadSave('keynote');
 assert(ops.launchInvite(replay).found);
 assert(!ops.claimDiscovery(replay));
@@ -791,7 +791,7 @@ const restored=archive.loadSave('legacyEnvelope');
 assert(restored.crew&&restored.sites[12].care&&restored.other[0].sites[7].care);
 assert.deepEqual(restored.other[0].desk,v3.other[0].desk);
 assert.equal(restored.cash,v3.cash);assert.equal(restored.month,5);
-assert(archive.save('legacyEnvelope'));assert.equal(storage.get('tycoon.districts.v3.legacyEnvelope'),legacyEnvelope);
+assert(await archive.save('legacyEnvelope'));assert.equal(storage.get('tycoon.districts.v3.legacyEnvelope'),legacyEnvelope);
 console.log('Passed discovery conditions, one-time reward, reload and multi-site v3 migration.');
 
 // Exercise imports separately from real browser storage and the running company.
@@ -848,6 +848,101 @@ assert.deepEqual(portable.loadSave('auto'),visitor);
 assert.equal(disk.get(manualKey),originalDisk.get(manualKey));
 assert.equal(disk.get(undoKey),file);
 console.log('Passed portable saves, older formats, invalid files, import undo, concurrent change and storage failure checks.');
+
+// Two independent sessions share one browser store. A menu preview is not a load.
+function saveSession(localStorage,navigator){
+ return new Function('localStorage','navigator',source+'\n'+saveSource+`
+ let state=fresh(),practice=null;
+ const warnings=[];
+ onSaveIssue=reason=>warnings.push(reason);
+ return {save,loadSave,checkAutosave,replaceAutosave,warnings,
+  get state(){return state},get issue(){return saveIssue},get manual(){return manualIssue},
+  resume(slot){state=loadSave(slot,true)},practice(value){practice=value}};
+ `)(localStorage,navigator);
+}
+{
+ const slots=new Map();
+ let blocked=false;
+ const shared={getItem:k=>slots.get(k)??null,setItem(k,v){
+  if(blocked)throw Error('quota');slots.set(k,v);
+ }};
+ const a=saveSession(shared),b=saveSession(shared);
+ for(const tab of [a,b])for(const key of ['auto','manual'])assert.equal(tab.loadSave(key),null);
+ assert(await a.save());
+ const first=slots.get(autoKey);
+ b.checkAutosave();
+ assert.equal(b.issue,'changed');
+ assert(b.loadSave('auto'));
+ assert.equal(await b.save(),false);
+ assert.equal(slots.get(autoKey),first);
+ b.resume('auto');
+ assert.equal(b.issue,'');
+ assert(await b.save('manual'));
+ assert.equal(await a.save('manual'),false);
+ assert.equal(a.manual,'changed');
+ assert.equal(a.issue,'');
+ blocked=true;
+ assert(place(a.state,14,'hall'));
+ assert.equal(await a.save(),false);
+ assert.equal(await a.save(),false);
+ assert.deepEqual(a.warnings,['storage']);
+ assert.equal(slots.get(autoKey),first);
+ blocked=false;
+ a.practice({});assert.equal(await a.save(),false);a.practice(null);
+ assert.equal(await a.save('manual'),false);
+ assert.equal(a.issue,'storage');
+ assert(await a.save());
+ assert.deepEqual(a.warnings,['storage','']);
+ // No storage event delivered. The comparison at write time must still protect the newer copy.
+ b.state.deal=1;
+ assert.equal(await b.save(),false);
+ assert.equal(b.issue,'changed');
+ assert.equal(b.loadSave('auto').sites[14].type,'hall');
+ assert.equal(b.state.deal,1);
+ assert.equal(await b.save(),false);
+ b.resume('auto');
+ assert.equal(b.issue,'');
+ b.state.deal=1;
+ assert(await b.save());
+ assert.equal(b.loadSave('auto').deal,1);
+ assert.equal(b.loadSave('auto').sites[14].type,'hall');
+ const imported=fresh(2);
+ a.replaceAutosave(imported,slots.get(autoKey));
+ assert.equal(await b.save(),false);
+ assert.equal(b.loadSave('auto').mode,2);
+ b.checkAutosave();assert.equal(b.issue,'changed');
+ slots.clear();
+ a.checkAutosave();assert.equal(a.issue,'changed');
+ assert.equal(await a.save(),false);
+ assert.equal(slots.size,0);
+}
+{
+ let available=false;
+ const blocked=saveSession({
+  getItem(){if(!available)throw Error('blocked');return file},
+  setItem(){assert.fail('A preview must not allow a stale write')}
+ });
+ assert.equal(blocked.loadSave('auto'),null);
+ assert.equal(await blocked.save(),false);
+ assert.equal(blocked.issue,'storage');
+ available=true;
+ assert(blocked.loadSave('auto'));
+ assert.equal(await blocked.save(),false);
+ assert.equal(blocked.issue,'changed');
+}
+{
+ // Queue concurrent saves, including two from the same tab, under one lock.
+ let queue=Promise.resolve();
+ const browser={locks:{request(key,write){return queue=queue.then(write)}}};
+ const data=new Map(),shared={getItem:k=>data.get(k)??null,setItem:(k,v)=>data.set(k,v)};
+ const a=saveSession(shared,browser),b=saveSession(shared,browser);
+ a.loadSave('auto');b.loadSave('auto');
+ const first=a.save();a.state.deal=1;
+ assert.deepEqual(await Promise.all([first,a.save(),b.save()]),[true,true,false]);
+ assert.equal(a.issue,'');assert.equal(b.issue,'changed');
+ assert.equal(a.loadSave('auto').deal,1);
+}
+console.log('Passed autosave failure, retry, stale tabs, manual checkpoints, import and concurrent save checks.');
 
 // Simulate a later release that cuts monthly profit by $6M.
 const later=portability(store,saveSource.replace('saveVersion=5,economyVersion=1','saveVersion=6,economyVersion=2'));

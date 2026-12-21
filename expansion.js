@@ -60,8 +60,8 @@ function changeMap(message='',lot=null){
  refresh(true);
  // Draw this site even when a follow-up dialog would suspend the next frame.
  animateWorld(0);
- if(!save())notice('Browser storage unavailable. Keep this tab open.');
- else if(message)notice(message);
+ save();
+ if(message)notice(message);
 }
 function lotSale(i){
  show('Buy lot '+(i+1)+'?',`<p>Secure this parcel for ${fee(4)}. You have ${money(state.cash)}.</p>

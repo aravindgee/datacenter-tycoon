@@ -6,9 +6,45 @@ const undoKey='tycoon.districts.beforeImport';
 function encodeCompany(s){
  return JSON.stringify({game:'too-big-to-cool',version:saveVersion,economy:economyVersion,profit:companyProfit(s),company:s});
 }
-function save(slot='auto'){
+// Remember what this tab actually loaded or wrote. Looking at the list of
+// saves must never authorize overwriting a different tab's newer company.
+const savedCopies=new Map();
+let saveIssue='',manualIssue='',onSaveIssue=()=>{};
+function setSaveIssue(reason){
+ if(saveIssue===reason)return;
+ saveIssue=reason;
+ onSaveIssue(reason);
+}
+function currentCopy(slot){return readSlot(slot)?.raw??null}
+function changedSlot(slot){return currentCopy(slot)!==(savedCopies.get(slot)??null)}
+function checkAutosave(){
+ try{if(changedSlot('auto'))setSaveIssue('changed')}
+ catch{setSaveIssue('storage')}
+}
+function withSaveLock(write){
+ // Serialize the comparison and write across tabs. Keep the comparison on
+ // browsers without Web Locks, including restricted offline contexts.
+ const locks=typeof navigator!=='undefined'&&navigator.locks;
+ return locks?locks.request('tycoon.districts.save',write):write();
+}
+async function save(slot='auto'){
  if(practice)return false;
- try{localStorage.setItem(saveKey(saveVersion,slot),encodeCompany(state));return true}catch{return false}
+ const company=state;
+ function status(reason){
+  if(slot==='auto')setSaveIssue(reason);
+  if(slot==='manual')manualIssue=reason;
+  return !reason;
+ }
+ try{
+  const encoded=encodeCompany(company);
+  return await withSaveLock(()=>{
+   if(company!==state&&company!==practice?.state)return false;
+   if(changedSlot(slot))return status('changed');
+   localStorage.setItem(saveKey(saveVersion,slot),encoded);
+   savedCopies.set(slot,encoded);
+   return status('');
+  });
+ }catch{return status('storage')}
 }
 
 // Only accept the fields the simulation owns. No merging arbitrary file keys
@@ -114,15 +150,22 @@ function readSlot(slot,latest=saveVersion){
  }
  return null;
 }
-function loadSave(slot){
+function loadSave(slot,resume=false){
+ // If the initial read fails, a later menu preview must not silently adopt
+ // a save that this tab has never loaded.
+ const firstRead=!savedCopies.has(slot);
+ if(firstRead)savedCopies.set(slot,null);
  try{
   const item=readSlot(slot);
-  return item&&decodeCompany(item.raw,item.version);
+  const company=item&&decodeCompany(item.raw,item.version);
+  if(firstRead||(resume&&company))savedCopies.set(slot,item?.raw??null);
+  if(resume&&company&&slot==='auto')setSaveIssue('');
+  return company;
  }catch{return null}
 }
 function replaceAutosave(company,previous){
  const encoded=encodeCompany(company);
- const current=readSlot('auto')?.raw??null;
+ const current=currentCopy('auto');
  if(current!==previous)throw Error('changed');
  const undo=localStorage.getItem(undoKey);
  if(current!==null)localStorage.setItem(undoKey,current);
@@ -134,6 +177,8 @@ function replaceAutosave(company,previous){
   }
   throw error;
  }
+ savedCopies.set('auto',encoded);
+ setSaveIssue('');
 }
 
 function exportCompany(){
@@ -201,12 +246,21 @@ function previewCompany(s,restore){
   '<div class="choices">'+action('confirmTransfer',restore?'Restore backup':'Import company','','primary')+action('cancelTransfer','Cancel')+'</div>',
   'Preview · Time paused',true);
 }
-function confirmTransfer(){
- const pending=transfer?.pending;
+async function confirmTransfer(){
+ const page=transfer,pending=page?.pending;
  if(!pending||practice)return;
- try{replaceAutosave(pending.company,pending.previous)}
+ page.pending=null;
+ try{
+  const applied=await withSaveLock(()=>{
+   if(transfer!==page)return false;
+   replaceAutosave(pending.company,pending.previous);
+   return true;
+  });
+  if(!applied)return;
+ }
  catch(error){
-  return transferPage(transfer.start,error.message==='changed'?'Your autosave changed. Preview the company again.':'Could not store the save and backup. Check available browser storage. Your company is unchanged.');
+  if(transfer!==page)return;
+  return transferPage(page.start,error.message==='changed'?'Your autosave changed. Preview the company again.':'Could not store the save and backup. Check available browser storage. Your company is unchanged.');
  }
  transfer=null;
  install(pending.company);animateWorld(0);

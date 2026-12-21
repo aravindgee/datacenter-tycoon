@@ -153,7 +153,7 @@ function openEntry(){
  if(!d)return;
  const before=s.crew.morale;
  if(claimDiscovery(s)){
-  refresh();if(!save())notice('Browser storage unavailable. Keep this tab open.');
+  refresh();save();
   [330,494,659,988].forEach((n,i)=>tone(n,.23,.04,i*.1));
  }
  show('The Leather Jacket',`<section class="launch">

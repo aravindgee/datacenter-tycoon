@@ -91,7 +91,7 @@ function answer(ref){
   tax=e[1]===taxDebate&&choice===0;
  }
  closePanel();refresh();
- const ok=save();notice(ok?state.news[0]:'Decision applied. Browser storage unavailable.');
+ save();notice(state.news[0]);
  if(tax)taxPage();
 }
 function wireImpact(t){
